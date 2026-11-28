@@ -73,6 +73,9 @@ window.KFlashcardBack = (() => {
     exampleHeader.append(speaker);
 
     const columns = element('div', 'kf-back-columns');
+    columns.tabIndex = 0;
+    columns.setAttribute('role', 'region');
+    columns.setAttribute('aria-label', 'Nghĩa, cụm từ và ví dụ');
     const meaningColumn = element('div', 'kf-back-meaning');
     const usage = element('section', 'kf-back-box');
     const usageText = element('p', 'kf-back-usage');
@@ -93,7 +96,7 @@ window.KFlashcardBack = (() => {
       button.before(marker);
       return {button, marker};
     });
-    return {exampleColumn, usage, usageText, collocations, list, ratingRow, ratings};
+    return {columns, exampleColumn, usage, usageText, collocations, list, ratingRow, ratings};
   }
 
   function render(root, card, options, usage) {
@@ -118,6 +121,8 @@ window.KFlashcardBack = (() => {
       else marker.after(button);
     }
     if (!options.flipped) return;
+    if (panel.cardId !== card.id) panel.columns.scrollTop = 0;
+    panel.cardId = card.id;
     panel.exampleColumn.hidden = !options.example;
     if (!usage && card.id === '174695a93d95c0') usage = 'Dùng khi nói về bậc học, chương trình hoặc chính sách giáo dục. Primary school thường chỉ trường tiểu học.';
     panel.usage.hidden = !usage;
