@@ -20,3 +20,11 @@
 .speaking-step {justify-content:space-between;margin-top:18px}
 .speaking-practice audio {width:min(100%,440px);vertical-align:middle;margin-right:12px}
 [hidden] {display:none!important}
+
+.speaking-transcript-anchor {
+  color: inherit;
+  background: #ffca6540;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  border-radius: 0.2em;
+}
