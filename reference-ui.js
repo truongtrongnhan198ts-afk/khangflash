@@ -2,7 +2,7 @@
 window.TDUi=(()=>{
  const fetchText=u=>fetch(u).then(r=>{if(!r.ok)throw Error('Không tải được giao diện');return r.text();});
  let templates={};const modeStyles=new WeakMap();
- const ready=Promise.all([fetchText('tid-assets/dashboard.html?v=240-study-fixes'),fetchText('tid-assets/study.html?v=321-space-next'),fetchText('tid-assets/personal-deck.html'),fetch('tid-assets/deck-templates.json').then(r=>r.json()),fetch('tid-assets/icons.json').then(r=>r.json())]).then(([dashboard,study,personal,decks,icons])=>templates={dashboard,study,personal,decks,icons});
+ const ready=Promise.all([fetchText('tid-assets/dashboard.html?v=240-study-fixes'),fetchText('tid-assets/study.html?v=322-compact-modes'),fetchText('tid-assets/personal-deck.html'),fetch('tid-assets/deck-templates.json').then(r=>r.json()),fetch('tid-assets/icons.json').then(r=>r.json())]).then(([dashboard,study,personal,decks,icons])=>templates={dashboard,study,personal,decks,icons});
  function fragment(name){const t=document.createElement('template');t.innerHTML=templates[name];return t.content;}
  function put(root,key,value){root.querySelectorAll(`[data-td="${key}"]`).forEach(x=>x.textContent=value);}
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

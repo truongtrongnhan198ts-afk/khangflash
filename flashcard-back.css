@@ -130,3 +130,65 @@
  outline-offset: -2px;
  border-radius: 20px;
 }
+
+/* A single row of study modes, with horizontal scrolling on narrow screens. */
+.flashcard-main .kf-mode-bar {
+ padding: 8px 10px;
+ gap: 4px;
+ border-radius: 16px;
+ min-width: 0;
+}
+.flashcard-main .kf-mode-bar > :first-child > :first-child {
+ font-size: 14px;
+}
+.flashcard-main .kf-mode-bar > :first-child > :nth-child(2) {
+ display: none;
+}
+.flashcard-main .kf-mode-row {
+ display: grid;
+ grid-template-columns: none;
+ grid-auto-flow: column;
+ grid-auto-columns: minmax(max-content, 1fr);
+ gap: 4px;
+ min-width: 0;
+ overflow-x: auto;
+ scrollbar-width: thin;
+ padding: 3px;
+}
+.flashcard-main .kf-mode-row button[data-mode] {
+ display: flex;
+ flex-direction: row;
+ align-items: center;
+ gap: 5px;
+ padding: 4px 6px;
+ min-height: 34px;
+ min-width: max-content;
+ border-radius: 9px;
+ white-space: nowrap;
+ translate: none;
+ scale: none;
+}
+.flashcard-main .kf-mode-row button[data-mode]:not(.memory-mode-choice) > :first-child,
+.flashcard-main .kf-mode-row button[data-mode]:not(.memory-mode-choice) > :nth-child(2) > :nth-child(n+2),
+.flashcard-main .kf-mode-row button[data-mode]:not(.memory-mode-choice) > :nth-child(3) > :nth-child(n+2),
+.flashcard-main .kf-mode-row .memory-mode-description {
+ display: none;
+}
+.flashcard-main .kf-mode-row button[data-mode]:not(.memory-mode-choice) > :nth-child(2) > :first-child,
+.flashcard-main .kf-mode-row .memory-mode-icon {
+ width: 21px !important;
+ height: 21px !important;
+}
+.flashcard-main .kf-mode-row button[data-mode] svg {
+ width: 100%;
+ height: 100%;
+}
+.flashcard-main .kf-mode-row button[data-mode]:not(.memory-mode-choice) > :nth-child(3) > :first-child,
+.flashcard-main .kf-mode-row .memory-mode-title {
+ font-size: 12px;
+ line-height: 1.2;
+}
+
+.flashcard-main .kf-mode-row button[data-mode][aria-pressed="true"] {
+ box-shadow: inset 0 0 0 2px var(--d-accent, #4f7cf7);
+}
