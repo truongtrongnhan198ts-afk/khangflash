@@ -11,14 +11,41 @@ window.KFlashcardBack = (() => {
     return node;
   }
 
+  function parseCollocationItem(entry) {
+    if (typeof entry === 'string') {
+      const en = entry.trim();
+      return en ? { en, vi: '' } : null;
+    }
+    if (Array.isArray(entry)) {
+      const en = typeof entry[0] === 'string' ? entry[0].trim() : '';
+      const vi = typeof entry[1] === 'string' ? entry[1].trim() : '';
+      return en ? { en, vi } : null;
+    }
+    if (entry && typeof entry === 'object') {
+      const en = typeof entry.en === 'string' ? entry.en.trim() : '';
+      const vi = typeof entry.vi === 'string' ? entry.vi.trim() : '';
+      return en ? { en, vi } : null;
+    }
+    return null;
+  }
+
+  function renderCollocationNode(entry) {
+    const parsed = parseCollocationItem(entry);
+    if (!parsed) return null;
+    const li = element('li', parsed.vi ? 'kf-colloc-item kf-colloc-bilingual' : 'kf-colloc-item');
+    li.append(element('span', 'kf-colloc-en', parsed.en));
+    if (parsed.vi) li.append(element('span', 'kf-colloc-vi', parsed.vi));
+    return li;
+  }
+
   function load(term) {
     let hash = 2166136261;
     for (let i = 0; i < term.length; i++) hash = Math.imul(hash ^ term.charCodeAt(i), 16777619);
     const shard = (hash >>> 0) % 32;
     if (!shards.has(shard)) {
-      shards.set(shard, fetch('/flashcard-collocations/' + shard + '.json?v=2').then(response => {
+      shards.set(shard, fetch('/flashcard-collocations/' + shard + '.json?v=3').then(response => {
         // GitHub web uploads may place the generated shards at the repository root.
-        return response.status === 404 ? fetch('/' + shard + '.json?v=2') : response;
+        return response.status === 404 ? fetch('/' + shard + '.json?v=3') : response;
       }).then(response => {
         if (!response.ok) throw new Error('Collocations unavailable');
         return response.json();
@@ -105,9 +132,11 @@ window.KFlashcardBack = (() => {
       if (panel.request !== request || !root.classList.contains('kf-back-open')) return;
       const phrases = rows?.['card:' + card.id] ?? rows?.[term];
       if (!Array.isArray(phrases) || !phrases.length) return;
-      panel.list.replaceChildren(...phrases.map(phrase => element('li', '', phrase)));
+      const nodes = phrases.map(renderCollocationNode).filter(Boolean);
+      if (!nodes.length) return;
+      panel.list.replaceChildren(...nodes);
       panel.collocations.hidden = false;
     });
   }
-  return {render};
+  return {render, parseCollocationItem};
 })();
