@@ -1,0 +1,2513 @@
+{
+  "generatedAt": "2026-11-29T04:53:39.947Z",
+  "totalUniqueCardsInLibrary": 60512,
+  "totalVocabCardsInLibrary": 60155,
+  "searchableVocabCards": 60155,
+  "mergedHeadwordEntries": 60155,
+  "multiSenseHeadwords": 22,
+  "excludedCount": 357,
+  "excludedByReason": {
+    "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)": 357
+  },
+  "excludedCards": [
+    {
+      "id": "2806ce463fa390",
+      "term": "Not only [aux+S+V], but [S+also+V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e829ce914d2472",
+      "term": "It is [X] that/who [does Y]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c66ec5ef96a79a",
+      "term": "[V-ing / Having+PII...], [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3f1ec93e030dea",
+      "term": "Under no circumstances should [S+V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e9fe3638c92bab",
+      "term": "The more [S+V], the more [S+V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ed45507817ee12",
+      "term": "[Adj/Adv] though/as [S + be/V], [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "548d2ad8fc7a8c",
+      "term": "What strikes/concerns me most is [that...]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "042a55ddbb2109",
+      "term": "It is widely asserted that [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "506fcd159a5a43",
+      "term": "Far from [V-ing / being Adj], [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e57f58a917c4ea",
+      "term": "There is every reason to believe that [S+V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "57c88a59395fea",
+      "term": "Be that as it may, [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e8b31024653a55",
+      "term": "Only by [V-ing] can [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2544f8063a253e",
+      "term": "The extent to which [S+V] hinges on [N]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ac8fa31f582f00",
+      "term": "It is imperative that [S + (should) V-bare]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "edeedd011b11b6",
+      "term": "Much as I [appreciate/admit X], [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "13da61a80577bf",
+      "term": "Hardly/Scarcely had [S+PII] when [S+Ved]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6588441d6c4266",
+      "term": "Nominalisation: [The Adj+N of X has led to Y]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "a8184e071fd46f",
+      "term": "Notwithstanding [Noun Phrase], [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "29671372bdbd2a",
+      "term": "Seldom do/does [S + V] without [V-ing]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b2e92c1d359db9",
+      "term": "With [Noun + V-ing/PII], [Main Clause]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d08e5d91b8cacb",
+      "term": "What is particularly noteworthy is that [S+V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "19658ccf015ec6",
+      "term": "Nowhere is [X] more pronounced than in [Y]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "27f8a21a152537",
+      "term": "Little did [S + realize/know] that [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "dce66d867fa29e",
+      "term": "There is little justification for [V-ing]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1e48a9e266d469",
+      "term": "So [Adj] is/was [S] that [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b6548305f08edf",
+      "term": "It cannot be overstated that [S + V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b11637f9d269ed",
+      "term": "To what degree [S+V] remains a matter of",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d7898f60e6f023",
+      "term": "[S + V], thereby [V-ing...]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "53fd9b81f4f112",
+      "term": "Whether [X or Y], the reality remains that [S+V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "47eab95aaec7cc",
+      "term": "By no means can [S + V] without [N / V-ing]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f409d8f05c1d35",
+      "term": "S + be deemed/judged to have [PII]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8327377f1ac2df",
+      "term": "Lest [S + (should) V-bare]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c79961fef54852",
+      "term": "All things considered, it is evident that [S+V]",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "a7e9a8cdf93681",
+      "term": "Pupils perform better when immersed ______ bilingual instructional settings.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1fc1856338e3e3",
+      "term": "Differentiated curricula effectively cater ______ neurodivergent young learners.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "99e1f45d2d1441",
+      "term": "Graduates must be equipped ______ critical problem-solving skills.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "224a62b966c156",
+      "term": "Pupils must distinguish empirical facts ______ manipulative online content.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "5b62967bc81bf4",
+      "term": "Excessive homework schedules deprive teenagers ______ restorative physical rest.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "a009af9e2ad45c",
+      "term": "Compact class sizes are remarkably conducive ______ personalized student mentoring.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "44e60908d1e6cb",
+      "term": "Vocational courses are heavily geared ______ meeting current industry skill shortages.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "acdb325160210d",
+      "term": "Motivated trainees prove far more receptive ______ constructive tutor feedback.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "0aa298d1cd06ef",
+      "term": "Gifted pupils may be selectively exempt ______ standardized nationwide tests.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "182762b9776971",
+      "term": "Early emotional stability fundamentally hinges ______ continuous parental emotional input.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d57bd6923fea7b",
+      "term": "IELTS WRITING TASK 2 EDUCATION FORMULA",
+      "studyKind": "grammar",
+      "label": "Đoạn mẫu",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4a1af35529ec24",
+      "term": "Deep learning agents are capable ______ drafting functional computer code.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "da90134b03dcd5",
+      "term": "Venture capital firms specialize ______ funding disruptive AI start-ups.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b39b312f49de44",
+      "term": "Facial-recognition cameras encroach ______ citizens' privacy.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ad223171438651",
+      "term": "Augmented-reality interfaces are transforming how people interact ______ complex digital systems.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "53aeb558db8820",
+      "term": "Heavy cyber fines deter criminal rings ______ launching phishing attacks.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "55443a4f34159a",
+      "term": "Drivers become dangerously reliant ______ automated navigational tools.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "11660b5fe08aba",
+      "term": "Centralized databases remain highly vulnerable ______ external spyware incursions.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e0867bed639717",
+      "term": "Fatal autopilot malfunctions usually stem ______ untested software errors.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "774677d73ee4a3",
+      "term": "Advanced neural labs are widely synonymous ______ cutting-edge technological breakthroughs.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "0cc4ceb8ace62d",
+      "term": "Multi-factor authentication insulates online accounts ______ predatory credential harvesting.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7dcce93e3f5eff",
+      "term": "Industrial growth accelerated ______ the expense of vital river ecosystems.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b43bc686d212ca",
+      "term": "Global food security hinges ______ preserving regional water tables.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1819c166e756d0",
+      "term": "Endless consumer growth is not compatible ______ finite planetary resources.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "75d94c9c0f5e12",
+      "term": "Coastal erosion largely stems ______ the destruction of shoreline mangrove swamps.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8c4fb54ecccb4e",
+      "term": "Intensive industrial farms are virtually devoid ______ indigenous insect life.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "733131966b56fe",
+      "term": "Low-lying coastal deltas are acutely susceptible ______ prolonged droughts and saltwater intrusion.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c61dfb4075fb50",
+      "term": "Developing economies must hasten their transition ______ decentralized solar grids.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "5257af9ab4c653",
+      "term": "Synthetic polymers remain impervious ______ natural decomposition for centuries.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "029225bb582989",
+      "term": "Regulators must decisively clamp down ______ refineries dumping toxic solvents.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3e738e7d73e516",
+      "term": "Metropolitan centers continuously grapple ______ hazardous particulate smog.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "77477e49b9f447",
+      "term": "Paramedics must be exceptionally adept ______ stabilizing trauma casualties swiftly.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "18bd2b8a8be4ba",
+      "term": "Patients increasingly opt ______ holistic preventive therapies.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "20a0cf17a4d03e",
+      "term": "Healthcare systems struggle to cope ______ a surging number of diabetic patients.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ed88c70e79aa63",
+      "term": "Sedentary patterns invariably result ______ compounding cardiovascular risks.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "22f516f28263f9",
+      "term": "Early immunizations protect infants ______ contracting fatal diseases.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b9de2e5d828625",
+      "term": "Chronic fatigue among office workers is often attributable ______ relentless overwork.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c8f51ffc471114",
+      "term": "Indiscriminate antibiotic misuse is severely detrimental ______ gut health and natural immunity.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "a23fa33a2b6e91",
+      "term": "Serene natural environments are remarkably conducive ______ post-operative recovery.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cf9edc831bf04b",
+      "term": "Fiscal authorities should levy sin taxes ______ sugar-sweetened beverages.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7f984044c42a96",
+      "term": "Early physical therapy helps patients recover ______ a debilitating stroke.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8fda95cdc1f3a6",
+      "term": "Executives must be held accountable ______ concealing fiscal deficits.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4a668f21fedc1b",
+      "term": "Decentralized protocols paved the way ______ transforming interbank settlements.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7be66de7b69214",
+      "term": "Emerging workforces are deficient ______ foundational vocational craftsmanship.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "016f015a758fab",
+      "term": "Free-market theories are premised ______ the assumption that individual actors are rational.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "edefd5a74088c9",
+      "term": "Severance pay must be strictly commensurate ______ years of dedicated service.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6b721017f6cdea",
+      "term": "Automakers relentlessly vie ______ a dominant share of the emerging green vehicle market.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cb8ba39f236144",
+      "term": "Forward-thinking firms are exceptionally receptive ______ flexible remote schedules.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "227992dc70dde2",
+      "term": "Ergonomic seating has been shown to be conducive ______ employee productivity.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7655b55fdca77a",
+      "term": "Severe budget deficits directly stem ______ poor financial management.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cf534e08cfdce4",
+      "term": "Union agreements strive to shield line workers ______ sudden job losses caused by automation.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6eedfe148744a7",
+      "term": "States must generously allocate fiscal revenue ______ public welfare programs.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "faeb4c3c970c18",
+      "term": "Assemblies were banned under the pretext ______ preserving fragile public order.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "630d3f81bbe965",
+      "term": "Regular audits are essential to curb bribery ______ municipal administrations.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "be6580815bf269",
+      "term": "Forced evictions must be carried out ______ accordance with the law and international human-rights standards.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "aec6cd25feb13e",
+      "term": "Ministers must remain perpetually accountable ______ domestic taxpayers.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "fb5b85d361f876",
+      "term": "Civic protests largely stem ______ expanding socio-economic inequality.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c99114b5451a13",
+      "term": "Robust social safety nets shield vulnerable households ______ destitution.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "720855d13db972",
+      "term": "Universal childcare marks a major stride ______ gender equality.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c6763904cc626b",
+      "term": "Grassroots petitions acted as a pivotal catalyst ______ administrative reform.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f47589ea4687ef",
+      "term": "Governors must be receptive ______ constructive civilian feedback.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cf66fa2fa3a5b0",
+      "term": "Prosecutors accused corporate executives ______ orchestrating massive tax fraud.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "75664f7911647e",
+      "term": "Organized syndicates were found guilty ______ smuggling endangered wildlife.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "36e04724a123bd",
+      "term": "Cleared by DNA evidence, the defendant was proved innocent ______ the alleged bank forgery.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "bd48e88fddc016",
+      "term": "Community service is increasingly imposed in lieu ______ custodial sentencing.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "46d70e8f0693a2",
+      "term": "Petty theft is fundamentally rooted ______ chronic socio-economic deprivation.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6e241f94bbbb20",
+      "term": "Police interrogations must proceed strictly ______ accordance with statutory procedures.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ea30630482368a",
+      "term": "Litigants are legally compelled to abide ______ binding arbitration rulings.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d9204efbb0465a",
+      "term": "Hiring policies should not automatically discriminate ______ rehabilitated felons.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "54aba6f5429a4d",
+      "term": "Lingering societal prejudice ______ ex-offenders often drives reoffending.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e0c81cffe2db79",
+      "term": "Probation conditions require convicts to refrain ______ associating with gangs.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b26f2dd0e47ca5",
+      "term": "Affluent groups aggressively speculate ______ urban apartments, driving up rents.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ba57f97db15cf8",
+      "term": "Retail savers buy physical gold to safely hedge ______ runaway currency inflation.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "21c196a90a6eae",
+      "term": "Financially illiterate young people readily succumb ______ spiraling credit-card debt.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "eec3e73ca6d753",
+      "term": "Households are advised to actively curb reliance ______ unsecured personal loans.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2714068b792ae0",
+      "term": "Transparent economic governance is highly conducive ______ long-term foreign investment.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ade362a96ee35e",
+      "term": "Currency depreciation often stems ______ chronic fiscal deficits.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e7ef0825943097",
+      "term": "Governments decided to levy steep tariffs ______ imported grain.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "9e9ebe3c06d691",
+      "term": "Young speculative traders gravitate ______ unregulated crypto assets.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "11197fdbb8e95e",
+      "term": "Salaries should be commensurate ______ workers' skills and qualifications.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4ac5840dc1d6b0",
+      "term": "Subsidizing insolvent state corporations creates a chronic drain ______ the national budget.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "59bcf0e6058725",
+      "term": "Authoritarian parenting styles often alienate teenagers ______ their parents.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "dd5a0314bfec06",
+      "term": "Teens feel far more receptive ______ constructive guidance when treated as equals.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2ad6a54db02616",
+      "term": "Daily family dinners are remarkably conducive ______ strengthening generational bonds.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "20a11d41360692",
+      "term": "Extended families take profound pride ______ passing down ancestral values.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "338de0e48da374",
+      "term": "Lack of paternal support puts an exhausting domestic burden ______ working mothers.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "31ed33cf66c727",
+      "term": "Parents should strictly shield toddlers ______ excessive screen time.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6cb744563cf22c",
+      "term": "Young married couples overwhelmingly opt ______ living independently as nuclear families.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c976d61bb130ce",
+      "term": "Letting children make decisions early paves the way ______ autonomy in adulthood.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "59856595e84415",
+      "term": "In-laws should not interfere ______ parents' child-rearing choices.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "5e721e6069fdd8",
+      "term": "Compassionate care confers dignity ______ elderly grandparents.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d14f22991bd010",
+      "term": "Ancient citadels steeped ______ centuries of dynastic history attract cultural tourists.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b5616351871d63",
+      "term": "Traditional silk weaving is synonymous ______ Vietnamese artisanal pride.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "16797032005e6e",
+      "term": "Impoverished coastal villages reap substantial benefits ______ eco-tourism ventures.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "05bdb017881388",
+      "term": "Purists object when sacred performance rituals deviate ______ ancestral choreography.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3ec92915c5561b",
+      "term": "Hordes of summer tourists take an irreparable toll ______ marble monuments.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "749e9239b6cfe9",
+      "term": "Fragile underground karst caves are hardly compatible ______ unfettered mass tourism.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4a9c70f8739903",
+      "term": "The warm hospitality of local people is intensely conducive ______ memorable stays.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b7e34d4e61dd5a",
+      "term": "Conservation programs are carried out under the auspices ______ UNESCO.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ac165377f0dd8b",
+      "term": "Ethical homestays serve as a vital catalyst ______ reviving forgotten folk crafts.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3484ed0431c65a",
+      "term": "Some traditional tribal rituals remain remarkably immune ______ fleeting foreign trends.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "579ce68fe1fa28",
+      "term": "Readers must critically distinguish investigative reports ______ unverified internet rumors.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "064260d8e6b39c",
+      "term": "Tabloid journalists unethically encroach ______ the private grief of victims' families.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "9e3180be283139",
+      "term": "State agencies must aggressively clamp down ______ channels spreading medical falsehoods.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "77e271bec061d7",
+      "term": "Reputable editors remain permanently accountable ______ their discerning readers.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "aad81e0e42b90e",
+      "term": "Harsh gag orders deliberately deter insiders ______ exposing corporate misconduct.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6b1154009cc40e",
+      "term": "Unbiased roundtables are highly conducive ______ fostering mature political discourse.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ba4012d6b92b3b",
+      "term": "Elderly internet users with little digital experience are particularly susceptible ______ online health scams.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6bf4343bfb614a",
+      "term": "State secrecy laws are often profoundly at odds ______ the public's right to information.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e936a22678ea8f",
+      "term": "In-depth documentaries paved the way ______ nationwide environmental awareness.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e1e3bb4782fe7d",
+      "term": "The national broadcaster came ______ heavy fire for its skewed election coverage.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7ab1838b2a9f54",
+      "term": "Cosmetic marketing ruthlessly capitalizes ______ teenagers' insecurities about their appearance.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1b3f7d10f5c197",
+      "term": "Aggressive flash sales entice consumers ______ taking on unnecessary debt.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e37055c0d5eed8",
+      "term": "Checkout displays are designed to appeal ______ impulse buyers.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "08ee9913a03f50",
+      "term": "Internet users are relentlessly bombarded ______ hyper-targeted advertisements.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "985b5f067888ee",
+      "term": "Zoning statutes strictly prohibit junk food firms ______ displaying ads near schools.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b89ac2db5c0b3a",
+      "term": "Chronic consumer dissatisfaction largely stems ______ unchecked modern materialism.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c6e34196cf8274",
+      "term": "Younger fans are exceptionally susceptible ______ celebrity endorsements of cosmetics.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3332ace501711e",
+      "term": "Consumer watchdogs must firmly clamp down ______ deceptive health claims.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "96f193be4dff33",
+      "term": "Responsive customer support is uniquely conducive ______ long-term brand loyalty.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "82bb20ec98b892",
+      "term": "The fashion industry's sales cycles entirely hinge ______ creating artificial seasonal demand.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2106044e8d2749",
+      "term": "Holidaymakers relentlessly flock ______ fragile coastal islands every summer.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ab6006ed840a54",
+      "term": "Island livelihoods fundamentally hinge ______ seasonal international tourist inflows.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c9a23fb8b97da8",
+      "term": "Tourism revenues have risen ______ the expense of local residents, many of whom have been priced out.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3bb1e1387cd3c0",
+      "term": "Water shortages in resort areas largely stem ______ mass tourist arrivals.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "5255a48268a2eb",
+      "term": "Municipal wardens must clamp down ______ aggressive tourist price-gouging.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d72107f5a0d9ff",
+      "term": "Community homestays are exceptionally conducive ______ authentic intercultural dialogue.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "fc131f6e859948",
+      "term": "Strict regulations prohibit divers ______ touching delicate coral reefs.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ddd013ccefe4c8",
+      "term": "Government grants paved the way ______ thriving zero-emission eco-tours.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f6a2526ebe092f",
+      "term": "Remote mountain hamlets reap direct rewards ______ hosting international trekkers.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "14efd536b5c7c7",
+      "term": "Cultural tourism serves as a powerful catalyst ______ rural craft regeneration.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "fa8788f3f534ff",
+      "term": "Metropolitan transit agencies continuously grapple ______ severe rush-hour gridlock.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4badd1eafe6ef9",
+      "term": "Commuters must be motivated to transition ______ electrified rapid transit networks.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "96ded484957c74",
+      "term": "Mayors decided to impose congestion tolls ______ motorists entering core districts.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "afa5eb8f2a80f4",
+      "term": "Cities should boldly allocate protected lanes ______ cyclists.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "10b89b187dbff4",
+      "term": "Speed cameras are remarkably conducive ______ improving urban road safety.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c39b93847c31b6",
+      "term": "Bus upgrades must operate in tandem ______ aggressive urban pedestrianization.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "647666adfe30bc",
+      "term": "Overloaded freight trucks take an alarming toll ______ asphalt highways.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "541a1b0958967a",
+      "term": "Traffic police must continuously clamp down ______ drink-driving.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "a1d891effa66ae",
+      "term": "Wheelchair-accessible rolling stock acts as a catalyst ______ equitable mobility.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2eadb62eda894c",
+      "term": "Simultaneous roadworks and a flash rainstorm culminated ______ catastrophic gridlock.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4aa16e8dad0cf1",
+      "term": "Metropolitan boundaries expand ______ an unprecedented pace, straining infrastructure.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e9dce45ec7c71f",
+      "term": "Commercial skyscraper projects frequently collide ______ historic preservation zoning.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3a6bb93551eca1",
+      "term": "Buying an average family home is utterly beyond the means ______ young workers.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "de078385478adb",
+      "term": "Urban planners must generously allocate prime plots ______ communal public parks.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "9c5260afe8b220",
+      "term": "Pedestrianized plazas are highly conducive ______ vibrant community life.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c4a40464c2f247",
+      "term": "Unregulated construction places a crushing drain ______ municipal water supplies.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d2cd1379c3339e",
+      "term": "Weary city families increasingly yearn ______ tranquil suburban green spaces.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "243bad8ca5b06b",
+      "term": "Progressive property taxes effectively deter speculators ______ hoarding vacant land.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "40e6740f3338a7",
+      "term": "Felling century-old street trees is severely ______ odds with urban greening pledges.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6b0a2c81e7ae22",
+      "term": "Creative arts districts act as a vibrant catalyst ______ inner-city regeneration.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6047827816f1ba",
+      "term": "Governments must consistently allocate funding ______ basic scientific research.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "74b336d30c6043",
+      "term": "A recent breakthrough ______ CRISPR gene editing could cure some hereditary blood disorders.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "08572f56a20ac1",
+      "term": "Hypotheses must be solidly grounded ______ independently verified empirical evidence.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "9d01a826364bd9",
+      "term": "Unrestricted laboratory grants are extraordinarily conducive ______ scientific discoveries.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ad1f43292b5bde",
+      "term": "Many historic inventions stem ______ repeated experimental failures.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7b0b4cdde4fdd4",
+      "term": "Strict bioethics treaties deter researchers ______ cloning human embryos.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "535e8c55529ad7",
+      "term": "Landing a rover on the Moon confers immense prestige ______ emerging space powers.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "935bf78e6cef5d",
+      "term": "Civilian healthcare reaps substantial spin-offs ______ aerospace engineering.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d9279d299c3f03",
+      "term": "Astronomers deeply yearn ______ indisputable traces of alien microbial life.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "355dde26b49428",
+      "term": "Pioneering space travel served as a catalyst ______ advances in microcomputing.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4cb3ea1e46c7d4",
+      "term": "Governments must continue to allocate funding ______ non-profit galleries.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "448896eefcb203",
+      "term": "Progressive curators prove far more receptive ______ radical avant-garde installations.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3c3dae12155666",
+      "term": "Local opera companies perish when deprived ______ essential municipal grants.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "78b22c830a7321",
+      "term": "Provocative filmmakers are often ______ odds with state censors.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "91925f1edfceac",
+      "term": "Modern orchestral compositions often stem ______ ancient agrarian folk melodies.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1c55e58b1ab9eb",
+      "term": "Communities rightfully take enormous pride ______ safeguarding traditional folk theater.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "56e4028bf2b84f",
+      "term": "Exorbitant hall tickets deter young students ______ experiencing classical concerts.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f05d6aec00b699",
+      "term": "Virtual reality tools paved the way ______ interactive digital exhibitions.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1d00192df779eb",
+      "term": "Original artworks should be exempt ______ value-added tax.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d4f3d3ca2db210",
+      "term": "The ninth symphony remains an enduring tribute ______ the resilience of the human spirit.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "af32d49015eb48",
+      "term": "New migrants should be encouraged to swiftly integrate ______ local civic communities.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "bd59e86364435b",
+      "term": "Lingering xenophobic prejudice ______ ethnic minorities prevents full equality.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "60090d1d66242c",
+      "term": "Export economies reap substantial dividends ______ multilateral free trade accords.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "21bff738016876",
+      "term": "Multicultural schooling environments are highly conducive ______ religious tolerance.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "411b82408442be",
+      "term": "Undocumented guest workers are exceptionally susceptible ______ wage exploitation.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c407e8feb0fe01",
+      "term": "Developing nations strive to compensate ______ the brain drain of skilled professionals.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6ca21dd4d8ee5a",
+      "term": "Governments readily confer full citizenship ______ highly skilled scientific migrants.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3da7db6cd5c0ee",
+      "term": "Joint maritime patrols deter ruthless syndicates ______ human trafficking.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6fc4ef6d791496",
+      "term": "Expatriates living abroad often deeply yearn ______ an eventual return home.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c2a60ce2545a68",
+      "term": "Regional integration pacts serve as an indispensable catalyst ______ shared prosperity.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "59cad28a547b71",
+      "term": "______ light of recent climate findings, emission ceilings must be radically lowered.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6b3da1dbdc1c76",
+      "term": "Monetary policy must work in conjunction ______ fiscal redistribution.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "752b20d6a88bbc",
+      "term": "Corporate tax breaks expanded ______ the detriment of public healthcare funding.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8f5273716d0659",
+      "term": "Whaling operations continued ______ blatant defiance of international conventions.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6802f298070f5d",
+      "term": "Universal basic income rests ______ the premise that automation causes job losses.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "16df8778439580",
+      "term": "The vaccine was developed ______ dint of relentless experimentation.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e461da9b142304",
+      "term": "Unregulated credit markets pushed the banking system ______ the brink of collapse.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6ed79de5f8759d",
+      "term": "Bonuses should be awarded ______ direct proportion to verifiable research output.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8976854eb02e11",
+      "term": "That smoking causes cancer is now scientifically ______ all dispute.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4f168aabe6b880",
+      "term": "The peace pact has ______ all intents and purposes ceased to function.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e883ebcd86f108",
+      "term": "Isolated teleworkers are dangerously prone ______ chronic depressive bouts.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "92af8341bdb884",
+      "term": "Without counseling, traumatized survivors readily succumb ______ deep despair.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6cb4476ed69486",
+      "term": "Adult panic disorders frequently stem ______ unaddressed childhood trauma.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "63371dbfd12931",
+      "term": "Overburdened youths increasingly gravitate ______ video game escapism.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "54e98571438f6a",
+      "term": "Detoxing digitally helps shield the nervous system ______ toxic social stressors.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c11eb80d28f7ba",
+      "term": "Perfectionist expectations are often dangerously ______ odds with human reality.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d28bf4f67a2e83",
+      "term": "Modern generations are thankfully more receptive ______ psychiatric therapy.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ca9302c84885f1",
+      "term": "High emotional resilience makes mature adults largely immune ______ unfair criticism.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "26cc055cada7e5",
+      "term": "Those ______ the throes of severe bereavement need compassionate communal care.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cb027b530dbd33",
+      "term": "Psychopathic offenders are entirely devoid ______ genuine empathy.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f93fa85fa1c3bd",
+      "term": "Elite gymnasts must be extraordinarily adept ______ neuromuscular coordination.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b82fbc015a4b8b",
+      "term": "Athletes must rigorously abstain ______ performance-enhancing stimulants.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2a6b45dccbbd53",
+      "term": "Moderate daily swimming is conducive ______ cardiovascular health and longevity.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6c6d0ada710c09",
+      "term": "Martial arts classes help instill self-restraint and discipline ______ unruly youths.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "225b88f51aa505",
+      "term": "Sudden muscle tears usually stem ______ chronic physical overexertion.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4379ebe4975920",
+      "term": "Lifetime bans decisively deter competitors ______ cheating with banned substances.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2e654e948bb1a1",
+      "term": "Underdog teams deeply yearn ______ a historic victory.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "a1b475e715deaa",
+      "term": "Young people in slums are unethically deprived ______ basic recreational spaces.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e0b79b50fb20de",
+      "term": "Major soccer triumphs act as a magnificent catalyst ______ nationwide solidarity.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c429d33063dd49",
+      "term": "Sedentary desk workers are virtually devoid ______ aerobic endurance stamina.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "79f690df7f98bf",
+      "term": "Extreme cyborg enhancements risk encroaching ______ fundamental human nature.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "20cf6a3d0b4d90",
+      "term": "Regulating genetic design hinges ______ establishing binding global moral consensus.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "5907087ce39e8f",
+      "term": "Humanity must never confer life-and-death authority ______ autonomous machines.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d98e932ff856bf",
+      "term": "Harvesting organs from human clones is profoundly at odds ______ universal human dignity.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c7c283d5923ca2",
+      "term": "Cosmetic genetic editing remains strictly incompatible ______ clinical medical ethics.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ed7fe7a5f27381",
+      "term": "Catastrophic laboratory leaks often stem ______ uncontrolled scientific hubris.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "54bfc86956442f",
+      "term": "Severe penal sanctions must deter rogue bio-labs ______ illicit human trials.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ef04c873947f21",
+      "term": "States must vigorously guard ______ weaponizing synthetic biological agents.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "36ba52252d098b",
+      "term": "Wireless neural prosthetic implants remain susceptible ______ malicious cyber hacking.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "5d7af69ba53a5f",
+      "term": "Philosophers strive to reconcile rapid genetic innovation ______ sacred morality.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f477e9a2a4eb8a",
+      "term": "Offshore banking havens have come ______ intense regulatory scrutiny.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "84c9588baba7dd",
+      "term": "Emergency safety drills must be executed ______ regular intervals in schools.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "019899cd81b7fa",
+      "term": "Vulnerable hospital networks hovered ______ the verge of total systemic collapse.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6a438e322bc63e",
+      "term": "Cyber syndicates operate from territories ______ the reach of domestic law.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "01194ed345165b",
+      "term": "The family bistro became wildly popular purely ______ word of mouth.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1cb76dcf45e4b8",
+      "term": "The ministry came ______ heavy fire for neglecting safety warnings.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c455cfd8d947a9",
+      "term": "Bail amounts are established strictly ______ the discretion of the magistrate.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e8554d7a76421b",
+      "term": "Major financial commitments should never be made ______ the spur of the moment.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2c63cb0474076a",
+      "term": "The start-up blossomed ______ the founders' wildest dreams.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "fe378206ba773f",
+      "term": "The cyclist escaped a fatal highway collision ______ a hair's breadth.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e46c22cce92e9d",
+      "term": "Signatories remain firmly committed ______ reducing greenhouse gas emissions.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8bb0ebcf4068bd",
+      "term": "Citizens eagerly look forward ______ seeing genuine political reform.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f27df6423ba693",
+      "term": "Reforestation serves as a durable solution ______ combating mudslides.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "35cafed792f9f0",
+      "term": "High fees remain a stubborn barrier ______ accessing healthcare.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "55a20fca9355ee",
+      "term": "The lead researcher finally admitted ______ manipulating clinical trial data.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8d2686c0c877c7",
+      "term": "Urban citizens become sadly accustomed ______ enduring particulate smog.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c154cd8cf691eb",
+      "term": "Fossil dependence decisively contributes ______ driving global warming.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2cc9f39a495c53",
+      "term": "Overseas students gradually adapt ______ living independently, far from their families.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1f3feec3d5c580",
+      "term": "Severe food shortages easily give rise ______ nationwide civil unrest.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8f7a3f90cbfe15",
+      "term": "The council finally got around ______ overhauling the city's dilapidated bridges.",
+      "studyKind": "grammar",
+      "label": "Điền giới từ",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "fd9eecbd21e454",
+      "term": "ability to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e6fd8f1586456c",
+      "term": "chance to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "598121fa9d4c61",
+      "term": "opportunity to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cddc8c682ca8b5",
+      "term": "right to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e15659d1ab3f02",
+      "term": "decision to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "351309fcd384b4",
+      "term": "plan to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d91e2dae4ef51b",
+      "term": "need to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "369ddefc732880",
+      "term": "desire to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "42bd82f7bce595",
+      "term": "willingness to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7480ae066747e5",
+      "term": "failure to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "15a510cc7af416",
+      "term": "attempt to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1011760f328b3b",
+      "term": "effort to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c95b94fceeaf48",
+      "term": "intention to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4590d115a42295",
+      "term": "tendency to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b77505758d8402",
+      "term": "way to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "42b5b6571058be",
+      "term": "reason to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "88c1d6d3cf9508",
+      "term": "time to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "61c2383ffb99ec",
+      "term": "duty to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "306f4b05fb02bd",
+      "term": "freedom to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "29bfce350c84be",
+      "term": "promise to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "37a5cc6478b61e",
+      "term": "capacity to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "523955018f2773",
+      "term": "potential to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "00245a062c98c9",
+      "term": "power to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "530457bdfd724e",
+      "term": "permission to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c1ee3427fa991e",
+      "term": "authority to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "025d28d184eafb",
+      "term": "courage to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "9a314162a463e8",
+      "term": "determination to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4efbc0d315781b",
+      "term": "ambition to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "eda35948f99531",
+      "term": "plan/scheme to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3109cd8b06c0b0",
+      "term": "proposal to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "62b16d3c48823b",
+      "term": "commitment to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cf761430444f35",
+      "term": "requirement to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "5b4f14ecb97ce9",
+      "term": "obligation to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c5b71d98c6afc3",
+      "term": "qualification to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d435a746cdc898",
+      "term": "motive to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ba001f487ea89f",
+      "term": "excuse to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "78775a15eb2e99",
+      "term": "method to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "8598806a7ed687",
+      "term": "strategy to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "3067e924868074",
+      "term": "idea to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c09f6b9c4a50ec",
+      "term": "want to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "66a85c1e7d75d0",
+      "term": "decide to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "54fb5ef2b4dafd",
+      "term": "hope to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "17ecab7280153f",
+      "term": "expect to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "21df1f7605b5b3",
+      "term": "manage to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7fca41bf280560",
+      "term": "fail to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2abf9809713bdc",
+      "term": "afford to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4b20de53c9a438",
+      "term": "refuse to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1fbc3c377f05b1",
+      "term": "agree to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "819be7d2f6fa22",
+      "term": "offer to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "514204fb59571a",
+      "term": "tend to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7b8d0553cb5c44",
+      "term": "seem to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ee29d8b11dd73d",
+      "term": "appear to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "fd68543f459cbd",
+      "term": "struggle to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "46fd8d3832de22",
+      "term": "aim to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "73d3e7e051d0d0",
+      "term": "choose to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d6a2bcf0576128",
+      "term": "learn to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4029e00db9be1b",
+      "term": "intend to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e1714dcf7c6d31",
+      "term": "prepare to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cbb2bdc38d91b8",
+      "term": "continue to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "6d6dcb82de6999",
+      "term": "begin to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "cdb295ee22eef9",
+      "term": "start to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "580602e354b32d",
+      "term": "threaten to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "bfe6d8da204b13",
+      "term": "claim to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e1616ba2e3853a",
+      "term": "pretend to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "d33d5a856702b5",
+      "term": "wish to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f1136829f4041d",
+      "term": "long to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "4f98f8a836351a",
+      "term": "deserve to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "644b81721fdf1a",
+      "term": "happen to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "1502e609268053",
+      "term": "allow somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "f7080953c33666",
+      "term": "enable somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "837d3cbcc35d0a",
+      "term": "force somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "34524a7dfce46f",
+      "term": "encourage somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "bcf08c34aa90dc",
+      "term": "persuade somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "b9c495392144d3",
+      "term": "require somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "7a47b8a4e60579",
+      "term": "expect somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "c122d1d2984ac1",
+      "term": "advise somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "2a57ab193bffb6",
+      "term": "remind somebody to do",
+      "studyKind": "grammar",
+      "label": "Ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "0554e8d6b7d1f8",
+      "term": "When 'to' is a preposition",
+      "studyKind": "grammar",
+      "label": "Quy tắc ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "63bcc230784104",
+      "term": "When 'to' is part of a to-infinitive",
+      "studyKind": "grammar",
+      "label": "Quy tắc ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "ef7bece4716f24",
+      "term": "How can a dictionary distinguish 'to + gerund' from 'to-infinitive'?",
+      "studyKind": "grammar",
+      "label": "Quy tắc ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "febb9ddfc89f79",
+      "term": "When does 'to' after a noun or adjective take V-ing?",
+      "studyKind": "grammar",
+      "label": "Quy tắc ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "81c9875f69ec20",
+      "term": "When is 'to' followed by the base form of a verb?",
+      "studyKind": "grammar",
+      "label": "Quy tắc ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    },
+    {
+      "id": "e13486b300fba9",
+      "term": "How do 'stop to do' and 'stop doing' differ?",
+      "studyKind": "grammar",
+      "label": "Quy tắc ngữ pháp",
+      "reason": "non-vocabulary: studyKind=grammar (thuộc mục Ngữ pháp)"
+    }
+  ]
+}
