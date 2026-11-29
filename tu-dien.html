@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <base href="/">
+  <script src="/local-api-shim.js?v=20261128-tudien1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Từ điển · KhangFlash</title>
+  <meta name="description" content="Tra từ điển toàn bộ thư viện flashcard KhangFlash kèm phát âm UK/US, phân tích câu ví dụ, cụm từ kết hợp và đồng nghĩa trái nghĩa.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="hub.css">
+  <link rel="stylesheet" href="tid-assets/original.css">
+  <link rel="stylesheet" href="tid-layout.css?v=335-compact-login">
+  <link rel="stylesheet" href="/custom-theme.css">
+  <link rel="stylesheet" href="tu-dien.css?v=20261128-tudien1">
+  <script defer src="sync-outbox.js?v=194"></script>
+  <script defer src="store.js?v=20261124-progress1"></script>
+  <script defer src="practice-core.js?v=20261124-progress1"></script>
+  <script defer src="voice.js?v=20261124-voice1"></script>
+  <script defer src="ipa.js?v=20261124-ipa1"></script>
+  <script defer src="example-explanations.js?v=20261124-exp1"></script>
+  <script defer src="reference-ui.js?v=20261125-progress-display1"></script>
+  <script defer src="shell.js?v=20261128-tudien1"></script>
+  <script defer src="/live-override.js?v=20261125-plan-persistence1"></script>
+  <script defer src="tu-dien.js?v=20261128-tudien1"></script>
+</head>
+<body class="tid-dash dark" data-page="tu-dien">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="hub-main dict-main">
+    <div id="dict-app" class="dict-app">
+      <header class="dict-topbar" role="search" aria-label="Tra từ điển KhangFlash">
+        <div class="dict-title-wrap">
+          <span class="dict-title-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <circle cx="12" cy="9.5" r="2.5"/>
+              <path d="M14 11.5l2 2"/>
+            </svg>
+          </span>
+          <h1 class="dict-title">Từ điển</h1>
+        </div>
+        <form id="dict-search-form" class="dict-search-form" autocomplete="off">
+          <div class="dict-search-field-wrap">
+            <span class="dict-search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+            </span>
+            <input
+              id="dict-search-input"
+              class="dict-search-input"
+              type="search"
+              placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
+              aria-label="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="dict-suggestions"
+              spellcheck="false"
+            >
+            <div id="dict-suggestions" class="dict-suggestions" role="listbox" hidden></div>
+          </div>
+          <button type="submit" id="dict-search-submit" class="dict-search-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <span>Tra từ</span>
+          </button>
+        </form>
+      </header>
+
+      <div id="dict-status" class="dict-status" role="status" aria-live="polite" hidden></div>
+
+      <section id="dict-stage" class="dict-stage" aria-live="polite">
+        <div class="dict-loading-card">
+          <span class="dict-spinner" aria-hidden="true"></span>
+          <span>Đang nạp chỉ mục từ điển KhangFlash…</span>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

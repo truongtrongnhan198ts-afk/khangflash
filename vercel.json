@@ -51,6 +51,10 @@
       "destination": "/library.html"
     },
     {
+      "source": "/tu-dien",
+      "destination": "/tu-dien.html"
+    },
+    {
       "source": "/games",
       "destination": "/games.html"
     },
