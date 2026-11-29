@@ -4,6 +4,7 @@
   const DETAIL_SHARD_BASE = '/static-data/dictionary-details/';
   const COLLOC_SHARD_BASE = '/flashcard-collocations/';
   const RELATIONS_URL = '/relations-data.json?v=3';
+  const REL_SHARD_BASE = '/flashcard-relations/';
   const MAX_SUGGESTIONS = 10;
   const MAX_COLLOCATIONS = 4;
 
@@ -109,6 +110,7 @@
   let aliasToKey = new Map();
   let detailShards = new Map();
   let collocShards = new Map();
+  let relShards = new Map();
   let relationsData = null;
   let relationsPromise = null;
 
@@ -241,6 +243,22 @@
       );
     }
     return collocShards.get(shard);
+  }
+
+  async function loadRelationShard(normalizedKey) {
+    const shard = fnv1a32(normalizedKey) % 32;
+    if (!relShards.has(shard)) {
+      relShards.set(
+        shard,
+        fetch(REL_SHARD_BASE + shard + '.json?v=1', { cache: 'force-cache' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => {
+            relShards.delete(shard);
+            return null;
+          })
+      );
+    }
+    return relShards.get(shard);
   }
 
   async function loadRelations() {
@@ -757,20 +775,38 @@
       .join('')}</ul>`;
   }
 
-  async function hydrateRelations(entry, seq) {
+  async function hydrateRelations(entry, activeSense, seq) {
     const body = document.getElementById('dict-rel-body');
     if (!body) return;
-    const bank = await loadRelations();
+    const [bank, shardRows] = await Promise.all([
+      loadRelations(),
+      loadRelationShard(entry.key),
+    ]);
     if (seq !== lookupSeq || !body.isConnected) return;
     const record = bank[entry.key];
-    const synonyms =
-      record?.method === 'verified' && Array.isArray(record.synonyms)
-        ? record.synonyms.filter((w) => normalizeTerm(w) !== entry.key)
-        : [];
-    const antonyms =
-      record?.method === 'verified' && Array.isArray(record.antonyms)
-        ? record.antonyms.filter((w) => normalizeTerm(w) !== entry.key)
-        : [];
+    const shardRec = shardRows?.['card:' + activeSense.cardId] || null;
+    const rawSyn = [
+      ...(record?.method === 'verified' && Array.isArray(record.synonyms) ? record.synonyms : []),
+      ...(Array.isArray(shardRec?.s) ? shardRec.s : []),
+    ];
+    const rawAnt = [
+      ...(record?.method === 'verified' && Array.isArray(record.antonyms) ? record.antonyms : []),
+      ...(Array.isArray(shardRec?.a) ? shardRec.a : []),
+    ];
+    const dedupe = (arr) => {
+      const seen = new Set([entry.key]);
+      const out = [];
+      for (const w of arr) {
+        const k = normalizeTerm(w);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        out.push(w);
+        if (out.length >= 4) break;
+      }
+      return out;
+    };
+    const synonyms = dedupe(rawSyn);
+    const antonyms = dedupe(rawAnt);
 
     if (!synonyms.length && !antonyms.length) {
       body.innerHTML =
@@ -867,7 +903,7 @@
       void hydrateIpa(detail.term, seq);
       void hydrateExplanations(seq);
       void hydrateCollocations(detail, activeSense, seq);
-      void hydrateRelations(detail, seq);
+      void hydrateRelations(detail, activeSense, seq);
     } catch (err) {
       if (seq !== lookupSeq) return;
       showStatus(err?.message || 'Không tải được dữ liệu từ điển.', true, () =>
@@ -1062,7 +1098,7 @@
         void hydrateIpa(currentEntry.term, seq);
         void hydrateExplanations(seq);
         void hydrateCollocations(currentEntry, activeSense, seq);
-        void hydrateRelations(currentEntry, seq);
+        void hydrateRelations(currentEntry, activeSense, seq);
       }
       return;
     }
@@ -1087,7 +1123,7 @@
         void hydrateIpa(currentEntry.term, seq);
         void hydrateExplanations(seq);
         void hydrateCollocations(currentEntry, activeSense, seq);
-        void hydrateRelations(currentEntry, seq);
+        void hydrateRelations(currentEntry, activeSense, seq);
       }
     }
   });
