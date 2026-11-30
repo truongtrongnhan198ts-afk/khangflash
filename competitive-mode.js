@@ -133,15 +133,16 @@
     wrap.querySelectorAll('.kf-comp-preset').forEach(b => b.classList.toggle('is-active', Number(b.dataset.kfCompPreset) === cfg.durationSec));
     if (minIn && document.activeElement !== minIn) minIn.value = String(Math.floor(cfg.durationSec / 60));
     if (secIn && document.activeElement !== secIn) secIn.value = String(cfg.durationSec % 60);
-    if (note) note.textContent = cfg.enabled ? `Hết ${formatClock(cfg.durationSec)} tự chấm Quên và sang thẻ tiếp.` : 'Bật để giới hạn thời gian mỗi thẻ.';
+    if (note) note.textContent = cfg.enabled ? `Hết ${formatClock(cfg.durationSec)} tự chuyển thẻ, thẻ quay lại sau 20 thẻ.` : 'Bật để giới hạn thời gian mỗi thẻ.';
   }
 
   function handleTimeout(sig) {
     if (timedOutSig === sig) return;
     timedOutSig = sig;
     syncUI();
-    const forgotBtn = document.querySelector('#td-study-root [data-rating="1"]');
-    if (forgotBtn && !forgotBtn.disabled) forgotBtn.click();
+    const res = window.KFDeferCard?.(20);
+    if (res === 'last') { remainingMs = cfg.durationSec * 1000; timedOutSig = ''; syncUI(); }
+    else if (res) { currentCardSig = getActiveCardSignature(); remainingMs = cfg.durationSec * 1000; timedOutSig = ''; syncUI(); }
   }
 
   function tick() {
