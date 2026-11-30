@@ -1,4 +1,4 @@
-/* KhangFlash Competitive Mode · Per-card countdown timer (30s–2m presets + custom min/sec) */
+/* KhangFlash Competitive Mode · Per-card countdown timer (narrow-rail responsive layout) */
 (() => {
   'use strict';
   if (window.KFCompetitiveMode) return;
@@ -6,11 +6,11 @@
   const STORAGE_KEY = 'kf_competitive_mode_v1';
   const MIN_SEC = 5, MAX_SEC = 600, DEFAULT_SEC = 60;
   const PRESETS = [
-    { sec: 30, label: '30s' },
-    { sec: 45, label: '45s' },
-    { sec: 60, label: '1p' },
-    { sec: 90, label: '1p30' },
-    { sec: 120, label: '2p' }
+    { sec: 30, label: '30 giây' },
+    { sec: 45, label: '45 giây' },
+    { sec: 60, label: '1 phút' },
+    { sec: 90, label: '1p 30s' },
+    { sec: 120, label: '2 phút' }
   ];
 
   function loadState() {
@@ -45,35 +45,35 @@
     const st = document.createElement('style');
     st.id = 'kf-comp-styles';
     st.textContent = `
-      .kf-comp-wrap{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-bottom:2px}
-      .kf-comp-row{display:flex;gap:6px;align-items:stretch}
-      .kf-comp-toggle{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:18px;padding:10px 13px;min-height:52px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:800;line-height:1.15;transition:transform .15s,background-color .15s,color .15s;background:rgba(255,255,255,.16);color:#fff;text-align:left}
-      .kf-comp-toggle:hover{transform:scale(1.03)}
-      .kf-comp-toggle.is-on{background:var(--fc-rail-on,#fff);color:var(--fc-rail-on-ink,#f0613d)}
-      .kf-comp-toggle.is-warn{background:#fef3c7;color:#b45309}
-      .kf-comp-toggle.is-danger{background:#fee2e2;color:#b91c1c;animation:kfCompPulse .7s ease-in-out infinite}
-      .kf-comp-label{display:flex;align-items:center;gap:7px;min-width:0}
-      .kf-comp-label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .kf-comp-badge{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:rgba(0,0,0,.14);color:inherit;flex-shrink:0}
-      .kf-comp-toggle.is-on .kf-comp-badge{background:rgba(240,97,61,.14)}
-      .kf-comp-toggle.is-danger .kf-comp-badge{background:rgba(185,28,28,.16)}
-      .kf-comp-gear{width:42px;flex-shrink:0;border:0;border-radius:16px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;transition:background-color .15s,transform .15s}
-      .kf-comp-gear:hover{background:rgba(255,255,255,.26);transform:scale(1.04)}
-      .kf-comp-gear[aria-expanded="true"]{background:var(--fc-rail-on,#fff);color:var(--fc-rail-on-ink,#f0613d)}
-      .kf-comp-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
-      .kf-comp-bar>i{display:block;height:100%;width:100%;border-radius:999px;background:#fff;transition:width .18s linear,background-color .2s}
-      .kf-comp-bar.is-warn>i{background:#fde047}
-      .kf-comp-bar.is-danger>i{background:#fecaca}
-      .kf-comp-panel{border-radius:16px;padding:10px;background:rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
-      .kf-comp-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-      .kf-comp-preset{border:0;border-radius:10px;padding:6px 2px;font-size:11.5px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;transition:background-color .15s}
-      .kf-comp-preset:hover{background:rgba(255,255,255,.28)}
-      .kf-comp-preset.is-active{background:#fff;color:var(--fc-rail-on-ink,#f0613d)}
-      .kf-comp-custom{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.92)}
-      .kf-comp-custom input{width:46px;padding:5px 6px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.94);color:#0f172a;font-size:12.5px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
-      .kf-comp-apply{margin-left:auto;border:0;border-radius:9px;padding:5px 9px;background:#fff;color:var(--fc-rail-on-ink,#f0613d);font-size:11.5px;font-weight:800;cursor:pointer}
-      .kf-comp-note{margin:0;font-size:11px;line-height:1.35;color:rgba(255,255,255,.88)}
-      @keyframes kfCompPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+      #td-study-root .kf-comp-wrap, #td-study-root .kf-comp-wrap * { box-sizing: border-box !important; }
+      #td-study-root .kf-comp-wrap { grid-column: 1 / -1; width: 100%; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 6px; margin-bottom: 2px; overflow: hidden; }
+      #td-study-root .kf-comp-toggle { width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 10px 12px !important; border: 0 !important; border-radius: 16px !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important; cursor: pointer; font: inherit; background: rgba(255,255,255,.16) !important; color: #fff !important; transition: transform .15s, background-color .15s, color .15s; }
+      #td-study-root .kf-comp-toggle:hover { transform: scale(1.02); }
+      #td-study-root .kf-comp-toggle.is-on { background: var(--fc-rail-on, #fff) !important; color: var(--fc-rail-on-ink, #f0613d) !important; }
+      #td-study-root .kf-comp-toggle.is-warn { background: #fef3c7 !important; color: #b45309 !important; }
+      #td-study-root .kf-comp-toggle.is-danger { background: #fee2e2 !important; color: #b91c1c !important; animation: kfCompPulse .7s ease-in-out infinite; }
+      #td-study-root .kf-comp-title { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; font-size: 13px !important; font-weight: 800 !important; line-height: 1.2 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #td-study-root .kf-comp-badge { font-variant-numeric: tabular-nums; font-size: 16px !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: .02em; }
+      #td-study-root .kf-comp-bar { width: 100%; height: 5px; border-radius: 999px; background: rgba(255,255,255,.24); overflow: hidden; }
+      #td-study-root .kf-comp-bar > i { display: block; height: 100%; width: 100%; border-radius: 999px; background: #fff; transition: width .18s linear, background-color .2s; }
+      #td-study-root .kf-comp-bar.is-warn > i { background: #fde047; }
+      #td-study-root .kf-comp-bar.is-danger > i { background: #fecaca; }
+      #td-study-root .kf-comp-gear { width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 6px 10px !important; border: 0 !important; border-radius: 12px !important; background: rgba(255,255,255,.14) !important; color: #fff !important; font-size: 12px !important; font-weight: 700 !important; line-height: 1.2 !important; cursor: pointer; display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important; transition: background-color .15s; }
+      #td-study-root .kf-comp-gear:hover { background: rgba(255,255,255,.24) !important; }
+      #td-study-root .kf-comp-gear[aria-expanded="true"] { background: rgba(0,0,0,.22) !important; }
+      #td-study-root .kf-comp-panel { width: 100%; min-width: 0; border-radius: 14px; padding: 8px; background: rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+      #td-study-root .kf-comp-panel[hidden] { display: none !important; }
+      #td-study-root .kf-comp-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 100%; }
+      #td-study-root .kf-comp-preset { width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 6px 4px !important; border: 0 !important; border-radius: 9px !important; font-size: 11.5px !important; font-weight: 800 !important; line-height: 1.2 !important; text-align: center !important; cursor: pointer; background: rgba(255,255,255,.16) !important; color: #fff !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #td-study-root .kf-comp-preset:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      #td-study-root .kf-comp-preset:hover { background: rgba(255,255,255,.28) !important; }
+      #td-study-root .kf-comp-preset.is-active { background: #fff !important; color: var(--fc-rail-on-ink, #f0613d) !important; }
+      #td-study-root .kf-comp-custom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 100%; }
+      #td-study-root .kf-comp-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,.9); text-align: center; }
+      #td-study-root .kf-comp-field input { width: 100% !important; min-width: 0 !important; height: 30px !important; padding: 4px !important; border-radius: 8px !important; border: 1px solid rgba(255,255,255,.3) !important; background: rgba(255,255,255,.96) !important; color: #0f172a !important; font-size: 13px !important; font-weight: 800 !important; text-align: center !important; font-variant-numeric: tabular-nums; }
+      #td-study-root .kf-comp-apply { width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 7px 8px !important; border: 0 !important; border-radius: 9px !important; background: #fff !important; color: var(--fc-rail-on-ink, #f0613d) !important; font-size: 12px !important; font-weight: 800 !important; line-height: 1.2 !important; cursor: pointer; }
+      #td-study-root .kf-comp-note { margin: 0; font-size: 10.5px; line-height: 1.35; color: rgba(255,255,255,.88); text-align: center; overflow-wrap: anywhere; }
+      @keyframes kfCompPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
     `;
     document.head.appendChild(st);
   }
@@ -117,7 +117,7 @@
     toggle.classList.toggle('is-warn', isWarn);
     toggle.classList.toggle('is-danger', isDanger);
     toggle.setAttribute('aria-pressed', String(cfg.enabled));
-    badge.textContent = !cfg.enabled ? formatClock(cfg.durationSec) : !activeSig ? 'Tạm nghỉ' : remSec <= 0 ? 'Hết giờ!' : formatClock(remSec);
+    badge.textContent = !cfg.enabled ? 'Tắt · ' + formatClock(cfg.durationSec) : !activeSig ? 'Tạm nghỉ' : remSec <= 0 ? 'Hết giờ!' : formatClock(remSec);
 
     if (bar && fill) {
       bar.hidden = !cfg.enabled;
@@ -125,12 +125,15 @@
       bar.classList.toggle('is-danger', isDanger);
       fill.style.width = (activeSig ? pct : 100).toFixed(1) + '%';
     }
-    if (gear) gear.setAttribute('aria-expanded', String(cfg.panelOpen));
+    if (gear) {
+      gear.setAttribute('aria-expanded', String(cfg.panelOpen));
+      gear.textContent = cfg.panelOpen ? '▲ Đóng chỉnh giờ' : '⏱ Chỉnh giờ';
+    }
     if (panel) panel.hidden = !cfg.panelOpen;
     wrap.querySelectorAll('.kf-comp-preset').forEach(b => b.classList.toggle('is-active', Number(b.dataset.kfCompPreset) === cfg.durationSec));
     if (minIn && document.activeElement !== minIn) minIn.value = String(Math.floor(cfg.durationSec / 60));
     if (secIn && document.activeElement !== secIn) secIn.value = String(cfg.durationSec % 60);
-    if (note) note.textContent = cfg.enabled ? `Mỗi thẻ ${formatClock(cfg.durationSec)} · Hết giờ tự chấm Quên và sang thẻ mới.` : 'Bật để giới hạn thời gian mỗi thẻ (30s–2p hoặc tự chỉnh phút/giây).';
+    if (note) note.textContent = cfg.enabled ? `Hết ${formatClock(cfg.durationSec)} tự chấm Quên và sang thẻ tiếp.` : 'Bật để giới hạn thời gian mỗi thẻ.';
   }
 
   function handleTimeout(sig) {
@@ -162,7 +165,7 @@
     injectStyles();
     const wrap = document.createElement('div');
     wrap.className = 'kf-comp-wrap';
-    wrap.innerHTML = `<div class="kf-comp-row"><button type="button" class="kf-comp-toggle" data-kf-comp-toggle aria-pressed="false" title="Bật/tắt Competitive Mode (đếm ngược mỗi thẻ)"><span class="kf-comp-label"><span aria-hidden="true">⚡</span><span>Competitive</span></span><span class="kf-comp-badge">01:00</span></button><button type="button" class="kf-comp-gear" data-kf-comp-gear aria-expanded="false" aria-label="Chỉnh thời gian Competitive Mode" title="Chỉnh phút / giây">⏱</button></div><div class="kf-comp-bar" hidden><i></i></div><div class="kf-comp-panel" hidden><div class="kf-comp-presets">${PRESETS.map(p => `<button type="button" class="kf-comp-preset" data-kf-comp-preset="${p.sec}">${p.label}</button>`).join('')}</div><div class="kf-comp-custom"><input type="number" min="0" max="10" step="1" data-kf-comp-min aria-label="Số phút" value="1"><span>p</span><input type="number" min="0" max="59" step="1" data-kf-comp-sec aria-label="Số giây" value="0"><span>s</span><button type="button" class="kf-comp-apply" data-kf-comp-apply>Đặt</button></div><p class="kf-comp-note"></p></div>`;
+    wrap.innerHTML = `<button type="button" class="kf-comp-toggle" data-kf-comp-toggle aria-pressed="false" title="Bật/tắt Competitive Mode (đếm ngược mỗi thẻ)"><span class="kf-comp-title"><span aria-hidden="true">⚡</span><span>Competitive</span></span><span class="kf-comp-badge">Tắt · 01:00</span></button><div class="kf-comp-bar" hidden><i></i></div><button type="button" class="kf-comp-gear" data-kf-comp-gear aria-expanded="false" aria-label="Chỉnh thời gian Competitive Mode">⏱ Chỉnh giờ</button><div class="kf-comp-panel" hidden><div class="kf-comp-presets">${PRESETS.map(p => `<button type="button" class="kf-comp-preset" data-kf-comp-preset="${p.sec}">${p.label}</button>`).join('')}</div><div class="kf-comp-custom-grid"><label class="kf-comp-field">Phút<input type="number" min="0" max="10" step="1" data-kf-comp-min value="1"></label><label class="kf-comp-field">Giây<input type="number" min="0" max="59" step="1" data-kf-comp-sec value="0"></label></div><button type="button" class="kf-comp-apply" data-kf-comp-apply>Áp dụng</button><p class="kf-comp-note"></p></div>`;
     const overview = rail.querySelector('.td-overview-launch');
     if (overview) overview.after(wrap); else rail.prepend(wrap);
     currentCardSig = getActiveCardSignature();
@@ -177,7 +180,7 @@
     const p = e.target.closest('[data-kf-comp-preset]');
     if (p) { setDuration(Number(p.dataset.kfCompPreset)); return; }
     const a = e.target.closest('[data-kf-comp-apply]');
-    if (a) { const wrap = a.closest('.kf-comp-wrap'); const m = Math.max(0, Math.min(10, parseInt(wrap?.querySelector('[data-kf-comp-min]')?.value, 10) || 0)); const s = Math.max(0, Math.min(59, parseInt(wrap?.querySelector('[data-kf-comp-sec]')?.value, 10) || 0)); setDuration(m * 60 + s); }
+    if (a) { const wrap = a.closest('.kf-comp-wrap'); const m = Math.max(0, Math.min(10, parseInt(wrap?.querySelector('[data-kf-comp-min]')?.value, 10) || 0)); const s = Math.max(0, Math.min(59, parseInt(wrap?.querySelector('[data-kf-comp-sec]')?.value, 10) || 0)); setDuration(m * 60 + s); cfg.panelOpen = false; saveState(); syncUI(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-kf-comp-min],[data-kf-comp-sec]')) { e.preventDefault(); e.target.closest('.kf-comp-wrap')?.querySelector('[data-kf-comp-apply]')?.click(); } });
   document.addEventListener('visibilitychange', () => { lastTickAt = Date.now(); });
