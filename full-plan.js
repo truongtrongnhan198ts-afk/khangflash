@@ -29,12 +29,71 @@ window.FullPlan=(()=>{
  function distribute(items,days,cost,add,from=0,to=days.length,reviewBalance=true){let total=items.reduce((n,x)=>n+cost(x),0),used=0,index=from;const capacities=days.slice(from,to).map((d,i)=>(reviewBalance?((from+i+1)%7===0?.75:1)*Math.max(.2,1-Math.max(0,d.reviewMinutes-35)/360):1)),capacity=capacities.reduce((a,b)=>a+b,0);let boundary=(capacities[0]||1)/capacity*total;
   for(const item of items){if(index<to-1&&used+cost(item)/2>boundary){index++;boundary+=capacities[index-from]/capacity*total;}add(days[index],item,cost(item));used+=cost(item);}
  }
+ const ACADEMIC_LABEL_RX=/academic|học thuật/i;
+ const ACADEMIC_TERM_RX=/\b(epidemiolog|histolog|pathogen|jurisprud|epistemolog|ontolog|phenomenolog|hermeneut|anthropogen|biomarker|cytokin|metastas|pharmacokinet|cryptograph|geomorpholog|paleontolog|stratigraph|neuroplastic|thermodynamic|stoichiometr|carcinogen|teratogen|mutagen|angiogenes|homeostas|anaphylax|atherosclero|thromboembol|idiopathic|iatrogenic|nosocomial|prophylactic|subpoena|tortfeasor|indemnification|fiduciary|collateralized|securitization|amortization|oligopolistic|hegemonic|plutocrac|kleptocrac)\w*/i;
+ const isNewsCard=x=>/^(vne|gdn)/i.test(String(x?.id||''))||(Array.isArray(x?.variants)&&x.variants.some(v=>/^(vnexpress|guardian)/i.test(String(v?.source||''))));
+ function classifyVocabTier(x){
+  const lbl=String(x?.label||''),cat=String(x?.learningCategory||''),term=String(x?.term||'').trim();
+  if(ACADEMIC_LABEL_RX.test(lbl)||ACADEMIC_LABEL_RX.test(cat)||ACADEMIC_TERM_RX.test(term))return 4;
+  const ll=lbl.toLowerCase();
+  if(!isNewsCard(x)){if(ll.includes('giới từ'))return 2;return 1;}
+  const words=term?term.split(/\s+/).length:0;
+  if(ll.includes('idiom')||ll.includes('phrasal')||(words>0&&words<=4&&ll.includes('collocation')))return 2;
+  return 3;
+ }
+ function getCardKind(x){
+  const ll=String(x?.label||'').toLowerCase(),cat=String(x?.learningCategory||'').toLowerCase();
+  if(ll.includes('phrasal')||cat.includes('phrasal'))return 'phrasal';
+  if(ll.includes('idiom'))return 'idiom';
+  if(ll.includes('giới từ'))return 'prep';
+  if(ll.includes('verb collocation')||cat.includes('verb collocation'))return 'verbColloc';
+  if(ll.includes('topic collocation'))return 'topicColloc';
+  if(ll.includes('writing'))return 'writing';
+  if(ll.includes('collocation')||cat.includes('collocation'))return 'ieltsColloc';
+  if(ll.includes('speaking')||cat.includes('speaking'))return 'speaking';
+  return 'core';
+ }
+ function interleaveVocab(items,numDays){
+  if(!items.length||numDays<1)return items;
+  const PRIORITY_TOPICS=['speaking-unit','speaking-','education','giáo dục','work','công việc','technology','công nghệ','health','sức khỏe','y tế','environment','môi trường','family','gia đình','society','xã hội','economy','kinh tế','government','chính phủ','media','truyền thông','culture','văn hóa','transport','giao thông','housing','nhà ở','crime','tội phạm','food','business','tourism','sports','art','science','khoa học','globalization','energy','history','law','politics'];
+  const getPriorityIdx=(topic)=>{const tNorm=String(topic||'').trim().toLowerCase();if(!tNorm||tNorm==='general')return -1;return PRIORITY_TOPICS.findIndex(p=>tNorm===p||tNorm.includes(p));};
+  const spreadByTopic=(arr)=>{
+   const byTopic=new Map();
+   for(const x of arr){const t=(x.topics&&x.topics[0])||'general';if(!byTopic.has(t))byTopic.set(t,[]);byTopic.get(t).push(x);}
+   const topics=[...byTopic.keys()].sort((a,b)=>{const ia=getPriorityIdx(a),ib=getPriorityIdx(b);return(ia!==-1?ia:9999)-(ib!==-1?ib:9999);});
+   const queues=topics.map(t=>byTopic.get(t)),out=[];let round=0;
+   while(queues.some(q=>round<q.length)){for(const q of queues)if(round<q.length)out.push(q[round]);round++;}
+   return out;
+  };
+  const spreadBucket=(arr)=>{
+   if(arr.length<=2)return arr;
+   const byKind=new Map();
+   for(const x of arr){const k=getCardKind(x);if(!byKind.has(k))byKind.set(k,[]);byKind.get(k).push(x);}
+   const pools=[...byKind.entries()].map(([kind,list])=>({kind,items:spreadByTopic(list),idx:0,len:list.length}));
+   const out=[];let lastKind=null;
+   while(out.length<arr.length){
+    let best=null,bestScore=Infinity,fallback=null,fallbackScore=Infinity;
+    for(const p of pools){
+     if(p.idx>=p.len)continue;
+     const score=(p.idx+0.5)/p.len;
+     if(score<fallbackScore){fallbackScore=score;fallback=p;}
+     if(p.kind!==lastKind&&score<bestScore){bestScore=score;best=p;}
+    }
+    const chosen=best||fallback;
+    out.push(chosen.items[chosen.idx++]);
+    lastKind=chosen.kind;
+   }
+   return out;
+  };
+  const tiers={1:[],2:[],3:[],4:[]};
+  for(const x of items)tiers[classifyVocabTier(x)].push(x);
+  return [...spreadBucket(tiers[1]),...spreadBucket(tiers[2]),...spreadBucket(tiers[3]),...spreadBucket(tiers[4].filter(x=>!isNewsCard(x))),...spreadBucket(tiers[4].filter(x=>isNewsCard(x)))];
+ }
  function build(data,state,old,c= catalog,read=knowledge,get=k=>KPractice.get(k),options={}){
   if(!c)throw Error('Danh mục chưa tải xong.');const duration=distance(state.today,old.exam);if(duration<1)throw Error('Deadline đã qua; cần chọn lại thời hạn.');const horizon=options.contentDays??Math.min(duration,old.curriculum?.finish?distance(state.today,old.curriculum.finish)+1:76);if(!Number.isInteger(horizon)||horizon<1||horizon>duration)throw Error('Đã qua ngày hoàn tất nội dung; các ngày còn lại dành cho tổng ôn.');
   const seen=new Set(state.cards.map(x=>x.card_id)),canonical=id=>window.KStore?.canonical?.(id)||id,unique=new Set();const remaining=data.cards.filter(x=>!seen.has(canonical(x.id))&&!unique.has(canonical(x.id))&&unique.add(canonical(x.id)));
   const cardMap=new Map(data.cards.map(c=>[canonical(c.id),c])),initialReview=Math.max(35,Math.ceil(state.cards.filter(p=>p.due<=state.today).reduce((n,p)=>n+(cardMap.get(p.card_id)?.studyKind==='grammar'?4:.5),0)));
   const days=Array.from({length:duration},(_,i)=>({day:i+1,date:plus(state.today,i),week:Math.floor(i/7)+1,cards:[],references:[],topics:[],variants:0,reading:[],writing:[],reviewMinutes:i===0?initialReview:35,minutes:i===0?initialReview:35,listening:i<horizon?20:30,news:i<horizon&&i%7<3?10:0,reviewOnly:i>=horizon})),active=days.slice(0,horizon);
-  function interleaveVocab(items,numDays){if(!items.length||numDays<1)return items;const PRIORITY_TOPICS=['education','giáo dục','environment','môi trường','technology','công nghệ','health','sức khỏe','y tế','economy','kinh tế','government','chính phủ','work','công việc','media','truyền thông','society','xã hội','crime','tội phạm','culture','văn hóa','transport','giao thông','housing','nhà ở','family','gia đình','science','khoa học','globalization','food','business','tourism','energy','sports','art','history','law','politics'];const getPriorityIdx=(topic)=>{const tNorm=String(topic||'').trim().toLowerCase();if(!tNorm||tNorm==='general')return -1;const pIdx=PRIORITY_TOPICS.findIndex(p=>tNorm===p||tNorm.includes(p));return pIdx;};const t1=[],t2=[],t3=[];for(const x of items){const lbl=String(x.label||'').toLowerCase();if(lbl.includes('idiom')){t3.push(x);continue;}const topic=(x.topics&&x.topics[0])||'general';if(getPriorityIdx(topic)!==-1)t1.push(x);else t2.push(x);}const build=(arr)=>{const byTopic=new Map();for(const x of arr){const topic=(x.topics&&x.topics[0])||'general';if(!byTopic.has(topic))byTopic.set(topic,{cores:[],collocs:[],idioms:[]});const g=byTopic.get(topic);const lbl=String(x.label||'').toLowerCase(),cat=String(x.learningCategory||'').toLowerCase();if(lbl.includes('idiom'))g.idioms.push(x);else if(lbl.includes('collocation')||cat.includes('collocation'))g.collocs.push(x);else g.cores.push(x);}const topics=[...byTopic.keys()].sort((a,b)=>{const ia=getPriorityIdx(a),ib=getPriorityIdx(b);return(ia!==-1?ia:9999)-(ib!==-1?ib:9999);});const out=[];for(const t of topics){const {cores,collocs,idioms}=byTopic.get(t);let ci=0,ki=0;while(ci<cores.length||ki<collocs.length){if(ci<cores.length)out.push(cores[ci++]);if(ci<cores.length)out.push(cores[ci++]);if(ki<collocs.length)out.push(collocs[ki++]);}for(const id of idioms)out.push(id);}return out;};return [...build(t1),...build(t2),...build(t3)];}
  const vocabOrdered=interleaveVocab(remaining.filter(x=>x.studyKind!=='grammar'),active.length);
  const gramOrdered=remaining.filter(x=>x.studyKind==='grammar');
  for(const list of [vocabOrdered,gramOrdered])distribute(list,active,()=>1,(d,x,m)=>{d.cards.push(canonical(x.id));d.variants+=x.variants.length;d.minutes+=cardCost(x);},0,active.length,false);
@@ -103,7 +162,7 @@ window.FullPlan=(()=>{
  function render(plan,data,state){current={plan,data,state};if(plan.curriculum&&typeof activeSchedule!=='undefined')activeSchedule={plan,library:data,stats:state};if(!plan.curriculum){const host=document.querySelector('.plan-overview');if(host&&!document.getElementById('full-plan-offer'))host.insertAdjacentHTML('afterend',`<section class="plan-week" id="full-plan-offer"><h2>Bao quát toàn bộ trong 76 ngày</h2><p>Giữ deadline hiện tại; phân bổ toàn bộ flashcard chưa học, Khám phá và mọi bài Writing. Đọc đủ mẫu + tự viết đại diện; Listening và đọc báo có nhiệm vụ từng ngày.</p><button class="hub-button" data-full-plan-build ${busy?'disabled':''}>Sắp xếp toàn bộ trong 76 ngày</button><p id="full-plan-message" role="status"></p></section>`);return false;}
   const host=document.getElementById('hub-content');if(!catalog){host.innerHTML='<p role="status">Đang tải lịch bao quát và tiến độ…</p>';load().then(()=>render(plan,data,state)).catch(err=>{host.innerHTML='<p role="alert">'+e(err.message)+'</p><button class="hub-button" data-full-plan-retry>Thử tải lại</button>';});return true;}
   const active=plan.days[Math.max(0,Math.min(plan.days.length-1,distance(plan.start,state.today)))],total=plan.days.reduce((n,d)=>n+d.minutes,0),covered=plan.days.filter(d=>d.date<=plan.curriculum.finish),average=Math.ceil(covered.reduce((n,d)=>n+d.minutes,0)/covered.length),budget=KPractice.get('preferences')?.minutes||150;
-  const overdue=plan.days.filter(d=>d.date<state.today&&!done(d,state));host.innerHTML=`${noticeHtml()}${todayHtml(plan,data,state)}<details class="fp-plan-info"><summary>Thông tin kế hoạch · Hoàn tất nội dung ${e(plan.curriculum.finish)}</summary><div class="plan-overview"><section class="plan-focus"><small>DEADLINE GIỮ NGUYÊN · ${e(plan.exam)}</small><h1>Bao quát toàn bộ.<br>${plan.learningDays} ngày nội dung.</h1><p>Hoàn tất phân bổ nội dung vào ${e(plan.curriculum.finish)} · ${plan.reserve} ngày còn lại đến deadline dành cho tổng ôn.</p><p>${plan.curriculum.initialCards} thẻ chưa học · ${plan.curriculum.readingTotal} bài Khám phá · ${plan.curriculum.writingTotal} bài Writing cần bao quát khi lập lịch${plan.curriculum.task2Version?`, gồm ${plan.curriculum.task2Total} bài IELTS Task 2`:""}.</p><p>Phạm vi thư viện: ${plan.curriculum.catalogReading} bài Khám phá, ${plan.curriculum.catalogWriting} bài Writing / ${plan.curriculum.catalogQuestions} câu/phần luyện. Task 2: học dàn ý, phân tích và hoàn thành 4 câu tự kiểm tra; luyện dịch cả bài có tiến độ riêng. Writing cũ: đọc đủ mẫu, tự viết ít nhất một phần đại diện mỗi bài; không coi là đã tự viết tất cả câu.</p><button class="hub-button" data-full-plan-build ${busy?'disabled':''}>Phân bổ lại phần chưa hoàn thành</button> <button class="hub-button ghost" type="button" data-open-plan>Đổi band & thời hạn</button><p id="full-plan-message" role="status"></p></section><section class="plan-today"><small>HÔM NAY · ${e(state.today)}</small><h2>Khoảng ${Math.floor(average/60)} giờ ${average%60} phút/ngày</h2><p>Ước tính theo độ dài bài, đọc song ngữ, viết và đối chiếu; cần đo lại theo tốc độ thực tế. ${average>budget?'Cao hơn thời gian '+budget+' phút/ngày đang đặt. Lịch vẫn giữ đủ nội dung, không tự cắt bớt.':''}</p><p>${state.cards.filter(p=>p.due<=state.today).length} thẻ đang đến hạn. Ngày hôm nay: ${active.cards.length} thẻ · ${active.reading.length} bài đọc · ${active.writing.length} bài Writing. ${overdue.length} ngày trước còn nhiệm vụ chưa hoàn thành.</p><p>Ôn đến hạn và chữa lỗi trước, chia Reading/Writing thành nhiều phiên. Nếu quá tải, tăng thời gian hoặc điều chỉnh phạm vi; dồn bài không bảo đảm ghi nhớ.</p><p><a class="hub-button" href="due.html">Ôn đến hạn</a> <a class="hub-button ghost" href="history.html?tab=errors">Chữa lỗi</a></p></section></div><p>Đọc bài Khám phá cùng bài Writing tương ứng trong ngày để dùng lại nội dung. Nguồn báo/podcast cập nhật liên tục: lịch giao lượt luyện hằng ngày, không tính mọi tin/tập tương lai vào danh mục cố định. Tiến độ thẻ và ngày ôn cũ được giữ nguyên.</p></details>${overdue.length?'<details class="plan-week"><summary>Học bù · '+overdue.length+' ngày chưa xong</summary><p>Chọn tiếp tục phần còn thiếu của ngày cũ hoặc phân bổ lại phần chưa hoàn thành đến đúng hạn cũ.</p>'+overdue.map(d=>'<section class="fp-overdue-day"><div class="fp-overdue-label"><strong>Ngày '+d.day+'</strong><span>'+e(d.date)+'</span></div>'+dayActions(d,plan,data,state)+'</section>').join('')+'</details>':''}${Array.from({length:Math.ceil(plan.duration/7)},(_,i)=>{const week=plan.days.slice(i*7,(i+1)*7);return`<details class="plan-week" ><summary>Tuần ${i+1} · ${week[0].date} — ${week.at(-1).date}</summary>${week.map(d=>dayHtml(d,plan,state)).join('')}</details>`;}).join('')}`;return true;
+  const overdue=plan.days.filter(d=>d.date<state.today&&!done(d,state));host.innerHTML=`${noticeHtml()}${todayHtml(plan,data,state)}<details class="fp-plan-info"><summary>Thông tin kế hoạch · Hoàn tất nội dung ${e(plan.curriculum.finish)}</summary><div class="plan-overview"><section class="plan-focus"><small>DEADLINE GIỮ NGUYÊN · ${e(plan.exam)}</small><h1>Bao quát toàn bộ.<br>${plan.learningDays} ngày nội dung.</h1><p>Hoàn tất phân bổ nội dung vào ${e(plan.curriculum.finish)} · ${plan.reserve} ngày còn lại đến deadline dành cho tổng ôn.</p><p>${plan.curriculum.initialCards} thẻ chưa học · ${plan.curriculum.readingTotal} bài Khám phá · ${plan.curriculum.writingTotal} bài Writing cần bao quát khi lập lịch${plan.curriculum.task2Version?`, gồm ${plan.curriculum.task2Total} bài IELTS Task 2`:""}.</p><p>Phạm vi thư viện: ${plan.curriculum.catalogReading} bài Khám phá, ${plan.curriculum.catalogWriting} bài Writing / ${plan.curriculum.catalogQuestions} câu/phần luyện. Task 2: học dàn ý, phân tích và hoàn thành 4 câu tự kiểm tra; luyện dịch cả bài có tiến độ riêng. Writing cũ: đọc đủ mẫu, tự viết ít nhất một phần đại diện mỗi bài; không coi là đã tự viết tất cả câu.</p><button class="hub-button" data-full-plan-build ${busy?'disabled':''}>Sắp xếp lại ưu tiên Speaking & Writing</button> <button class="hub-button ghost" type="button" data-open-plan>Đổi band & thời hạn</button><p id="full-plan-message" role="status"></p></section><section class="plan-today"><small>HÔM NAY · ${e(state.today)}</small><h2>Khoảng ${Math.floor(average/60)} giờ ${average%60} phút/ngày</h2><p>Ước tính theo độ dài bài, đọc song ngữ, viết và đối chiếu; cần đo lại theo tốc độ thực tế. ${average>budget?'Cao hơn thời gian '+budget+' phút/ngày đang đặt. Lịch vẫn giữ đủ nội dung, không tự cắt bớt.':''}</p><p>${state.cards.filter(p=>p.due<=state.today).length} thẻ đang đến hạn. Ngày hôm nay: ${active.cards.length} thẻ · ${active.reading.length} bài đọc · ${active.writing.length} bài Writing. ${overdue.length} ngày trước còn nhiệm vụ chưa hoàn thành.</p><p>Ôn đến hạn và chữa lỗi trước, chia Reading/Writing thành nhiều phiên. Nếu quá tải, tăng thời gian hoặc điều chỉnh phạm vi; dồn bài không bảo đảm ghi nhớ.</p><p><a class="hub-button" href="due.html">Ôn đến hạn</a> <a class="hub-button ghost" href="history.html?tab=errors">Chữa lỗi</a></p></section></div><p>Đọc bài Khám phá cùng bài Writing tương ứng trong ngày để dùng lại nội dung. Nguồn báo/podcast cập nhật liên tục: lịch giao lượt luyện hằng ngày, không tính mọi tin/tập tương lai vào danh mục cố định. Tiến độ thẻ và ngày ôn cũ được giữ nguyên.</p></details>${overdue.length?'<details class="plan-week"><summary>Học bù · '+overdue.length+' ngày chưa xong</summary><p>Chọn tiếp tục phần còn thiếu của ngày cũ hoặc phân bổ lại phần chưa hoàn thành đến đúng hạn cũ.</p>'+overdue.map(d=>'<section class="fp-overdue-day"><div class="fp-overdue-label"><strong>Ngày '+d.day+'</strong><span>'+e(d.date)+'</span></div>'+dayActions(d,plan,data,state)+'</section>').join('')+'</details>':''}${Array.from({length:Math.ceil(plan.duration/7)},(_,i)=>{const week=plan.days.slice(i*7,(i+1)*7);return`<details class="plan-week" ><summary>Tuần ${i+1} · ${week[0].date} — ${week.at(-1).date}</summary>${week.map(d=>dayHtml(d,plan,state)).join('')}</details>`;}).join('')}`;return true;
  }
  async function ensureTask2(data,state,old){
   if(state.guest||!old?.curriculum||old.exam<=state.today)return old;
@@ -175,5 +234,5 @@ window.FullPlan=(()=>{
   return plan;
  }
   window.__KF_RAW_RESIZE__ = resize;
- return{load,build,resize,rebalancePlan,ensureTask2,render,mountToday,todayHtml,tasks,studyCardKey,resolveDayCards,savedWordCounts,writingDone,coverageKey,exerciseUrl,modelsUrl,version:VERSION};
+ return{load,build,resize,rebalancePlan,ensureTask2,render,mountToday,todayHtml,tasks,studyCardKey,resolveDayCards,savedWordCounts,writingDone,coverageKey,exerciseUrl,modelsUrl,orderVocab:interleaveVocab,classifyVocabTier,version:VERSION};
 })();
