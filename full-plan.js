@@ -1,6 +1,6 @@
 'use strict';
 window.FullPlan=(()=>{
- const VERSION='coverage-flex-v2',plus=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*86400000).toISOString().slice(0,10),distance=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);
+ const VERSION='coverage-flex-v2',FILTER_VERSION='ielts-29k-v1',plus=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*86400000).toISOString().slice(0,10),distance=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let catalog=null,knowledge=new Map(),loading=null,busy=false,current=null,notice=null;
  const writingKey=id=>'checkpoint:writing:'+id,coverageKey=id=>'checkpoint:coverage-writing:'+id;
@@ -189,7 +189,7 @@ window.FullPlan=(()=>{
   distribute(orderedTask2,active,()=>1,(d,l)=>{d.writing.push(l.id);d.minutes+=l.modelMinutes+l.practiceMinutes;},0,active.length,false);
   for(const l of pending.filter(l=>l.kind!=='task2')){const matched=readingDay.get(l.articleId),start=l.step>=5?Math.min(21,horizon-1):l.step===4?Math.min(14,horizon-1):0;let d=matched;if(!d){const available=active.slice(start);d=available.reduce((best,x)=>x.minutes/((x.day%7===0)?.75:1)<best.minutes/((best.day%7===0)?.75:1)?x:best,available[0]);}d.writing.push(l.id);d.minutes+=l.modelMinutes+l.practiceMinutes;}
   for(const d of days){d.reviewOnly=!d.cards.length&&!d.reading.length&&!d.writing.length;d.minutes=Math.ceil(d.minutes+d.listening+d.news);}
-  return{custom:true,interleavedV2:true,learningUpgrade:'20261013',band:old.band,duration,learningDays:horizon,reserve:duration-horizon,start:state.today,end:plus(old.exam,-1),exam:old.exam,total:remaining.length,variants:remaining.reduce((n,c)=>n+c.variants.length,0),days,curriculum:{version:VERSION,finish:plus(state.today,horizon-1),mode:'all-models-representative-writing',readingTotal:articles.length,writingTotal:pending.length,catalogReading:c.reading.length,catalogWriting:c.writing.length,...(c.task2Version?{task2Version:c.task2Version,task2Total:task2.length,catalogTask2:c.task2Count}:{}),catalogQuestions:c.writing.reduce((n,l)=>n+l.count,0),initialCards:remaining.length,created:state.today}};
+  return{custom:true,interleavedV2:true,learningUpgrade:'20261013',vocabFilterVersion:FILTER_VERSION,band:old.band,duration,learningDays:horizon,reserve:duration-horizon,start:state.today,end:plus(old.exam,-1),exam:old.exam,total:remaining.length,variants:remaining.reduce((n,c)=>n+c.variants.length,0),days,curriculum:{version:VERSION,finish:plus(state.today,horizon-1),mode:'all-models-representative-writing',readingTotal:articles.length,writingTotal:pending.length,catalogReading:c.reading.length,catalogWriting:c.writing.length,...(c.task2Version?{task2Version:c.task2Version,task2Total:task2.length,catalogTask2:c.task2Count}:{}),catalogQuestions:c.writing.reduce((n,l)=>n+l.count,0),initialCards:remaining.length,created:state.today}};
  }
  function resize(data,state,old,band,duration){if(!Number.isInteger(duration)||duration<1||duration>730)throw Error('Chọn từ 1 đến 730 ngày.');const exam=plus(state.today,duration),same=old?.curriculum&&old.exam===exam,defaultReserve=duration>=30?14:duration>=14?3:0,reserve=Math.min(duration-1,old?.curriculum&&Number.isInteger(old.reserve)?old.reserve:defaultReserve),contentDays=same?Math.max(1,Math.min(duration,distance(state.today,old.curriculum.finish)+1)):duration-reserve;return build(data,state,{...old,band,exam},catalog,knowledge,k=>KPractice.get(k),{contentDays});}
  const exerciseUrl=l=>l.kind==='task2'?'/writing?view=task2&task2='+encodeURIComponent(l.id):'/writing?'+new URLSearchParams({step:String(l.step),lesson:l.id,q:String(l.representative+1)}),modelsUrl=l=>l.kind==='task2'?exerciseUrl(l):'/writing?'+new URLSearchParams({step:String(l.step),lesson:l.id,view:'models'});
@@ -248,9 +248,16 @@ window.FullPlan=(()=>{
  }
  async function ensureTask2(data,state,old){
   if(state.guest||!old?.curriculum||old.exam<=state.today)return old;
-  await load();if(!catalog.task2Version||old.curriculum.task2Version===catalog.task2Version)return old;
-  const latest=await KStore.refresh();if(latest.guest)throw Error('Đăng nhập để bổ sung Task 2 vào lịch.');
-  const plan=build(data,latest,old),r=await fetch('/api/learning-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,intent:'integrate-task2',expected_exam:old.exam})}),out=await r.json();if(!r.ok)throw Error(out.error||'Chưa bổ sung được Task 2 vào lịch.');KPlan.accept(out.plan);return out.plan;
+  await load();
+  const needsTask2=Boolean(catalog.task2Version&&old.curriculum.task2Version!==catalog.task2Version);
+  const needsVocabFilter=old.vocabFilterVersion!==FILTER_VERSION;
+  if(!needsTask2&&!needsVocabFilter)return old;
+  const latest=await KStore.refresh();if(latest.guest)throw Error('Đăng nhập để cập nhật lịch học.');
+  const plan=build(data,latest,old);
+  try{window.__KF_SAVE_LEARNING_PLAN__?.(plan);}catch{}
+  const r=await fetch('/api/learning-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,intent:needsVocabFilter?'apply-vocab-filter-29k':'integrate-task2',expected_exam:old.exam})}),out=await r.json();
+  if(!r.ok)throw Error(out.error||'Chưa cập nhật được lịch học.');
+  const saved=out.plan||plan;KPlan.accept(saved);return saved;
  }
  async function apply(button){
   if(busy||!current)return;const {plan:previous,data}=current;busy=true;const origLabel=button?button.textContent:'';if(button){button.disabled=true;button.textContent='Đang phân bổ lại…';}announce('Đang tải tiến độ mới nhất và phân bổ lại phần chưa hoàn thành…');
