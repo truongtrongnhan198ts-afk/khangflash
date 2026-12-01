@@ -124,7 +124,7 @@ window.FullPlan=(()=>{
   if(ll.includes('speaking')||cat.includes('speaking'))return 'speaking';
   return 'core';
  }
- function interleaveVocab(items,numDays){
+ function interleaveVocab(items,numDays,tierMap=null){
   if(!items.length||numDays<1)return items;
   const PRIORITY_TOPICS=['phrasal','speaking-unit','speaking-','education','giáo dục','work','công việc','technology','công nghệ','health','sức khỏe','y tế','environment','môi trường','society','xã hội','culture','văn hóa','travel','du lịch','lifestyle','đời sống','family','gia đình','media','truyền thông','economy','kinh tế'];
   const getPriorityIdx=(topic)=>{const tNorm=String(topic||'').trim().toLowerCase();if(!tNorm||tNorm==='general')return -1;return PRIORITY_TOPICS.findIndex(p=>tNorm===p||tNorm.includes(p));};
@@ -157,7 +157,7 @@ window.FullPlan=(()=>{
    return out;
   };
   const tiers={1:[],2:[],3:[],4:[]};
-  for(const x of items){const t=classifyVocabTier(x);if(t>0)tiers[t].push(x);}
+  for(const x of items){const t=tierMap&&tierMap.has(x.id)?tierMap.get(x.id):classifyVocabTier(x);if(t>0)tiers[t].push(x);}
   const t1Core=tiers[1].filter(x=>!isNewsCard(x)||String(x?.term||'').trim().split(/\s+/).length<=3);
   const t1Context=tiers[1].filter(x=>isNewsCard(x)&&String(x?.term||'').trim().split(/\s+/).length>3);
   const pvQueue=[...spreadByTopic(t1Core),...spreadByTopic(t1Context)];
@@ -173,10 +173,10 @@ window.FullPlan=(()=>{
  }
  function build(data,state,old,c= catalog,read=knowledge,get=k=>KPractice.get(k),options={}){
   if(!c)throw Error('Danh mục chưa tải xong.');const duration=distance(state.today,old.exam);if(duration<1)throw Error('Deadline đã qua; cần chọn lại thời hạn.');const horizon=options.contentDays??Math.min(duration,old.curriculum?.finish?distance(state.today,old.curriculum.finish)+1:76);if(!Number.isInteger(horizon)||horizon<1||horizon>duration)throw Error('Đã qua ngày hoàn tất nội dung; các ngày còn lại dành cho tổng ôn.');
-  const seen=new Set(state.cards.map(x=>x.card_id)),canonical=id=>window.KStore?.canonical?.(id)||id,unique=new Set();const remaining=data.cards.filter(x=>(x.studyKind==='grammar'||classifyVocabTier(x)>0)&&!seen.has(canonical(x.id))&&!unique.has(canonical(x.id))&&unique.add(canonical(x.id)));
+  const canonical=id=>window.KStore?.canonical?.(id)||id,seen=new Set(state.cards.map(x=>canonical(x.card_id))),unique=new Set(),tierMap=new Map();const remaining=data.cards.filter(x=>{const cid=canonical(x.id);if(seen.has(cid)||unique.has(cid))return false;if(x.studyKind!=='grammar'){const t=classifyVocabTier(x);tierMap.set(x.id,t);if(t<=0)return false;}unique.add(cid);return true;});
   const cardMap=new Map(data.cards.map(c=>[canonical(c.id),c])),initialReview=Math.max(35,Math.ceil(state.cards.filter(p=>p.due<=state.today).reduce((n,p)=>n+(cardMap.get(p.card_id)?.studyKind==='grammar'?4:.5),0)));
   const days=Array.from({length:duration},(_,i)=>({day:i+1,date:plus(state.today,i),week:Math.floor(i/7)+1,cards:[],references:[],topics:[],variants:0,reading:[],writing:[],reviewMinutes:i===0?initialReview:35,minutes:i===0?initialReview:35,listening:i<horizon?20:30,news:i<horizon&&i%7<3?10:0,reviewOnly:i>=horizon})),active=days.slice(0,horizon);
- const vocabOrdered=interleaveVocab(remaining.filter(x=>x.studyKind!=='grammar'),active.length);
+ const vocabOrdered=interleaveVocab(remaining.filter(x=>x.studyKind!=='grammar'),active.length,tierMap);
  const gramOrdered=remaining.filter(x=>x.studyKind==='grammar');
  for(const list of [vocabOrdered,gramOrdered])distribute(list,active,()=>1,(d,x,m)=>{d.cards.push(canonical(x.id));d.variants+=x.variants.length;d.minutes+=cardCost(x);},0,active.length,false);
   const articles=c.reading.filter(a=>!read.get(a.id)?.read),buckets=new Map();for(const a of articles){if(!buckets.has(a.topic))buckets.set(a.topic,[]);buckets.get(a.topic).push(a);}const ordered=[];while([...buckets.values()].some(b=>b.length))for(const b of buckets.values())if(b.length)ordered.push(b.shift());
@@ -237,51 +237,59 @@ window.FullPlan=(()=>{
  }
  let mountTicket=0;
  let autoUpgrading29k=false;
- function patchDevicePlanIdb(nextPlan){
+ function patchDevicePlanIdb(accountKey,nextPlan){
   return new Promise(resolve=>{
-   if(typeof indexedDB==='undefined')return resolve(false);
+   if(!accountKey||typeof indexedDB==='undefined')return resolve(false);
+   let settled=false;
+   const done=val=>{if(!settled){settled=true;clearTimeout(timer);resolve(val);}};
+   const timer=setTimeout(()=>done(false),4000);
    try{
     const req=indexedDB.open('kf-device-learning-plan-v1',1);
-    req.onerror=()=>resolve(false);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('plans'))req.result.createObjectStore('plans');};
+    req.onerror=()=>done(false);
+    req.onblocked=()=>done(false);
     req.onsuccess=()=>{
      const db=req.result;
-     if(!db.objectStoreNames.contains('plans')){db.close();return resolve(false);}
-     let updated=false;
+     if(!db.objectStoreNames.contains('plans')){db.close();return done(false);}
+     let wrote=false;
      try{
       const tx=db.transaction('plans','readwrite'),store=tx.objectStore('plans');
-      const cur=store.openCursor();
-      cur.onsuccess=ev=>{
-       const c=ev.target.result;
-       if(!c)return;
-       const val=c.value;
-       if(val&&val.plan&&val.plan.vocabFilterVersion!==FILTER_VERSION){
-        c.update({...val,updatedAt:new Date().toISOString(),plan:nextPlan});
-        updated=true;
+      const getReq=store.get(accountKey);
+      getReq.onsuccess=()=>{
+       const val=getReq.result;
+       if(val&&val.accountKey===accountKey&&val.plan&&val.plan.vocabFilterVersion!==FILTER_VERSION){
+        store.put({...val,updatedAt:new Date().toISOString(),plan:nextPlan},accountKey);
+        wrote=true;
        }
-       c.continue();
       };
-      tx.oncomplete=()=>{db.close();resolve(updated);};
-      tx.onerror=tx.onabort=()=>{db.close();resolve(updated);};
-     }catch{db.close();resolve(false);}
+      tx.oncomplete=()=>{db.close();done(wrote);};
+      tx.onerror=tx.onabort=()=>{db.close();done(false);};
+     }catch{db.close();done(false);}
     };
-   }catch{resolve(false);}
+   }catch{done(false);}
   });
  }
  function maybeAutoUpgrade29k(plan,data,state){
-  if(autoUpgrading29k||!plan?.curriculum||plan.vocabFilterVersion===FILTER_VERSION)return false;
+  if(autoUpgrading29k||state?.guest||!state?.accountKey||!plan?.curriculum||plan.vocabFilterVersion===FILTER_VERSION)return false;
   if(!data?.cards||data.cards.length<10000||!state?.today||plan.exam<=state.today)return false;
-  try{if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('kf_upgraded_29k_v1')==='1')return false;}catch{}
+  const sessKey='kf_upgraded_29k_v1:'+state.accountKey;
+  try{if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem(sessKey)==='1')return false;}catch{}
   autoUpgrading29k=true;
   Promise.resolve().then(async()=>{
    try{
     if(!catalog)await load(false);
     const nextPlan=build(data,state,plan);
+    const idbUpdated=await patchDevicePlanIdb(state.accountKey,nextPlan);
+    let apiOk=false;
     try{window.__KF_SAVE_LEARNING_PLAN__?.(nextPlan);}catch{}
-    const idbUpdated=await patchDevicePlanIdb(nextPlan);
-    try{await fetch('/api/learning-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:nextPlan,intent:'apply-vocab-filter-29k',expected_exam:plan.exam})});}catch{}
+    try{
+     const r=await fetch('/api/learning-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:nextPlan,intent:'apply-vocab-filter-29k',expected_exam:plan.exam})});
+     apiOk=!!(r&&r.ok);
+    }catch{}
+    if(!idbUpdated&&!apiOk)return;
     try{window.KPlan?.accept?.(nextPlan);}catch{}
     window.studyPlan=nextPlan;
-    try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem('kf_upgraded_29k_v1','1');}catch{}
+    try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem(sessKey,'1');}catch{}
     if(idbUpdated&&typeof location!=='undefined'&&typeof location.reload==='function'){location.reload();return;}
     current={plan:nextPlan,data,state};
     refreshSurface();
@@ -290,7 +298,7 @@ window.FullPlan=(()=>{
   });
   return true;
  }
- function mountToday(plan,data,state){if(maybeAutoUpgrade29k(plan,data,state))return;if(!plan?.curriculum)return;const root=document.getElementById('hub-content');if(!root)return;const ticket=++mountTicket,expanded=!!root.querySelector('#curriculum-today[open]');root.querySelector('#curriculum-today')?.remove();root.querySelector('#today-loading')?.remove();const show=()=>{if(ticket!==mountTicket||!root.isConnected)return;current={plan,data,state};root.insertAdjacentHTML('afterbegin',todayHtml(plan,data,state,expanded));window.fitOverview?.();};if(catalog){show();return;}root.insertAdjacentHTML('afterbegin','<p id="today-loading" role="status">Đang tải bài học hôm nay…</p>');load().then(()=>{if(ticket!==mountTicket)return;root.querySelector('#today-loading')?.remove();show();}).catch(()=>{if(ticket!==mountTicket)return;const p=root.querySelector('#today-loading');if(p)p.innerHTML='Chưa tải được bài học hôm nay. <button class="hub-button" data-today-retry>Thử lại</button>';});}
+ function mountToday(plan,data,state){maybeAutoUpgrade29k(plan,data,state);if(!plan?.curriculum)return;const root=document.getElementById('hub-content');if(!root)return;const ticket=++mountTicket,expanded=!!root.querySelector('#curriculum-today[open]');root.querySelector('#curriculum-today')?.remove();root.querySelector('#today-loading')?.remove();const show=()=>{if(ticket!==mountTicket||!root.isConnected)return;current={plan,data,state};root.insertAdjacentHTML('afterbegin',todayHtml(plan,data,state,expanded));window.fitOverview?.();};if(catalog){show();return;}root.insertAdjacentHTML('afterbegin','<p id="today-loading" role="status">Đang tải bài học hôm nay…</p>');load().then(()=>{if(ticket!==mountTicket)return;root.querySelector('#today-loading')?.remove();show();}).catch(()=>{if(ticket!==mountTicket)return;const p=root.querySelector('#today-loading');if(p)p.innerHTML='Chưa tải được bài học hôm nay. <button class="hub-button" data-today-retry>Thử lại</button>';});}
  function refreshSurface(){if(!current)return;if(document.body.dataset.page==='dashboard')mountToday(current.plan,current.data,current.state);else render(current.plan,current.data,current.state);}
 
  function dayActions(d,plan,data,state){if(d.date>state.today||done(d,state))return '';const next=tasks(d,data,state).find(t=>!['review','saved-words'].includes(t.id)&&!t.done);return `<div class="fp-day-actions"><div class="fp-day-action-buttons"><button class="hub-button fp-day-redistribute" data-full-plan-build ${busy?'disabled':''} aria-label="Phân bổ lại phần chưa hoàn thành · Ngày ${d.day}">↻ Phân bổ lại phần chưa hoàn thành</button><a class="hub-button ghost fp-day-resume" href="${e(next?.href||'due.html')}" aria-label="Tiếp tục ôn · Ngày ${d.day}">Tiếp tục ôn →</a></div><small>Phân bổ lại: chia toàn bộ phần chưa hoàn thành của kế hoạch đến hạn cũ. Tiếp tục ôn: mở phần còn thiếu của ngày ${d.day}${next?' · '+e(next.name):''}.</small><p class="fp-day-action-message" role="status"></p></div>`;}
