@@ -30,20 +30,91 @@ window.FullPlan=(()=>{
   for(const item of items){if(index<to-1&&used+cost(item)/2>boundary){index++;boundary+=capacities[index-from]/capacity*total;}add(days[index],item,cost(item));used+=cost(item);}
  }
  const ACADEMIC_LABEL_RX=/academic|học thuật/i;
- const ACADEMIC_TERM_RX=/\b(epidemiolog|histolog|pathogen|jurisprud|epistemolog|ontolog|phenomenolog|hermeneut|anthropogen|biomarker|cytokin|metastas|pharmacokinet|cryptograph|geomorpholog|paleontolog|stratigraph|neuroplastic|thermodynamic|stoichiometr|carcinogen|teratogen|mutagen|angiogenes|homeostas|anaphylax|atherosclero|thromboembol|idiopathic|iatrogenic|nosocomial|prophylactic|subpoena|tortfeasor|indemnification|fiduciary|collateralized|securitization|amortization|oligopolistic|hegemonic|plutocrac|kleptocrac)\w*/i;
+ const ACADEMIC_TERM_RX=/\b(sovereign|bilateral|multilateral|tariff|macroeconomic|monetary|fiscal|liquidity|bondholder|shareholder|equity|dividend|arbitrage|prudential|jurisdiction|statutory|fiduciary|collateral|insolvency|bankruptcy|subpoena|indictment|litigation|plaintiff|defendant|moratorium|securitization|amortization|underwriting|actuarial|epidemiological|pathogen|carcinogenic|cardiovascular|neurological|geopolitical|hegemony|referendum|bipartisan|filibuster|bureaucratic|technocratic|oligopoly|monopoly|cartel|subsidiary|conglomerate|procurement|consortium|depreciation|revaluation|devaluation|stagflation|deflation|hyperinflation)\b/i;
+ const LATINATE_SUFFIX_RX=/\b\w+(?:ization|isation|ification|ological|ocratic|metry|graphy|escence|itious|acious|aneous|ential|uarial|atory)\b/ig;
+ const NEWS_ENTITY_RX=/(?:^|[\s\-\(\/\'\"])(?:January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|China|Chinese|America|American|US|U\.S\.|UK|U\.K\.|Britain|British|Europe|European|EU|Japan|Japanese|Korea|Korean|Vietnam|Vietnamese|Hanoi|Saigon|Ho Chi Minh|Thailand|Thai|Philippines|Philippine|Indonesia|Indonesian|Malaysia|Malaysian|Singapore|Singaporean|India|Indian|Russia|Russian|Ukraine|Ukrainian|Israel|Israeli|Gaza|Iran|Iranian|France|French|Germany|German|Italy|Italian|Spain|Spanish|Canada|Canadian|Australia|Australian|Brazil|Brazilian|Mexico|Mexican|Taiwan|Taiwanese|Hong Kong|Beijing|Shanghai|Tokyo|Seoul|London|Paris|Washington|New York|California|Texas|London|Brussels|Moscow|Sydney|Melbourne|ASEAN|NATO|UN|WHO|IMF|WTO|OECD|Fed|ECB|OPEC|FBI|CIA|NASA|FIFA|UEFA|NBA|NFL|Olympics|Covid|COVID|SARS|Brexit|Trump|Biden|Putin|Xi|Musk)\b/;
+ const BRAND_PROPER_RX=/\b(?:Apple|Google|Meta|Amazon|Microsoft|Nvidia|Tesla|Samsung|Huawei|TikTok|YouTube|Facebook|Instagram|Netflix|Spotify|Uber|Grab|Airbnb|Boeing|Airbus|Toyota|Honda|Ford|VinFast|Vingroup|Vietjet|FPT|Shopee|Lazada|Alibaba|Tencent|ByteDance|OpenAI|ChatGPT|SpaceX|Starbucks|McDonald|Nike|Adidas|Disney|Sony|Nintendo|Intel|AMD|TSMC|Goldman|JPMorgan|BlackRock|Visa|Mastercard|PayPal|Bitcoin|Ethereum)\b/;
+ const STOPWORDS_SET=new Set(['a','an','the','to','of','in','on','at','for','with','by','from','into','onto','about','over','under','through','between','among','against','during','without','before','after','above','below','up','down','out','off','as','than','and','or','but','nor','so','yet','be','is','are','was','were','been','being','have','has','had','do','does','did','make','take','get','give','go','come','put','set','keep','let','one','ones','someone','something','somebody','oneself','your','their','his','her','its','our','my','this','that','these','those','it','them','him']);
+ const SAFE_UPPER_SET=new Set(['I','AI','IT','EV','TV','HR','PR','VR','AR','PC','ID','OK','PhD','IELTS']);
+ const IELTS_CORE_VERB_RX=/^(?:curb|tackle|address|mitigate|alleviate|exacerbate|aggravate|bolster|foster|boost|undermine|erode|overhaul|streamline|revamp|reshape|redefine|bridge|narrow|widen|close|spark|trigger|fuel|drive|spur|curtail|halt|stem|reverse|accelerate|hinder|hamper|impede|stifle|deter|discourage|incentivize|encourage|promote|prioritize|safeguard|preserve|protect|sustain|maintain|restore|revive|revitalize|embrace|adopt|implement|enforce|tighten|loosen|ease|lift|impose|levy|allocate|divert|channel|harness|leverage|capitalize|navigate|grapple|cope|deal|contend|confront|combat|counter|offset|compensate|outweigh|surpass|exceed|underscore|highlight|reflect|mirror|signal|herald|pave|lay|strike|take|play|pose|raise|gain|lose|keep|fall|stand|pay|bring|carry|come|cut|draw|give|hold|make|put|run|set|turn|break|build|create|generate|yield|exert|wield|inflict|suffer|endure|undergo|witness|experience|face|meet|fulfill|satisfy|reconcile|balance|weigh|assess|evaluate|scrutinize|scrutinise|monitor|regulate|oversee|ensure|guarantee|secure|enhance|strengthen|reinforce|deepen|broaden|expand|extend|amplify|magnify|intensify|escalate|diminish|reduce|minimize|minimise|maximize|maximise|optimize|optimise|eliminate|eradicate|abolish|ban|prohibit|restrict|limit|cap|slash|trim|shrink|swell|surge|soar|plunge|plummet|stagnate|thrive|flourish|prosper|falter|crumble|collapse|deteriorate|degrade|deplete|exhaust|drain|strain|stretch|overwhelm|burden|cripple|paralyze|disrupt|destabilize|jeopardize|endanger|threaten|compromise|tarnish|damage|harm|hurt|impair|weaken|dilute|corrode|distort|skew|bias|manipulate|exploit|abuse|misuse|neglect|overlook|ignore|dismiss|disregard|reject|resist|oppose|challenge|question|contest|dispute|condemn|criticize|criticise|denounce|praise|applaud|commend|endorse|back|support|champion|advocate|push|press|urge|compel|force|prompt|persuade|convince|enable|empower|equip|prepare|adapt|adjust|tailor|customize|align|integrate|embed|incorporate|merge|blend|combine|connect|link|tie|associate|attribute|ascribe|trace|stem|derive|emerge|arise|originate|result|lead|contribute|translate|culminate|persist|prevail|dominate|pervade|permeate|penetrate|infiltrate|spread|proliferate|multiply|accumulate|mount|pile|snowball|ripple|spill|trickle|shift|pivot|transition|evolve|transform|convert|switch|gravitate|lean|tilt|swing|fluctuate|stabilize|normalize|standardize|modernize|digitize|automate|outsource|centralize|decentralize)\b/i;
+ const IELTS_ADJ_PREP_RX=/\b(?:prone|susceptible|vulnerable|immune|resistant|sensitive|blind|indifferent|hostile|averse|open|receptive|conducive|detrimental|harmful|beneficial|vital|crucial|essential|critical|key|central|pivotal|instrumental|integral|indispensable|tantamount|akin|comparable|equivalent|superior|inferior|preferable|adjacent|subject|liable|accountable|responsible|answerable|bound|committed|dedicated|devoted|geared|tailored|suited|adept|skilled|proficient|fluent|versed|familiar|acquainted|aligned|consistent|compatible|incompatible|inconsistent|at odds|rife|fraught|laden|steeped|rooted|grounded|obsessed|preoccupied|disillusioned|dissatisfied|discontent|fed up|weary|wary|skeptical|sceptical|cautious|mindful|conscious|aware|oblivious|ignorant|devoid|bereft|short|scarce|abundant|rich|poor|heavy|light|dependent|reliant|contingent|conditional|based|built|founded|centered|centred|focused|focussed|hinged|intent|bent|keen|eager|reluctant|hesitant|unwilling|unable|capable|incapable|worthy|unworthy|deserving|indicative|reflective|representative|symbolic|symptomatic|emblematic|reminiscent|characteristic|typical|unique|peculiar|specific|exclusive|common|universal|inherent|intrinsic|extrinsic|external|internal)\s+(?:to|with|for|of|in|on|at|by|about|from)\b/i;
+ const IELTS_DISCOURSE_PREP_RX=/^(?:in the wake of|in the face of|in the midst of|in the aftermath of|in the absence of|in the presence of|in the context of|in the realm of|in the field of|in the era of|in the age of|in the name of|in the interest of|in favor of|in favour of|in lieu of|in spite of|in light of|in terms of|in response to|in contrast to|in addition to|in pursuit of|in search of|in need of|in danger of|in risk of|at the expense of|at the cost of|at the heart of|at the core of|at the forefront of|at the mercy of|at the hands of|at odds with|on the verge of|on the brink of|on the basis of|on the grounds of|on the back of|on the rise|on the decline|for the sake of|by means of|by virtue of|with respect to|with regard to|with a view to|as a result of|as a consequence of|as a means of|as opposed to|coupled with|combined with|alongside|amid|amidst|regardless of|irrespective of|prior to|subsequent to|contrary to|owing to|due to|thanks to|apart from|aside from|far from|free from|short of|out of|beyond the|within the|across the|throughout the)\b/i;
+ const IELTS_NOUN_PREP_RX=/\b(?:lack|shortage|scarcity|dearth|abundance|surplus|influx|outflow|wave|surge|spike|drop|decline|fall|rise|growth|boom|shift|transition|move|push|drive|demand|appetite|thirst|quest|pursuit|search|struggle|battle|fight|clash|conflict|tension|friction|divide|gap|disparity|inequality|imbalance|mismatch|disconnect|trade-off|balance|blend|mix|fusion|combination|interplay|synergy|link|connection|correlation|relationship|reliance|dependence|addiction|exposure|vulnerability|susceptibility|resistance|immunity|resilience|access|barrier|obstacle|hurdle|impediment|bottleneck|constraint|limitation|drawback|downside|pitfall|risk|threat|danger|hazard|menace|challenge|dilemma|paradox|irony|burden|toll|strain|pressure|stress|impact|effect|influence|consequence|ramification|repercussion|implication|fallout|aftermath|legacy|benefit|advantage|merit|upside|reward|payoff|incentive|catalyst|driver|engine|pillar|cornerstone|backbone|bedrock|foundation|hallmark|benchmark|milestone|turning point|tipping point|watershed|sense|feeling|perception|awareness|understanding|appreciation|recognition|acceptance|tolerance|empathy|solidarity|trust|faith|confidence|skepticism|scepticism|distrust|cynicism|apathy|fatigue|burnout|anxiety|fear|concern|worry|outcry|backlash|pushback|criticism|scrutiny|debate|controversy|consensus|support|backing|commitment|dedication|willingness|reluctance|ability|capacity|capability|potential|prospect|opportunity|chance|likelihood|probability|rate|pace|scale|scope|extent|degree|level|standard|quality|cost|price|value)\s+(?:of|for|to|in|on|with|between|among|against|toward|towards|over|about|from)\b/i;
+ const IELTS_DOMAIN_RXS=[
+  /\b(?:health|medical|mental|stress|burnout|well-?being|diet|nutrition|obesity|disease|illness|hospital|clinic|patient|therapy|sleep|fatigue|sanitation|hygiene|longevity|aging|ageing|elderly|fitness|addiction)\b/i,
+  /\b(?:workplace|worker|employee|employer|career|job|labor|labour|wage|salary|income|poverty|wealth|economic|economy|market|business|corporate|company|startup|industry|consumer|spending|inflation|tax|budget|funding|investment|financial|affordability|cost|price|productivity|automation|remote|commute|freelance|unemployment|retire|pension)\b/i,
+  /\b(?:education|school|student|teacher|university|college|academic|curriculum|learning|literacy|skill|training|tuition|scholarship|child|children|youth|teen|adolescent|parent|parenting|family|generation|peer|mentor|graduation|exam|degree)\b/i,
+  /\b(?:environment|climate|carbon|emission|pollution|waste|plastic|recycling|renewable|solar|energy|green|sustainable|sustainability|ecosystem|wildlife|forest|water|drought|flood|urban|city|cities|housing|transport|traffic|congestion|infrastructure|rural|commuter|neighborhood|neighbourhood|public space|transit)\b/i,
+  /\b(?:digital|online|internet|social media|algorithm|data|privacy|cyber|ai|artificial intelligence|tech|technology|screen|smartphone|platform|content|news|journalism|misinformation|disinformation|advertising|marketing|influencer|streaming|virtual|surveillance|automation|robot)\b/i,
+  /\b(?:government|policy|regulation|law|legal|legislation|public|civic|citizen|community|social|society|inequality|equity|justice|crime|safety|security|welfare|healthcare|subsidy|reform|governance|institution|institutional|accountability|transparency|corruption|rights|freedom|democracy|global|international|migration|immigrant|diversity|inclusion|gender|minority|charity|volunteer)\b/i,
+  /\b(?:culture|cultural|tradition|traditional|heritage|identity|language|bilingual|tourism|tourist|travel|hospitality|art|music|film|literature|museum|festival|cuisine|food|lifestyle|leisure|hobby|sport|sports|relationship|marriage|spousal|friendship|loneliness|isolation|happiness|satisfaction|work-life|balance|consumerism|materialism)\b/i
+ ];
+ const IELTS_IDIOM_SET_RX=/\b(?:second nature|comfort zone|silver lining|double-edged sword|vicious cycle|virtuous cycle|domino effect|ripple effect|snowball effect|tip of the iceberg|wake-up call|game-?changer|turning point|breaking point|blind spot|gray area|grey area|fine line|common ground|middle ground|level playing field|uphill battle|steep learning curve|rat race|daily grind|burn the midnight oil|make ends meet|cut corners|go the extra mile|think outside the box|step out of|take for granted|in the long run|in the short run|at the end of the day|first and foremost|pros and cons|ups and downs|ins and outs|trial and error|hit and miss|give and take|peace of mind|quality of life|standard of living|cost of living|sense of belonging|sense of purpose|sense of community|sense of identity|sense of security|sense of achievement|work-life balance|peer pressure|social mobility|generation gap|digital divide|brain drain|glass ceiling|safety net|red tape|status quo|rule of thumb|food for thought|breath of fresh air|blessing in disguise|mixed blessing|catch-22|trade-off)\b/i;
+ const IELTS_ADV_MOD_RX=/\b(?:increasingly|heavily|widely|deeply|sharply|steadily|rapidly|gradually|severely|dramatically|significantly|substantially|disproportionately|fundamentally|inherently|intrinsically|mutually|socially|economically|financially|environmentally|culturally|emotionally|mentally|physically|digitally|globally|locally|publicly|privately|legally|ethically|morally|actively|passively|readily|easily|barely|merely|solely|largely|mostly|mainly|chiefly|primarily|predominantly|overwhelmingly|excessively|overly|unduly|unfairly|unevenly|poorly|badly|highly|strongly|firmly|strictly|tightly|closely|broadly|fully|wholly|entirely|completely|totally|utterly|virtually|practically|arguably|seemingly|apparently|ostensibly|allegedly|reportedly|potentially|possibly|inevitably|ultimately|eventually|consistently|constantly|continually|persistently|chronically|routinely|regularly|frequently|rarely|seldom)\b/i;
+ const IELTS_VERSATILE_ADJ_RX=/\b(?:long-term|short-term|far-reaching|deep-rooted|deep-seated|well-established|widespread|growing|mounting|rising|escalating|pressing|urgent|acute|chronic|persistent|pervasive|ubiquitous|unprecedented|unparalleled|unintended|unforeseen|inevitable|irreversible|unsustainable|sustainable|viable|feasible|practical|pragmatic|cost-effective|affordable|accessible|inclusive|equitable|fair|unfair|biased|transparent|accountable|reliable|credible|trustworthy|authentic|genuine|meaningful|tangible|measurable|lasting|durable|enduring|temporary|fleeting|fragile|precarious|volatile|turbulent|stagnant|sluggish|robust|resilient|thriving|vibrant|dynamic|innovative|cutting-edge|outdated|obsolete|inadequate|insufficient|deficient|flawed|broken|dysfunctional|counterproductive|detrimental|harmful|adverse|negative|positive|beneficial|constructive|destructive|disruptive|transformative|pivotal|crucial|vital|essential|critical|indispensable|paramount|overriding|compelling|persuasive|convincing|controversial|contentious|divisive|polarizing|polarized|sensitive|delicate|complex|nuanced|multifaceted|intricate|daunting|formidable|overwhelming|grueling|demanding|time-consuming|labor-intensive|high-stakes|double-edged|eye-opening|thought-provoking|much-needed|long-overdue|hard-won|well-intentioned|short-sighted|myopic|narrow-minded|open-minded|forward-looking|proactive|reactive|preventive|preventative|systemic|structural|institutional|societal|generational|cultural|universal|global|mainstream|grassroots|everyday|day-to-day|real-world|hands-on|first-hand|face-to-face|one-on-one|person-to-person|word-of-mouth)\b/i;
  const isNewsCard=x=>/^(vne|gdn)/i.test(String(x?.id||''))||(Array.isArray(x?.variants)&&x.variants.some(v=>/^(vnexpress|guardian)/i.test(String(v?.source||''))));
+ const isVcxCard=x=>/^vcx-/i.test(String(x?.id||''));
+ function isExcludedNewsEntity(x){
+  if(x?.studyKind==='grammar')return false;
+  const term=String(x?.term||'').trim(),news=isNewsCard(x);
+  if(NEWS_ENTITY_RX.test(term)){
+   if(!news&&/^(?:[a-z\s\-]+)?(?:English|GDP|NGO|CEO|SME)(?:[a-z\s\-]+)?$/.test(term))return false;
+   return true;
+  }
+  if(BRAND_PROPER_RX.test(term))return true;
+  if(news){
+   const ws=term.split(/\s+/);
+   for(let i=1;i<ws.length;i++){
+    const clean=ws[i].replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g,'');
+    if(clean.length>=2&&clean[0]>='A'&&clean[0]<='Z'&&!SAFE_UPPER_SET.has(clean))return true;
+   }
+  }
+  return false;
+ }
+ function contentWordCount(term){return String(term||'').split(/\s+/).map(w=>w.replace(/[^a-zA-Z-]/g,'').toLowerCase()).filter(w=>w.length>=2&&!STOPWORDS_SET.has(w)).length;}
+ function avgWordLen(term){const ws=String(term||'').split(/\s+/).map(w=>w.replace(/[^a-zA-Z]/g,'')).filter(Boolean);return ws.length?ws.reduce((s,w)=>s+w.length,0)/ws.length:0;}
+ function isPhrasalCard(x){
+  const lbl=String(x?.label||'').toLowerCase(),cat=String(x?.learningCategory||'').toLowerCase();
+  const topics=(x?.topics||[]).map(t=>String(t||'').toLowerCase());
+  return lbl.includes('phrasal')||cat.includes('phrasal')||topics.some(t=>t==='phrasal'||t.includes('phrasal'));
+ }
+ function isReusableCoreFrame(term){
+  return IELTS_CORE_VERB_RX.test(term)||IELTS_ADJ_PREP_RX.test(term)||IELTS_DISCOURSE_PREP_RX.test(term)||IELTS_NOUN_PREP_RX.test(term);
+ }
+ function isMultiTopicTransferable(x,term){
+  if(Array.isArray(x?.topics)&&x.topics.length>=2)return true;
+  let hits=0;
+  for(const rx of IELTS_DOMAIN_RXS){if(rx.test(term)){hits++;if(hits>=2)return true;}}
+  return false;
+ }
  function classifyVocabTier(x){
+  if(isExcludedNewsEntity(x))return 0;
   const lbl=String(x?.label||''),cat=String(x?.learningCategory||''),term=String(x?.term||'').trim();
-  if(ACADEMIC_LABEL_RX.test(lbl)||ACADEMIC_LABEL_RX.test(cat)||ACADEMIC_TERM_RX.test(term))return 4;
-  const ll=lbl.toLowerCase();
-  if(!isNewsCard(x)){if(ll.includes('giới từ'))return 2;return 1;}
-  const words=term?term.split(/\s+/).length:0;
-  if(ll.includes('idiom')||ll.includes('phrasal')||(words>0&&words<=4&&ll.includes('collocation')))return 2;
-  return 3;
+  const ll=(lbl+' '+cat).toLowerCase(),news=isNewsCard(x),vcx=isVcxCard(x),cw=contentWordCount(term),awl=avgWordLen(term);
+  const words=term.split(/\s+/).filter(Boolean).length;
+  const isJargon=ACADEMIC_TERM_RX.test(term),latCnt=(term.match(LATINATE_SUFFIX_RX)||[]).length;
+  const isAcadLbl=ACADEMIC_LABEL_RX.test(lbl)||ACADEMIC_LABEL_RX.test(cat);
+  const isPhrasal=isPhrasalCard(x),isIdiom=ll.includes('idiom');
+  if(isPhrasal){if(news&&cw>=4)return 3;return 1;}
+  if(!news&&!vcx&&!isJargon&&latCnt===0){if(isAcadLbl&&awl>7.6)return 3;return 2;}
+  if(isIdiom&&latCnt===0&&cw<=4)return 2;
+  if(!news&&!vcx)return 3;
+  if(words<3)return 3;
+  if(cw<=2&&!term.includes('-')&&awl<7.5&&latCnt===0&&!isJargon)return 3;
+  if(isReusableCoreFrame(term))return 3;
+  if(isMultiTopicTransferable(x,term))return 3;
+  if(IELTS_IDIOM_SET_RX.test(term))return 3;
+  if(IELTS_ADV_MOD_RX.test(term))return 3;
+  if(IELTS_VERSATILE_ADJ_RX.test(term))return 4;
+  return 0;
+ }
+ function isDictionaryOnlyCard(x){
+  if(x?.studyKind==='grammar')return false;
+  return classifyVocabTier(x)===0;
  }
  function getCardKind(x){
   const ll=String(x?.label||'').toLowerCase(),cat=String(x?.learningCategory||'').toLowerCase();
-  if(ll.includes('phrasal')||cat.includes('phrasal'))return 'phrasal';
+  if(isPhrasalCard(x))return 'phrasal';
   if(ll.includes('idiom'))return 'idiom';
   if(ll.includes('giới từ'))return 'prep';
   if(ll.includes('verb collocation')||cat.includes('verb collocation'))return 'verbColloc';
@@ -55,7 +126,7 @@ window.FullPlan=(()=>{
  }
  function interleaveVocab(items,numDays){
   if(!items.length||numDays<1)return items;
-  const PRIORITY_TOPICS=['speaking-unit','speaking-','education','giáo dục','work','công việc','technology','công nghệ','health','sức khỏe','y tế','environment','môi trường','family','gia đình','society','xã hội','economy','kinh tế','government','chính phủ','media','truyền thông','culture','văn hóa','transport','giao thông','housing','nhà ở','crime','tội phạm','food','business','tourism','sports','art','science','khoa học','globalization','energy','history','law','politics'];
+  const PRIORITY_TOPICS=['phrasal','speaking-unit','speaking-','education','giáo dục','work','công việc','technology','công nghệ','health','sức khỏe','y tế','environment','môi trường','society','xã hội','culture','văn hóa','travel','du lịch','lifestyle','đời sống','family','gia đình','media','truyền thông','economy','kinh tế'];
   const getPriorityIdx=(topic)=>{const tNorm=String(topic||'').trim().toLowerCase();if(!tNorm||tNorm==='general')return -1;return PRIORITY_TOPICS.findIndex(p=>tNorm===p||tNorm.includes(p));};
   const spreadByTopic=(arr)=>{
    const byTopic=new Map();
@@ -86,12 +157,23 @@ window.FullPlan=(()=>{
    return out;
   };
   const tiers={1:[],2:[],3:[],4:[]};
-  for(const x of items)tiers[classifyVocabTier(x)].push(x);
-  return [...spreadBucket(tiers[1]),...spreadBucket(tiers[2]),...spreadBucket(tiers[3]),...spreadBucket(tiers[4].filter(x=>!isNewsCard(x))),...spreadBucket(tiers[4].filter(x=>isNewsCard(x)))];
+  for(const x of items){const t=classifyVocabTier(x);if(t>0)tiers[t].push(x);}
+  const t1Core=tiers[1].filter(x=>!isNewsCard(x)||String(x?.term||'').trim().split(/\s+/).length<=3);
+  const t1Context=tiers[1].filter(x=>isNewsCard(x)&&String(x?.term||'').trim().split(/\s+/).length>3);
+  const pvQueue=[...spreadByTopic(t1Core),...spreadByTopic(t1Context)];
+  const coreQueue=spreadBucket(tiers[2]);
+  const frontMixed=[];let pi=0,ci=0;
+  while(pi<pvQueue.length&&ci<coreQueue.length){
+   frontMixed.push(pvQueue[pi++]);
+   for(let k=0;k<3&&ci<coreQueue.length;k++)frontMixed.push(coreQueue[ci++]);
+  }
+  while(pi<pvQueue.length)frontMixed.push(pvQueue[pi++]);
+  while(ci<coreQueue.length)frontMixed.push(coreQueue[ci++]);
+  return [...frontMixed,...spreadBucket(tiers[3]),...spreadBucket(tiers[4].filter(x=>!isNewsCard(x))),...spreadBucket(tiers[4].filter(x=>isNewsCard(x)))];
  }
  function build(data,state,old,c= catalog,read=knowledge,get=k=>KPractice.get(k),options={}){
   if(!c)throw Error('Danh mục chưa tải xong.');const duration=distance(state.today,old.exam);if(duration<1)throw Error('Deadline đã qua; cần chọn lại thời hạn.');const horizon=options.contentDays??Math.min(duration,old.curriculum?.finish?distance(state.today,old.curriculum.finish)+1:76);if(!Number.isInteger(horizon)||horizon<1||horizon>duration)throw Error('Đã qua ngày hoàn tất nội dung; các ngày còn lại dành cho tổng ôn.');
-  const seen=new Set(state.cards.map(x=>x.card_id)),canonical=id=>window.KStore?.canonical?.(id)||id,unique=new Set();const remaining=data.cards.filter(x=>!seen.has(canonical(x.id))&&!unique.has(canonical(x.id))&&unique.add(canonical(x.id)));
+  const seen=new Set(state.cards.map(x=>x.card_id)),canonical=id=>window.KStore?.canonical?.(id)||id,unique=new Set();const remaining=data.cards.filter(x=>(x.studyKind==='grammar'||classifyVocabTier(x)>0)&&!seen.has(canonical(x.id))&&!unique.has(canonical(x.id))&&unique.add(canonical(x.id)));
   const cardMap=new Map(data.cards.map(c=>[canonical(c.id),c])),initialReview=Math.max(35,Math.ceil(state.cards.filter(p=>p.due<=state.today).reduce((n,p)=>n+(cardMap.get(p.card_id)?.studyKind==='grammar'?4:.5),0)));
   const days=Array.from({length:duration},(_,i)=>({day:i+1,date:plus(state.today,i),week:Math.floor(i/7)+1,cards:[],references:[],topics:[],variants:0,reading:[],writing:[],reviewMinutes:i===0?initialReview:35,minutes:i===0?initialReview:35,listening:i<horizon?20:30,news:i<horizon&&i%7<3?10:0,reviewOnly:i>=horizon})),active=days.slice(0,horizon);
  const vocabOrdered=interleaveVocab(remaining.filter(x=>x.studyKind!=='grammar'),active.length);
@@ -234,5 +316,5 @@ window.FullPlan=(()=>{
   return plan;
  }
   window.__KF_RAW_RESIZE__ = resize;
- return{load,build,resize,rebalancePlan,ensureTask2,render,mountToday,todayHtml,tasks,studyCardKey,resolveDayCards,savedWordCounts,writingDone,coverageKey,exerciseUrl,modelsUrl,orderVocab:interleaveVocab,classifyVocabTier,version:VERSION};
+ return{load,build,resize,rebalancePlan,ensureTask2,render,mountToday,todayHtml,tasks,studyCardKey,resolveDayCards,savedWordCounts,writingDone,coverageKey,exerciseUrl,modelsUrl,orderVocab:interleaveVocab,classifyVocabTier,isExcludedNewsEntity,isDictionaryOnlyCard,version:VERSION};
 })();
