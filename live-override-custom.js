@@ -195,7 +195,87 @@ document.addEventListener('submit',e=>{if(e.target.id!=='learning-plan-form')ret
 document.addEventListener('click',async e=>{const grammarButton=e.target.closest('[data-kf-local-grammar]');if(grammarButton){e.preventDefault();e.stopImmediatePropagation();selectNativeGrammar(grammarButton.dataset.kfLocalGrammar);return;}const b=e.target.closest('[data-full-plan-build]');if(b&&!disabled){e.preventDefault();e.stopImmediatePropagation();rebuild(b,false);return;}const action=e.target.closest('[data-kflp]')?.dataset.kflp;if(!action)return;e.preventDefault();e.stopImmediatePropagation();try{await init();if(action==='edit'){disabled=false;KPlan.open(local?.band);return;}if(action==='backup'){if(!local)throw Error('Chưa có lịch trên thiết bị.');const payload={format:'khangflash-device-schedule',schema:VERSION,exportedAt:new Date().toISOString(),accountKey:account,plan:local};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.href=url;a.download='khangflash-lich-hoc-'+local.start+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);note('Đã tạo tệp sao lưu lịch. Tệp này không chứa tiến độ học trên máy chủ.');}if(action==='server'){await storage('readwrite',{schema:VERSION,accountKey:account,disabled:true,plan:local});location.reload();}}catch(err){note(err.message);}},true);
 document.addEventListener('change',async e=>{if(e.target.id!=='kf-local-plan-import')return;const file=e.target.files?.[0];if(!file)return;try{if(file.size>10*1024*1024)throw Error('Tệp vượt giới hạn 10 MB.');await init();const input=JSON.parse(await file.text());if(input.format!=='khangflash-device-schedule'||input.schema!==VERSION||input.accountKey!==account)throw Error('Tệp phải là lịch của đúng tài khoản hiện tại.');const plan=validate(input.plan);const {data}=context(),catalog=await FullPlan.load();const sets={cards:new Set(data.cards.map(c=>c.id)),reading:new Set(catalog.reading.map(c=>c.id)),writing:new Set(catalog.writing.map(c=>c.id))};for(const d of plan.days)for(const kind of ['cards','reading','writing'])for(const id of d[kind])if(!sets[kind].has(id))throw Error('Tệp có nội dung không còn trong thư viện; chưa thay đổi lịch.');await save(plan);message='Đã khôi phục lịch. Tiến độ học trên máy chủ được giữ nguyên.';redraw();}catch(err){note(err.message);}finally{e.target.value='';}});
 let queued=false;function observe(){if(!document.body)return;if(/^\/(dashboard|schedule)(?:\.html)?\/?$/.test(location.pathname))new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint();});}}).observe(document.body,{childList:true,subtree:true});paint();}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe,{once:true});else observe();
-window.KFLocalPlan={version:VERSION,validate,get:()=>local,ready:init};
+async function migrateVocabPlan(accountKey,expected,next){
+ if(!window.indexedDB||!accountKey||account!==accountKey||disabled||local!==expected)return null;
+ if(next.exam!==expected.exam||next.band!==expected.band||!next.vocabFilterVersion)return null;
+
+ const active=()=>{const s=KStore.get();return !s.guest&&s.accountKey===accountKey;};
+ if(!active())return null;
+ const candidate=normalizePlan(next);
+ validate(candidate);
+ const expectedJson=JSON.stringify(expected);
+
+ const saved=await new Promise(resolve=>{
+  let finished=false,db=null,tx=null,record=null;
+  const finish=value=>{
+   if(finished)return;
+   finished=true;
+   clearTimeout(timer);
+   db?.close();
+   resolve(value);
+  };
+  const timer=setTimeout(()=>{
+   if(tx){
+    try{tx.abort();}
+    catch{return;} // Transaction đã kết thúc, chờ sự kiện complete/abort.
+   }
+   finish(null);
+  },4000);
+
+  try{
+   const req=indexedDB.open(DB,1);
+   req.onblocked=()=>finish(null);
+   req.onerror=()=>finish(null);
+   req.onupgradeneeded=()=>{
+    if(finished){req.transaction.abort();return;}
+    if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE);
+   };
+   req.onsuccess=()=>{
+    db=req.result;
+    if(finished){db.close();return;}
+    if(!active()||local!==expected||!db.objectStoreNames.contains(STORE)){finish(null);return;}
+
+    try{
+     tx=db.transaction(STORE,'readwrite');
+     tx.oncomplete=()=>finish(record);
+     tx.onabort=()=>finish(null);
+     const store=tx.objectStore(STORE);
+     const read=store.get(accountKey);
+     read.onsuccess=()=>{
+      if(finished||!active()||local!==expected)return;
+      const old=read.result;
+      if(!old?.plan||old.accountKey!==accountKey||old.disabled)return;
+      if(old.plan.vocabFilterVersion===candidate.vocabFilterVersion)return;
+
+      try{
+       // So sánh lịch gốc ngay trong transaction trước khi ghi.
+       const current=normalizePlan(validate(old.plan));
+       if(JSON.stringify(current)!==expectedJson)return;
+       record={...old,updatedAt:new Date().toISOString(),plan:candidate};
+       store.put(record,accountKey);
+      }catch{
+       record=null;
+       tx.abort();
+      }
+     };
+    }catch{
+     if(tx)tx.abort();
+     finish(null);
+    }
+   };
+  }catch{
+   finish(null);
+  }
+ });
+
+ if(!saved||!active()||local!==expected)return null;
+ local=saved.plan;
+ acceptNative?.(local);
+ window.studyPlan=local;
+ window.planUpdateError=null;
+ return local;
+}
+window.KFLocalPlan={version:VERSION,validate,get:()=>local,ready:init,migrateVocabPlan};
 let bootAttempts=0,bootRunning=false;const boot=setInterval(async()=>{if(bootRunning)return;if(++bootAttempts>120){clearInterval(boot);return;}if(!window.KPlan||!window.KStore)return;bootRunning=true;try{await KPlan.load();if(local&&(syncVocabularyDay()||await mountGrammarDay())){clearInterval(boot);return;}if(typeof library==='undefined'||typeof stats==='undefined'||!library?.cards||!stats?.today)return;if(!window.FullPlan)return;clearInterval(boot);if(!local&&!disabled&&!stats.guest){await KPlan.ensureGoal(library,stats);}if(local){stats=KStore.get();window.studyPlan=local;window.planUpdateError=null;redraw();}else paint();}catch(err){clearInterval(boot);message=err.message;paint();}finally{bootRunning=false;}},250);
 window.addEventListener('pagehide',()=>clearInterval(boot),{once:true});
 })();

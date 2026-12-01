@@ -1607,7 +1607,7 @@ window.__KF_SAVE_LEARNING_PLAN__ = function(plan) { return handleLearningPlan('P
           }
         }
         if (u.pathname === '/api/tidians/live-override') {
-          if (u.searchParams.get('asset')) return origFetch('/live-override-custom.js?v=20261124-progress1', { cache: 'default' });
+          if (u.searchParams.get('asset')) return origFetch('/live-override-custom.js?v=20261201-ielts-29k5', { cache: 'default' });
           return origFetch('/live-override-data.json', { cache: 'default' });
         }
         if (u.pathname === '/api/ielts/source') {

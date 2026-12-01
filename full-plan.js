@@ -237,65 +237,37 @@ window.FullPlan=(()=>{
  }
  let mountTicket=0;
  let autoUpgrading29k=false;
- function patchDevicePlanIdb(accountKey,nextPlan){
-  return new Promise(resolve=>{
-   if(!accountKey||typeof indexedDB==='undefined')return resolve(false);
-   let settled=false;
-   const done=val=>{if(!settled){settled=true;clearTimeout(timer);resolve(val);}};
-   const timer=setTimeout(()=>done(false),4000);
-   try{
-    const req=indexedDB.open('kf-device-learning-plan-v1',1);
-    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('plans'))req.result.createObjectStore('plans');};
-    req.onerror=()=>done(false);
-    req.onblocked=()=>done(false);
-    req.onsuccess=()=>{
-     const db=req.result;
-     if(!db.objectStoreNames.contains('plans')){db.close();return done(false);}
-     let wrote=false;
-     try{
-      const tx=db.transaction('plans','readwrite'),store=tx.objectStore('plans');
-      const getReq=store.get(accountKey);
-      getReq.onsuccess=()=>{
-       const val=getReq.result;
-       if(val&&val.accountKey===accountKey&&val.plan&&val.plan.vocabFilterVersion!==FILTER_VERSION){
-        store.put({...val,updatedAt:new Date().toISOString(),plan:nextPlan},accountKey);
-        wrote=true;
-       }
-      };
-      tx.oncomplete=()=>{db.close();done(wrote);};
-      tx.onerror=tx.onabort=()=>{db.close();done(false);};
-     }catch{db.close();done(false);}
-    };
-   }catch{done(false);}
-  });
- }
  function maybeAutoUpgrade29k(plan,data,state){
-  if(autoUpgrading29k||state?.guest||!state?.accountKey||!plan?.curriculum||plan.vocabFilterVersion===FILTER_VERSION)return false;
-  if(!data?.cards||data.cards.length<10000||!state?.today||plan.exam<=state.today)return false;
-  const sessKey='kf_upgraded_29k_v1:'+state.accountKey;
-  try{if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem(sessKey)==='1')return false;}catch{}
+  const localPlan=window.KFLocalPlan;
+  if(autoUpgrading29k||state?.guest||!state?.accountKey||!localPlan?.migrateVocabPlan)return false;
+  if(!plan?.curriculum||plan.vocabFilterVersion===FILTER_VERSION||localPlan.get()!==plan)return false;
+  if(!data?.cards||data.cards.length<10000||!state.today||plan.exam<=state.today)return false;
+  if(plan.curriculum.finish<state.today)return false;
+
   autoUpgrading29k=true;
-  Promise.resolve().then(async()=>{
+  void (async()=>{
    try{
     if(!catalog)await load(false);
-    const nextPlan=build(data,state,plan);
-    const idbUpdated=await patchDevicePlanIdb(state.accountKey,nextPlan);
-    let apiOk=false;
-    try{window.__KF_SAVE_LEARNING_PLAN__?.(nextPlan);}catch{}
-    try{
-     const r=await fetch('/api/learning-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:nextPlan,intent:'apply-vocab-filter-29k',expected_exam:plan.exam})});
-     apiOk=!!(r&&r.ok);
-    }catch{}
-    if(!idbUpdated&&!apiOk)return;
-    try{window.KPlan?.accept?.(nextPlan);}catch{}
-    window.studyPlan=nextPlan;
-    try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem(sessKey,'1');}catch{}
-    if(idbUpdated&&typeof location!=='undefined'&&typeof location.reload==='function'){location.reload();return;}
-    current={plan:nextPlan,data,state};
-    refreshSurface();
-   }catch(err){console.warn('[KhangFlash] Auto-upgrade 29k skipped:',err);}
-   finally{autoUpgrading29k=false;}
-  });
+    const latest=await KStore.refresh();
+    if(latest.guest||latest.accountKey!==state.accountKey||latest.today!==state.today)return;
+    if(localPlan.get()!==plan)return;
+
+    const nextPlan=build(data,latest,plan);
+    const saved=await localPlan.migrateVocabPlan(state.accountKey,plan,nextPlan);
+    if(!saved)return;
+
+    const active=KStore.get();
+    if(active.guest||active.accountKey!==state.accountKey||localPlan.get()!==saved)return;
+    if(current?.plan===plan){
+     current={plan:saved,data,state:active};
+     refreshSurface();
+    }
+   }catch(err){
+    console.warn('[KhangFlash] Auto-upgrade 29k skipped:',err);
+   }finally{
+    autoUpgrading29k=false;
+   }
+  })();
   return true;
  }
  function mountToday(plan,data,state){maybeAutoUpgrade29k(plan,data,state);if(!plan?.curriculum)return;const root=document.getElementById('hub-content');if(!root)return;const ticket=++mountTicket,expanded=!!root.querySelector('#curriculum-today[open]');root.querySelector('#curriculum-today')?.remove();root.querySelector('#today-loading')?.remove();const show=()=>{if(ticket!==mountTicket||!root.isConnected)return;current={plan,data,state};root.insertAdjacentHTML('afterbegin',todayHtml(plan,data,state,expanded));window.fitOverview?.();};if(catalog){show();return;}root.insertAdjacentHTML('afterbegin','<p id="today-loading" role="status">Đang tải bài học hôm nay…</p>');load().then(()=>{if(ticket!==mountTicket)return;root.querySelector('#today-loading')?.remove();show();}).catch(()=>{if(ticket!==mountTicket)return;const p=root.querySelector('#today-loading');if(p)p.innerHTML='Chưa tải được bài học hôm nay. <button class="hub-button" data-today-retry>Thử lại</button>';});}
@@ -312,12 +284,12 @@ window.FullPlan=(()=>{
   if(state.guest||!old?.curriculum||old.exam<=state.today)return old;
   await load();
   const needsTask2=Boolean(catalog.task2Version&&old.curriculum.task2Version!==catalog.task2Version);
-  const needsVocabFilter=old.vocabFilterVersion!==FILTER_VERSION;
-  if(!needsTask2&&!needsVocabFilter)return old;
+  if(!needsTask2||old.vocabFilterVersion!==FILTER_VERSION)return old;
+  if(old.curriculum.finish<state.today)return old;
   const latest=await KStore.refresh();if(latest.guest)throw Error('Đăng nhập để cập nhật lịch học.');
   const plan=build(data,latest,old);
   try{window.__KF_SAVE_LEARNING_PLAN__?.(plan);}catch{}
-  const r=await fetch('/api/learning-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,intent:needsVocabFilter?'apply-vocab-filter-29k':'integrate-task2',expected_exam:old.exam})}),out=await r.json();
+  const r=await fetch('/api/learning-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,intent:'integrate-task2',expected_exam:old.exam})}),out=await r.json();
   if(!r.ok)throw Error(out.error||'Chưa cập nhật được lịch học.');
   const saved=out.plan||plan;KPlan.accept(saved);return saved;
  }
