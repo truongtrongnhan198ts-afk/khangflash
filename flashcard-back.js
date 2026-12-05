@@ -71,6 +71,34 @@ window.KFlashcardBack = (() => {
     speaker.title = 'Nghe câu ví dụ';
     speaker.setAttribute('aria-label', speaker.title);
     exampleHeader.append(speaker);
+    const translation = element('p', 'kf-back-translation');
+    const vocabulary = element('section', 'kf-back-box kf-back-example-vocabulary');
+    const vocabularyList = element('ul', '');
+    vocabulary.append(element('h3', '', 'Từ vựng & cụm từ'), vocabularyList);
+    example.after(translation, vocabulary);
+    const secondExample = element('section', 'kf-back-box kf-back-second-example');
+    const secondHeader = element('div', 'kf-back-example-heading');
+    const secondSpeaker = speaker.cloneNode(true);
+    secondSpeaker.removeAttribute('data-td-action');
+    secondSpeaker.title = 'Nghe ví dụ 2';
+    secondSpeaker.setAttribute('aria-label', secondSpeaker.title);
+    const applicationFrame = element('p', 'kf-back-application-frame');
+    secondHeader.append(element('h3', '', 'Khung ứng dụng'), secondSpeaker);
+    const secondText = element('p', 'kf-back-second-text');
+    secondText.lang = 'en';
+    const secondTranslation = element('p', 'kf-back-translation');
+    secondExample.append(secondHeader, applicationFrame, secondText, secondTranslation);
+    const explanation = element('section', 'kf-back-box kf-back-analysis');
+    const explanationText = element('p', '');
+    explanation.append(element('h3', '', 'Hiểu câu'), explanationText);
+    exampleColumn.append(explanation, secondExample);
+    const speak = (event, text) => {
+      if (!text) return;
+      event.stopPropagation();
+      window.KVoice?.speak(text);
+    };
+    speaker.addEventListener('click', event => speak(event, speaker.dataset.exampleSentence));
+    secondSpeaker.addEventListener('click', event => speak(event, secondText.textContent));
 
     const columns = element('div', 'kf-back-columns');
     columns.setAttribute('role', 'region');
@@ -95,10 +123,13 @@ window.KFlashcardBack = (() => {
       button.before(marker);
       return {button, marker};
     });
-    return {exampleColumn, usage, usageText, collocations, list, ratingRow, ratings};
+    return {
+      exampleColumn, speaker, translation, secondExample, secondText, secondTranslation,
+      explanation, explanationText, vocabulary, vocabularyList, applicationFrame, usage, usageText, collocations, list, ratingRow, ratings,
+    };
   }
 
-  function render(root, card, options, usage) {
+  function render(root, card, options, usage, variant) {
     let panel = panels.get(root);
     root.classList.toggle('kf-back-open', options.flipped);
     if (!panel && !options.flipped) return;
@@ -121,8 +152,33 @@ window.KFlashcardBack = (() => {
     }
     if (!options.flipped) return;
     panel.exampleColumn.hidden = !options.example;
+    const rich = !!variant?.secondExample;
+    panel.speaker.dataset.exampleSentence = rich ? variant.example : '';
+    panel.translation.textContent = rich ? variant.exampleTranslation : '';
+    panel.translation.hidden = !rich;
+    panel.vocabulary.hidden = !rich;
+    panel.vocabularyList.replaceChildren();
+    if (rich) {
+      const sample = normalize(variant.example);
+      const padded = ' ' + sample.replace(/[.,!?;:()]/g, ' ') + ' ';
+      const contextualPhrases = (variant.collocations || [])
+        .map(parseCollocationItem)
+        .filter(item => item && normalize(item.en) !== normalize(card.term)
+          && padded.includes(' ' + normalize(item.en) + ' '));
+      for (const item of [{en: card.term, vi: variant.definition}, ...contextualPhrases]) {
+        const li = element('li', '');
+        li.append(element('strong', '', item.en), document.createTextNode(': ' + item.vi));
+        panel.vocabularyList.append(li);
+      }
+    }
+    panel.applicationFrame.textContent = rich ? card.term : '';
+    panel.secondExample.hidden = !rich;
+    panel.secondText.textContent = variant?.secondExample ?? '';
+    panel.secondTranslation.textContent = variant?.secondExampleTranslation ?? '';
+    panel.explanation.hidden = !rich || !usage;
+    panel.explanationText.textContent = rich ? usage : '';
     if (!usage && card.id === '174695a93d95c0') usage = 'Dùng khi nói về bậc học, chương trình hoặc chính sách giáo dục. Primary school thường chỉ trường tiểu học.';
-    panel.usage.hidden = !usage;
+    panel.usage.hidden = rich || !usage;
     panel.usageText.textContent = usage;
     const term = normalize(card.term);
     panel.collocations.hidden = true;
@@ -130,15 +186,16 @@ window.KFlashcardBack = (() => {
     const request = {};
     panel.request = request;
 
-    load(term).then(rows => {
+    const draw = phrases => {
       if (panel.request !== request || !root.classList.contains('kf-back-open')) return;
-      const phrases = rows?.['card:' + card.id] ?? rows?.[term];
       if (!Array.isArray(phrases) || !phrases.length) return;
       const nodes = phrases.map(renderCollocationNode).filter(Boolean);
       if (!nodes.length) return;
       panel.list.replaceChildren(...nodes);
       panel.collocations.hidden = false;
-    });
+    };
+    if (variant?.collocations?.length) draw(variant.collocations);
+    else load(term).then(rows => draw(rows?.['card:' + card.id] ?? rows?.[term]));
   }
   return {render, parseCollocationItem};
 })();
