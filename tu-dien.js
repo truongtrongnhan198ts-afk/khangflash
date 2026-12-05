@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const INDEX_URL = '/static-data/dictionary-index.json?v=1';
+  const INDEX_URL = '/static-data/dictionary-index.json?v=2-climb';
   const DETAIL_SHARD_BASE = '/static-data/dictionary-details/';
   const COLLOC_SHARD_BASE = '/flashcard-collocations/';
   const RELATIONS_URL = '/relations-data.json?v=3';
@@ -211,7 +211,7 @@
     if (!detailShards.has(shardIdx)) {
       detailShards.set(
         shardIdx,
-        fetch(DETAIL_SHARD_BASE + shardIdx + '.json?v=1', { cache: 'force-cache' })
+        fetch(DETAIL_SHARD_BASE + shardIdx + '.json?v=2-climb', { cache: 'force-cache' })
           .then((r) => {
             if (!r.ok) throw new Error('Không tải được dữ liệu mục từ.');
             return r.json();
@@ -485,6 +485,7 @@
       }
       const g = map.get(posKey);
       g.items.push({
+        ...sense,
         senseIndex: sIdx,
         cardId: sense.cardId,
         definition: sense.definition,
@@ -497,6 +498,7 @@
       if (Array.isArray(sense.extraSenses)) {
         for (const extra of sense.extraSenses) {
           g.items.push({
+            ...extra,
             senseIndex: sIdx,
             cardId: sense.cardId,
             definition: extra.definition,
@@ -510,6 +512,18 @@
       }
     });
     return groups;
+  }
+
+  function renderExample(sentence, translation, notes = '', title = 'Nghe câu ví dụ') {
+    return `<div class="dict-example-block">
+      <div class="dict-example-row">
+        <p class="dict-example-en" lang="en">${esc(sentence)}</p>
+        <button type="button" class="dict-speak-btn" data-speak-example="${esc(sentence)}"
+          title="${title}" aria-label="${title}">${speakerIconSvg()}</button>
+      </div>
+      ${translation ? `<p class="dict-example-vi">${esc(translation)}</p>` : ''}
+      ${notes}
+    </div>`;
   }
 
   function renderEntryShell(entry, senseIdx) {
@@ -554,7 +568,15 @@
         const itemsHtml = g.items
           .map((item, idx) => {
             const isSelected = hasMultipleCards && item.senseIndex === senseIdx;
-            const exId = `dict-ex-${item.senseIndex}-${idx}`;
+            const analysis = item.exampleExplanation
+              ? `<section class="dict-analysis"><strong>Hiểu câu</strong><p>${esc(item.exampleExplanation)}</p></section>`
+              : `<div class="dict-analysis" data-dict-explain="${esc(item.example)}"
+                  data-has-inline-vi="${item.exampleTranslation ? '1' : '0'}">
+                  <span class="dict-analysis-muted">Đang tải phân tích câu…</span>
+                </div>`;
+            const additionalCollocations = !item.isPrimaryCardSense && Array.isArray(item.collocations)
+              ? item.collocations.map(parseCollocationItem).filter(Boolean)
+              : [];
             return `
             <article class="dict-sense-item ${
               hasMultipleCards ? 'is-selectable' : ''
@@ -571,30 +593,19 @@
                 }
                 ${
                   item.example
-                    ? `<div class="dict-example-block">
-                        <div class="dict-example-row">
-                          <p class="dict-example-en">${esc(item.example)}</p>
-                          <button type="button" class="dict-speak-btn" data-speak-example="${esc(
-                            item.example
-                          )}" title="Nghe câu ví dụ" aria-label="Nghe câu ví dụ">${speakerIconSvg()}</button>
-                        </div>
-                        ${
-                          item.exampleTranslation
-                            ? `<p class="dict-example-vi">${esc(
-                                item.exampleTranslation
-                              )}</p>`
-                            : ''
-                        }
-                        <div class="dict-analysis" id="${exId}" data-dict-explain="${esc(
-                        item.example
-                      )}" data-has-inline-vi="${
-                        item.exampleTranslation ? '1' : '0'
-                      }">
-                          <span class="dict-analysis-muted">Đang tải phân tích câu…</span>
-                        </div>
-                      </div>`
+                    ? renderExample(item.example, item.exampleTranslation, analysis)
                     : ''
                 }
+                ${item.secondExample
+                  ? renderExample(item.secondExample, item.secondExampleTranslation, '', 'Nghe ví dụ 2')
+                  : ''}
+                ${additionalCollocations.length
+                  ? `<div class="dict-analysis"><strong>Cụm từ kết hợp</strong><ul>
+                      ${additionalCollocations.map(({en, vi}) =>
+                        `<li><span lang="en">${esc(en)}</span> — ${esc(vi)}</li>`
+                      ).join('')}
+                    </ul></div>`
+                  : ''}
               </div>
             </article>`;
           })
@@ -657,7 +668,7 @@
           </div>
 
           ${
-            activeSense.usage
+            activeSense.usage && !activeSense.exampleExplanation
               ? `<p class="dict-usage-box">${esc(activeSense.usage)}</p>`
               : ''
           }
@@ -744,11 +755,16 @@
   async function hydrateCollocations(entry, activeSense, seq) {
     const body = document.getElementById('dict-colloc-body');
     if (!body) return;
-    const rows = await loadCollocShard(entry.key);
+    let items;
+    if (Array.isArray(activeSense.collocations) && activeSense.collocations.length) {
+      items = activeSense.collocations.map(parseCollocationItem).filter(Boolean);
+    } else {
+      const rows = await loadCollocShard(entry.key);
+      const byCard = rows?.['card:' + activeSense.cardId];
+      const byTerm = (entry.senses || []).length === 1 ? rows?.[entry.key] : null;
+      items = filterCollocations(byCard || byTerm || []);
+    }
     if (seq !== lookupSeq || !body.isConnected) return;
-    const byCard = rows?.['card:' + activeSense.cardId];
-    const byTerm = (entry.senses || []).length === 1 ? rows?.[entry.key] : null;
-    const items = filterCollocations(byCard || byTerm || []);
     if (!items.length) {
       body.innerHTML =
         '<p class="dict-colloc-empty">Chưa có cụm từ kết hợp đã duyệt cho mục từ này.</p>';

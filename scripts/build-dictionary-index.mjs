@@ -70,12 +70,24 @@ function extractPos(card) {
 function pickPrimaryVariant(card) {
   const variants = Array.isArray(card.variants) ? card.variants.filter(Boolean) : [];
   if (!variants.length) return {};
+  const climb = variants.find((v) => v.source === 'climb-writing' && cleanStr(v.secondExample));
+  if (climb) return climb;
   const nonForum = variants.find((v) => v.source !== 'forumflash' && cleanStr(v.example));
   if (nonForum) return nonForum;
   const withEx = variants.find((v) => cleanStr(v.example));
   if (withEx) return withEx;
   const nonForumAny = variants.find((v) => v.source !== 'forumflash');
   return nonForumAny || variants[0] || {};
+}
+
+function richExampleFields(variant) {
+  if (!cleanStr(variant.secondExample)) return {};
+  return {
+    exampleExplanation: cleanStr(variant.usagePattern),
+    secondExample: cleanStr(variant.secondExample),
+    secondExampleTranslation: cleanStr(variant.secondExampleTranslation),
+    collocations: variant.collocations,
+  };
 }
 
 function collectExtraSensesFromVariants(card, primaryDef, primaryEx) {
@@ -90,13 +102,15 @@ function collectExtraSensesFromVariants(card, primaryDef, primaryEx) {
     if (seen.has(key)) continue;
     seen.add(key);
     const ex = cleanStr(v.example);
+    const richFields = richExampleFields(v);
     extras.push({
       definition: def,
       englishDefinition: cleanStr(v.englishDefinition || v.enDefinition),
-      example: ex && ex !== primaryEx ? ex : '',
+      example: richFields.secondExample || ex !== primaryEx ? ex : '',
       exampleTranslation: cleanStr(v.exampleTranslation || v.translation),
       usage: cleanStr(v.note || v.context),
       source: cleanStr(v.source),
+      ...richFields,
     });
   }
   return extras;
@@ -138,6 +152,7 @@ function buildSenseFromCard(card) {
     usage,
     example,
     exampleTranslation,
+    ...richExampleFields(primary),
     topics: Array.isArray(card.topics) ? card.topics.slice(0, 6) : [],
     sources: sourceIds,
   };

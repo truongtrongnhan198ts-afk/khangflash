@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-11-22T20:48:43.853Z",
-  "totalCards": 60388,
-  "topicCount": 72,
+  "totalCards": 60814,
+  "topicCount": 73,
   "topics": [
     {
       "id": "education",
@@ -434,6 +434,12 @@
       "name": "Population & Migration",
       "count": 1304,
       "file": "static-data/topics/population-migration.json"
+    },
+    {
+      "id": "climb-writing",
+      "name": "IELTS Writing · Cụm từ chọn lọc",
+      "count": 426,
+      "file": "static-data/topics/climb-writing.json"
     }
   ]
 }

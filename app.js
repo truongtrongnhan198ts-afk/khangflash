@@ -75,12 +75,13 @@ document.addEventListener('keydown',e=>{if(!DATA||e.target.closest('input,select
 $('category-filter').addEventListener('change',e=>{category=e.target.value;source='all';$('source-filter').value='all';topic='all';filterPool();});$('source-filter').addEventListener('change',e=>{source=e.target.value;category='all';$('category-filter').value='all';topic='all';filterPool();});$('status-filter').addEventListener('change',e=>{status=e.target.value;filterPool();});$('search').addEventListener('input',e=>{search=e.target.value;filterPool();});$('materials-button').onclick=$('coverage-button').onclick=()=>DATA&&showMaterials();$('export-button').onclick=()=>{if(!DATA)return;$('export-description').textContent=pool.length+' thẻ trong '+$('study-title').textContent;$('export-dialog').showModal();};
 async function loadStudyPlanDay(params, saved) {
   const local = await window.KFLocalPlan?.ready?.();
-  const plan = local || await fetch('plan.json').then(async response => {
+  const savedPlan = local || await fetch('plan.json').then(async response => {
     if (!response.ok) throw Error('Không tải được lịch học.');
     const fallback = await response.json();
     return window.KPlan?.effective(fallback) || fallback;
   });
 
+  const plan = window.FullPlan?.withClimbWriting(savedPlan, DATA) || savedPlan;
   if (params.has('day')) return plan.days.find(day => day.day === Number(params.get('day')));
   const elapsed = Math.floor((Date.parse(saved.today) - Date.parse(plan.start)) / 86400000);
   return plan.days[Math.max(0, Math.min(plan.days.length - 1, elapsed))];
