@@ -81,7 +81,7 @@ async function loadStudyPlanDay(params, saved) {
     return window.KPlan?.effective(fallback) || fallback;
   });
 
-  const plan = window.FullPlan?.withClimbWriting(savedPlan, DATA) || savedPlan;
+  const plan = window.FullPlan?.withClimbWriting(savedPlan, DATA, saved) || savedPlan;
   if (params.has('day')) return plan.days.find(day => day.day === Number(params.get('day')));
   const elapsed = Math.floor((Date.parse(saved.today) - Date.parse(plan.start)) / 86400000);
   return plan.days[Math.max(0, Math.min(plan.days.length - 1, elapsed))];
