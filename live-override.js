@@ -526,6 +526,37 @@
     return data;
   }
 
+  function dedupeMergedCards(d) {
+    if (!d || !Array.isArray(d.cards)) return d;
+    const byId = new Map();
+    for (const c of d.cards) {
+      if (!c || !c.id) continue;
+      const prev = byId.get(c.id);
+      if (!prev) { byId.set(c.id, c); continue; }
+      const pScore = (prev.curatedRewrite ? 4 : 0) + (prev.variants?.length || 0) + (prev.usagePattern ? 1 : 0);
+      const cScore = (c.curatedRewrite ? 4 : 0) + (c.variants?.length || 0) + (c.usagePattern ? 1 : 0);
+      if (cScore > pScore) byId.set(c.id, c);
+    }
+    const cards = [...byId.values()];
+    const normT = s => String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const stemT = s => normT(s).split(/\s+/).filter(Boolean).map(w => w.replace(/(?:ies)$/, 'y').replace(/(?:es|s)$/, '')).join(' ');
+    const seenTerms = new Map();
+    for (const c of cards) {
+      if (c.studyKind === 'grammar') continue;
+      if (window.FullPlan?.isDictionaryOnlyCard?.(c)) continue;
+      const k = stemT(c.term);
+      if (!k) continue;
+      const prev = seenTerms.get(k);
+      if (!prev) { seenTerms.set(k, c); continue; }
+      const pScore = (prev.curatedRewrite ? 2 : 0) + (prev.variants?.[0]?.example ? 2 : 0) + (prev.usagePattern ? 1 : 0);
+      const cScore = (c.curatedRewrite ? 2 : 0) + (c.variants?.[0]?.example ? 2 : 0) + (c.usagePattern ? 1 : 0);
+      if (cScore > pScore) { prev.dupHidden = true; seenTerms.set(k, c); }
+      else { c.dupHidden = true; }
+    }
+    d.cards = cards;
+    return d;
+  }
+
   function applyAllExpansionPacks(d) {
     const names = [
       'KFVnExpressPhrases300','KFGuardianPhrases400','KFVnExpressPhrases400','KFVnExpressPhrases500',
@@ -541,10 +572,10 @@
     }
     d = consolidateVnExpressWaves(d);
     if (window.KFShortenedCuratedPack && typeof window.KFShortenedCuratedPack.apply === 'function') d = window.KFShortenedCuratedPack.apply(d);
-    return d;
+    return dedupeMergedCards(d);
   }
 
-  const IDB_NAME = 'kf_merged_data_cache_v1', IDB_STORE = 'kv', IDB_KEY = 'data_v20261206_shortened_v9'; let _memMergedCache = null, _memMergedCachePromise = null; function openCacheDB() { return new Promise((resolve, reject) => { try { if (typeof indexedDB === 'undefined') return reject(new Error('No indexedDB')); const req = indexedDB.open(IDB_NAME, 1); req.onupgradeneeded = () => { try { const db = req.result; if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE); } catch {} }; req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); } catch (e) { reject(e); } }); } async function readMergedCache() { if (_memMergedCache && Array.isArray(_memMergedCache.cards) && _memMergedCache.cards.length >= 60005) return _memMergedCache; if (_memMergedCachePromise) return _memMergedCachePromise; _memMergedCachePromise = (async () => { try { const db = await openCacheDB(); const res = await new Promise((resolve) => { try { const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_KEY); req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null); } catch { resolve(null); } }); if (res && Array.isArray(res.cards) && res.cards.length >= 60005) _memMergedCache = res; return res; } catch { return null; } finally { _memMergedCachePromise = null; } })(); return _memMergedCachePromise; } async function writeMergedCache(data) { if (data && Array.isArray(data.cards) && data.cards.length >= 60005) _memMergedCache = data; try { const db = await openCacheDB(); await new Promise((resolve) => { try { const req = db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(data, IDB_KEY); req.onsuccess = () => resolve(true); req.onerror = () => resolve(false); } catch { resolve(false); } }); } catch {} } function getSingleTopicId() { try { const p = location.pathname || ''; if (p !== '/flashcard' && p !== '/flashcard.html') return null; const sp = new URLSearchParams(location.search || ''); const topic = (sp.get('topic') || '').trim(); if (!topic || topic === 'all') return null; if (sp.get('source') || sp.get('category') || sp.get('plan')) return null; return topic; } catch { return null; } } function buildTopicSlice(data, topicId) { return Object.assign({}, data, { cards: (data && Array.isArray(data.cards) ? data.cards : []).filter(c => c && (c.topicId ? c.topicId === topicId : c.topic === topicId)) }); } async function readTopicCache(topicId) { try { const db = await openCacheDB(); const res = await new Promise((resolve) => { try { const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get('topic_v6_' + topicId); req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null); } catch { resolve(null); } }); if (res && Array.isArray(res.cards)) return res; return null; } catch { return null; } } async function writeTopicCache(topicId, slice) { if (!slice || !Array.isArray(slice.cards)) return false; try { const db = await openCacheDB(); return await new Promise((resolve) => { try { const req = db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(slice, 'topic_v6_' + topicId); req.onsuccess = () => resolve(true); req.onerror = () => resolve(false); } catch { resolve(false); } }); } catch { return false; } } function hookFetchForAntonyms() {
+  const IDB_NAME = 'kf_merged_data_cache_v1', IDB_STORE = 'kv', IDB_KEY = 'data_v20261206_fast_v10'; let _memMergedCache = null, _memMergedCachePromise = null; function openCacheDB() { return new Promise((resolve, reject) => { try { if (typeof indexedDB === 'undefined') return reject(new Error('No indexedDB')); const req = indexedDB.open(IDB_NAME, 1); req.onupgradeneeded = () => { try { const db = req.result; if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE); } catch {} }; req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); } catch (e) { reject(e); } }); } async function readMergedCache() { if (_memMergedCache && Array.isArray(_memMergedCache.cards) && _memMergedCache.cards.length >= 60005) return _memMergedCache; if (_memMergedCachePromise) return _memMergedCachePromise; _memMergedCachePromise = (async () => { try { const db = await openCacheDB(); const res = await new Promise((resolve) => { try { const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_KEY); req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null); } catch { resolve(null); } }); if (res && Array.isArray(res.cards) && res.cards.length >= 60005) _memMergedCache = res; return res; } catch { return null; } finally { _memMergedCachePromise = null; } })(); return _memMergedCachePromise; } async function writeMergedCache(data) { if (data && Array.isArray(data.cards) && data.cards.length >= 60005) _memMergedCache = data; try { const db = await openCacheDB(); await new Promise((resolve) => { try { const req = db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(data, IDB_KEY); req.onsuccess = () => resolve(true); req.onerror = () => resolve(false); } catch { resolve(false); } }); } catch {} } function getSingleTopicId() { try { const p = location.pathname || ''; if (p !== '/flashcard' && p !== '/flashcard.html') return null; const sp = new URLSearchParams(location.search || ''); const topic = (sp.get('topic') || '').trim(); if (!topic || topic === 'all') return null; if (sp.get('source') || sp.get('category') || sp.get('plan')) return null; return topic; } catch { return null; } } function buildTopicSlice(data, topicId) { return Object.assign({}, data, { cards: (data && Array.isArray(data.cards) ? data.cards : []).filter(c => c && (c.topicId ? c.topicId === topicId : c.topic === topicId)) }); } async function readTopicCache(topicId) { try { const db = await openCacheDB(); const res = await new Promise((resolve) => { try { const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get('topic_v7_' + topicId); req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null); } catch { resolve(null); } }); if (res && Array.isArray(res.cards)) return res; return null; } catch { return null; } } async function writeTopicCache(topicId, slice) { if (!slice || !Array.isArray(slice.cards)) return false; try { const db = await openCacheDB(); return await new Promise((resolve) => { try { const req = db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(slice, 'topic_v7_' + topicId); req.onsuccess = () => resolve(true); req.onerror = () => resolve(false); } catch { resolve(false); } }); } catch { return false; } } function hookFetchForAntonyms() {
     if (window.fetch && window.fetch.__kfFinalConsolidateV2) return;
     window.__KF_ANTONYM_FETCH_HOOKED__ = true;
     const prevFetch = window.fetch;
@@ -854,9 +885,9 @@
   }
 
   async function loadShortenedCuratedPack() {
-    if (window.KFShortenedCuratedPack && window.KFShortenedCuratedPack.version === '2026.12.06-shortened-v9') return;
+    if (window.KFShortenedCuratedPack && window.KFShortenedCuratedPack.version === '2026.12.06-fast-v10') return;
     try {
-      const r = await fetch('/shortened-curated-pack.js?v=20261206-shortened-v9', { cache: 'force-cache', credentials: 'same-origin' });
+      const r = await fetch('/shortened-curated-pack.js?v=20261206-fast-v10', { cache: 'force-cache', credentials: 'same-origin' });
       if (!r.ok) return;
       const code = await r.text();
       if (code.trim()) new Function('"use strict";\n' + code + '\n//# sourceURL=shortened-curated-pack.js')();

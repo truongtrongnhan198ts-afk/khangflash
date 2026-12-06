@@ -1,6 +1,6 @@
 'use strict';
 window.FullPlan=(()=>{
- const VERSION='coverage-flex-v2',FILTER_VERSION='ielts-shortened-v9',plus=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*86400000).toISOString().slice(0,10),distance=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);
+ const VERSION='coverage-flex-v2',FILTER_VERSION='ielts-fast-v10',plus=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*86400000).toISOString().slice(0,10),distance=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let catalog=null,knowledge=new Map(),loading=null,busy=false,current=null,notice=null;
  const writingKey=id=>'checkpoint:writing:'+id,coverageKey=id=>'checkpoint:coverage-writing:'+id;
@@ -102,7 +102,7 @@ window.FullPlan=(()=>{
  }
  /* NICHE_LONG_FILTER_END */
  function classifyVocabTier(x){
-  if(NEAR_DUPLICATE_HIDDEN_IDS.has(x?.id))return 0;
+  if(x?.dupHidden||NEAR_DUPLICATE_HIDDEN_IDS.has(x?.id))return 0;
   if(x?.curatedRewrite===true)return 2;
   if(x?.sourceTopics?.['climb-writing']?.includes('climb-writing'))return 2;
   if(RESCUED_CURATED_IDS.has(x?.id))return 2;
