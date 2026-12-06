@@ -33,7 +33,7 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ enabled: cfg.enabled, durationSec: cfg.durationSec, panelOpen: cfg.panelOpen })); } catch {}
   }
 
-  let currentCardSig = '', remainingMs = cfg.durationSec * 1000, lastTickAt = 0, timedOutSig = '', tickTimer = null;
+  let currentCardSig = '', remainingMs = cfg.durationSec * 1000, lastTickAt = 0, timedOutSig = '', tickTimer = null, deferNoticeUntil = 0;
 
   function formatClock(sec) {
     const s = Math.max(0, Math.ceil(sec));
@@ -81,6 +81,8 @@
   function getActiveCardSignature() {
     const ratingBtn = document.querySelector('#td-study-root [data-rating="1"]');
     if (!ratingBtn || ratingBtn.disabled) return '';
+    const cardId = window.__KF_ACTIVE_CARD_ID__ || '';
+    if (cardId) return 'id:' + cardId;
     const counter = document.querySelector('#td-study-root [data-td="counter"]')?.textContent?.trim() || '';
     const term = document.querySelector('#td-study-root [data-td="term"]')?.textContent?.trim() || '';
     return term ? (counter + '|' + term) : '';
@@ -117,7 +119,7 @@
     toggle.classList.toggle('is-warn', isWarn);
     toggle.classList.toggle('is-danger', isDanger);
     toggle.setAttribute('aria-pressed', String(cfg.enabled));
-    badge.textContent = !cfg.enabled ? 'Tắt · ' + formatClock(cfg.durationSec) : !activeSig ? 'Tạm nghỉ' : remSec <= 0 ? 'Hết giờ!' : formatClock(remSec);
+    badge.textContent = !cfg.enabled ? 'Tắt · ' + formatClock(cfg.durationSec) : Date.now() < deferNoticeUntil ? 'Đã dời 20 thẻ' : !activeSig ? 'Tạm nghỉ' : remSec <= 0 ? 'Hết giờ!' : formatClock(remSec);
 
     if (bar && fill) {
       bar.hidden = !cfg.enabled;
@@ -138,11 +140,13 @@
 
   function handleTimeout(sig) {
     if (timedOutSig === sig) return;
+    if (getActiveCardSignature() !== sig) { currentCardSig = getActiveCardSignature(); remainingMs = cfg.durationSec * 1000; timedOutSig = ''; syncUI(); return; }
     timedOutSig = sig;
     syncUI();
     const res = window.KFDeferCard?.(20);
     if (res === 'last') { remainingMs = cfg.durationSec * 1000; timedOutSig = ''; syncUI(); }
-    else if (res) { currentCardSig = getActiveCardSignature(); remainingMs = cfg.durationSec * 1000; timedOutSig = ''; syncUI(); }
+    else if (res) { deferNoticeUntil = Date.now() + 1400; currentCardSig = getActiveCardSignature(); remainingMs = cfg.durationSec * 1000; timedOutSig = ''; syncUI(); }
+    else { timedOutSig = ''; remainingMs = cfg.durationSec * 1000; syncUI(); }
   }
 
   function tick() {
@@ -150,7 +154,7 @@
     lastTickAt = now;
     if (!cfg.enabled) return;
     const sig = getActiveCardSignature();
-    if (!sig) { syncUI(); return; }
+    if (!sig) { currentCardSig = ''; remainingMs = cfg.durationSec * 1000; timedOutSig = ''; syncUI(); return; }
     if (sig !== currentCardSig) { currentCardSig = sig; remainingMs = cfg.durationSec * 1000; timedOutSig = ''; syncUI(); return; }
     if (isPausedContext()) return;
     if (remainingMs > 0) {
