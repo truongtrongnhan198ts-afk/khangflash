@@ -70,6 +70,7 @@ function extractPos(card) {
 function pickPrimaryVariant(card) {
   const variants = Array.isArray(card.variants) ? card.variants.filter(Boolean) : [];
   if (!variants.length) return {};
+  if ((card.curatedRewrite || card.curatedEditorial) && cleanStr(variants[0].secondExample)) return variants[0];
   const climb = variants.find((v) => v.source === 'climb-writing' && cleanStr(v.secondExample));
   if (climb) return climb;
   const nonForum = variants.find((v) => v.source !== 'forumflash' && cleanStr(v.example));

@@ -89,6 +89,7 @@ window.FullPlan=(()=>{
   return false;
  }
  function classifyVocabTier(x){
+  if(x?.curatedRewrite===true)return 2;
   if(x?.sourceTopics?.['climb-writing']?.includes('climb-writing'))return 2;
   if(RESCUED_CURATED_IDS.has(x?.id))return 2;
   if(isExcludedNewsEntity(x))return 0;
@@ -192,16 +193,16 @@ window.FullPlan=(()=>{
   distribute(orderedTask2,active,()=>1,(d,l)=>{d.writing.push(l.id);d.minutes+=l.modelMinutes+l.practiceMinutes;},0,active.length,false);
   for(const l of pending.filter(l=>l.kind!=='task2')){const matched=readingDay.get(l.articleId),start=l.step>=5?Math.min(21,horizon-1):l.step===4?Math.min(14,horizon-1):0;let d=matched;if(!d){const available=active.slice(start);d=available.reduce((best,x)=>x.minutes/((x.day%7===0)?.75:1)<best.minutes/((best.day%7===0)?.75:1)?x:best,available[0]);}d.writing.push(l.id);d.minutes+=l.modelMinutes+l.practiceMinutes;}
   for(const d of days){d.reviewOnly=!d.cards.length&&!d.reading.length&&!d.writing.length;d.minutes=Math.ceil(d.minutes+d.listening+d.news);}
-  return{custom:true,climbWritingVersion:data.cards.some(card=>card.sourceTopics?.['climb-writing'])?1:0,interleavedV2:true,learningUpgrade:'20261013',vocabFilterVersion:FILTER_VERSION,band:old.band,duration,learningDays:horizon,reserve:duration-horizon,start:state.today,end:plus(old.exam,-1),exam:old.exam,total:remaining.length,variants:remaining.reduce((n,c)=>n+c.variants.length,0),days,curriculum:{version:VERSION,finish:plus(state.today,horizon-1),mode:'all-models-representative-writing',readingTotal:articles.length,writingTotal:pending.length,catalogReading:c.reading.length,catalogWriting:c.writing.length,...(c.task2Version?{task2Version:c.task2Version,task2Total:task2.length,catalogTask2:c.task2Count}:{}),catalogQuestions:c.writing.reduce((n,l)=>n+l.count,0),initialCards:remaining.length,created:state.today}};
+  return{custom:true,climbWritingVersion:3,interleavedV2:true,learningUpgrade:'20261013',vocabFilterVersion:FILTER_VERSION,band:old.band,duration,learningDays:horizon,reserve:duration-horizon,start:state.today,end:plus(old.exam,-1),exam:old.exam,total:remaining.length,variants:remaining.reduce((n,c)=>n+c.variants.length,0),days,curriculum:{version:VERSION,finish:plus(state.today,horizon-1),mode:'all-models-representative-writing',readingTotal:articles.length,writingTotal:pending.length,catalogReading:c.reading.length,catalogWriting:c.writing.length,...(c.task2Version?{task2Version:c.task2Version,task2Total:task2.length,catalogTask2:c.task2Count}:{}),catalogQuestions:c.writing.reduce((n,l)=>n+l.count,0),initialCards:remaining.length,created:state.today}};
  }
  // Saved plans created before the deck was available receive a stable additive projection.
  function withClimbWriting(plan,data){
-  if(!plan?.days?.length||plan.climbWritingVersion===1)return plan;
+  if(!plan?.days?.length||plan.climbWritingVersion===3)return plan;
   const assigned=new Set(plan.days.flatMap(day=>day.cards.map(id=>studyCardKey(data,id))));
   const byDay=new Map();
   const available=plan.days.filter(day=>day.date>='2026-12-06'&&day.date<plan.exam&&!day.reviewOnly&&(!plan.curriculum?.finish||day.date<=plan.curriculum.finish));
   if(!available.length)return plan;
-  const additions=data.cards.filter(card=>card.sourceTopics?.['climb-writing']?.includes('climb-writing')&&!isDictionaryOnlyCard(card)&&!assigned.has(studyCardKey(data,card.id)));
+  const additions=data.cards.filter(card=>((card.curatedRewrite===true&&(plan.climbWritingVersion!==2||card.sourceTopics?.['curated-writing']))||(!plan.climbWritingVersion&&card.sourceTopics?.['climb-writing']?.includes('climb-writing')))&&!isDictionaryOnlyCard(card)&&!assigned.has(studyCardKey(data,card.id)));
   if(!additions.length)return plan;
   additions.forEach((card,i)=>{
    const day=available[i%available.length].day;
@@ -220,7 +221,7 @@ window.FullPlan=(()=>{
     variants:variants+countVariants(extra),
     ...(Number.isFinite(day.minutes)?{minutes:Math.ceil(day.minutes+extra.reduce((n,c)=>n+cardCost(c),0))}:{})};
   });
-  return {...plan,climbWritingVersion:1,days,total:days.reduce((n,d)=>n+d.cards.length,0),
+  return {...plan,climbWritingVersion:3,days,total:days.reduce((n,d)=>n+d.cards.length,0),
    variants:days.reduce((n,d)=>n+(d.variants||0),0),
    ...(plan.curriculum?{curriculum:{...plan.curriculum,initialCards:days.reduce((n,d)=>n+d.cards.length,0)}}:{})};
  }

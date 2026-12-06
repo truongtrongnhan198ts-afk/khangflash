@@ -37,7 +37,7 @@ window.TDUi=(()=>{
  }
  function renderUsage(root,card,variant){
   root.querySelectorAll('[data-card-usage]').forEach(el=>el.remove());
-  if(variant?.source==='climb-writing'&&variant.secondExample){
+  if((variant?.source==='climb-writing'||card.curatedEditorial||card.curatedRewrite)&&variant?.secondExample){
    const term=root.querySelector('[data-td="front"] [data-td="term"]');
    if(!term)return;
    const frame=document.createElement('div');

@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-11-22T20:48:43.853Z",
-  "totalCards": 60814,
+  "totalCards": 60819,
   "topicCount": 73,
   "topics": [
     {
@@ -12,13 +12,13 @@
     {
       "id": "environment",
       "name": "Environment & Climate",
-      "count": 2143,
+      "count": 2144,
       "file": "static-data/topics/environment.json"
     },
     {
       "id": "technology",
       "name": "Technology & Digital Life",
-      "count": 2487,
+      "count": 2488,
       "file": "static-data/topics/technology.json"
     },
     {
@@ -132,7 +132,7 @@
     {
       "id": "arts",
       "name": "Arts & Music",
-      "count": 1119,
+      "count": 1122,
       "file": "static-data/topics/arts.json"
     },
     {
