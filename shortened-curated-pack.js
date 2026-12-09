@@ -23,7 +23,7 @@
   function apply(data){
     if(!data||!Array.isArray(data.cards))return data;
     for(const c of data.cards){
-      if(!c||!c.id)continue;
+      if(!c||!c.id||c.reviewedHiddenRestore)continue;
       if(RESCUE_IDS.has(c.id)){c.curatedRewrite=true;continue;}
       const p=PATCHES[c.id];
       if(!p)continue;

@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const INDEX_URL = '/static-data/dictionary-index.json?v=curated-writing-1042';
+  const INDEX_URL = '/static-data/dictionary-index.json?v=reviewed-hidden-20261210';
   const DETAIL_SHARD_BASE = '/static-data/dictionary-details/';
   const COLLOC_SHARD_BASE = '/flashcard-collocations/';
   const RELATIONS_URL = '/relations-data.json?v=3';
@@ -211,7 +211,7 @@
     if (!detailShards.has(shardIdx)) {
       detailShards.set(
         shardIdx,
-        fetch(DETAIL_SHARD_BASE + shardIdx + '.json?v=curated-writing-1042', { cache: 'force-cache' })
+        fetch(DETAIL_SHARD_BASE + shardIdx + '.json?v=reviewed-hidden-20261210', { cache: 'force-cache' })
           .then((r) => {
             if (!r.ok) throw new Error('Không tải được dữ liệu mục từ.');
             return r.json();

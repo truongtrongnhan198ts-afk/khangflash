@@ -212,7 +212,7 @@ window.FullPlan=(()=>{
  }
  // Saved plans created before the deck was available receive a stable additive projection.
  function withClimbWriting(plan,data,state){
-  if(!plan?.days?.length||plan.climbWritingVersion===4)return plan;
+  if(!plan?.days?.length||plan.climbWritingVersion===5)return plan;
   const assigned=new Set(plan.days.flatMap(day=>day.cards.map(id=>studyCardKey(data,id))));
   for(const card of state?.cards||[])assigned.add(studyCardKey(data,card.card_id));
   const byDay=new Map();
@@ -246,7 +246,7 @@ window.FullPlan=(()=>{
     variants:variants+countVariants(extra),
     ...(Number.isFinite(day.minutes)?{minutes:Math.ceil(day.minutes+extra.reduce((n,c)=>n+cardCost(c),0))}:{})};
   });
-  return {...plan,climbWritingVersion:4,days,total:days.reduce((n,d)=>n+d.cards.length,0),
+  return {...plan,climbWritingVersion:5,days,total:days.reduce((n,d)=>n+d.cards.length,0),
    variants:days.reduce((n,d)=>n+(d.variants||0),0),
    ...(plan.curriculum?{curriculum:{...plan.curriculum,initialCards:days.reduce((n,d)=>n+d.cards.length,0)}}:{})};
  }
