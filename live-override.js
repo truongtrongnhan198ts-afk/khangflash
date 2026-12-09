@@ -944,7 +944,7 @@
     });
     window.__KF_DAILY_PLAN_READY__.catch(() => {});
   } else if (isVocabPage) {
-    loadAll();
+    window.__KF_VOCAB_READY__ = loadAll();
   } else if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => loadAll(), { timeout: 1500 }) : setTimeout(loadAll, 500)), { once: true });
   } else {
