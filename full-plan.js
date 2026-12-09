@@ -185,7 +185,7 @@ window.FullPlan=(()=>{
   let total=other.length+usablePhrasal.length+usableIdioms.length;
   let pLimit,iLimit;
   while(true){
-   pLimit=Math.min(usablePhrasal.length,Math.floor(total*25/1000));
+   pLimit=Math.min(usablePhrasal.length,Math.floor(total*15/1000));
    iLimit=Math.min(usableIdioms.length,Math.floor(total/1000));
    const next=other.length+pLimit+iLimit;
    if(next===total)break;
