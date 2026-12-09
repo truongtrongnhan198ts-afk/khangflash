@@ -151,12 +151,20 @@ window.FullPlan=(()=>{
    else other.push(card);
   }
   const activeTerms=new Set();
-  const phrasalLengths=new Set(phrasal.map(card=>normalize(card.term).split(' ').length));
+  const phrasalHeads=new Map();
+  for(const card of phrasal){
+   const term=normalize(card.term),head=term.split(' ',1)[0];
+   if(!phrasalHeads.has(head))phrasalHeads.set(head,new Set());
+   phrasalHeads.get(head).add(term);
+  }
   function recordCoverage(term,definition){
-   const key=normalize(definition),words=normalize(term).split(' ');
-   if(!key)return;
-   for(const length of phrasalLengths){
-    if(length<=words.length)activeTerms.add(words.slice(0,length).join(' ')+'\0'+key);
+   const normalized=normalize(term),matches=phrasalHeads.get(normalized.split(' ',1)[0]);
+   if(!matches)return;
+   let key;
+   for(const candidate of matches){
+    if(normalized!==candidate&&!normalized.startsWith(candidate+' '))continue;
+    key??=normalize(definition);
+    if(key)activeTerms.add(candidate+'\0'+key);
    }
   }
   for(const card of other){
@@ -172,8 +180,10 @@ window.FullPlan=(()=>{
    return common+(card.curatedEditorial?7:0)-Math.max(0,words.length-2)*12-words.reduce((n,word)=>n+2*Math.max(0,word.length-8),0);
   };
   const tie=(a,b)=>String(a.term).localeCompare(String(b.term),'en')||String(a.id).localeCompare(String(b.id),'en');
-  phrasal.sort((a,b)=>score(b)-score(a)||tie(a,b));
-  idioms.sort((a,b)=>(idiomRanks.get(normalize(a.term))??Infinity)-(idiomRanks.get(normalize(b.term))??Infinity)||tie(a,b));
+  const phrasalScores=new Map(phrasal.map(card=>[card,score(card)]));
+  const idiomScores=new Map(idioms.map(card=>[card,idiomRanks.get(normalize(card.term))??Infinity]));
+  phrasal.sort((a,b)=>phrasalScores.get(b)-phrasalScores.get(a)||tie(a,b));
+  idioms.sort((a,b)=>idiomScores.get(a)-idiomScores.get(b)||tie(a,b));
   const selectUnique=(group,existing=new Set())=>group.filter(card=>{
    const key=normalize(card.term)+'\0'+normalize(card.definition);
    if(existing.has(key))return false;
