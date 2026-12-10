@@ -516,15 +516,10 @@
   }
 
   function computeFallDurationMs(item, difficulty, speedMultiplier) {
-    const exampleChars = item.example.length;
-    const targetChars = item.matchedText.length;
-    let baseSeconds = 11.0 + exampleChars * 0.07 + targetChars * 0.16;
-    if (difficulty === 'hard') {
-      baseSeconds = 14.0 + exampleChars * 0.115;
-    }
-    const clampedBase = Math.min(difficulty==='hard'?150:60, Math.max(12.0, baseSeconds));
-    const adjustedSeconds = clampedBase / Math.max(0.4, speedMultiplier);
-    return Math.round(adjustedSeconds * 1000);
+    const wholeSentence = difficulty === 'hard';
+    const answer = wholeSentence ? item.example : item.matchedText;
+    const baseSeconds = wholeSentence ? 14 : 15;
+    return Math.round(1000 * baseSeconds * KTypingPace.factor(answer) / Math.max(0.4, speedMultiplier));
   }
 
   function computeHardPreviewDurationMs(item) {
