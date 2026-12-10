@@ -540,59 +540,11 @@
   // ===========================================================================
   // 3. NẠP DỮ LIỆU THẺ ĐANG HOẠT ĐỘNG TỪ TRANG WEB (TÔN TRỌNG THẺ ĐÃ GỘP/ẨN)
   // ===========================================================================
-  let cachedSiteCards = null;
-
-  async function loadActiveCardsFromSite(scope="active") {
-    let selected=[];
-    // 1. Ưu tiên lấy từ bộ bài đang nạp của KCardBlast.inspect().deck (nếu đã chọn bộ bài trong phiên)
-    try {
-      const inspected = window.KCardBlast?.inspect?.();
-      if (inspected && Array.isArray(inspected.deck) && inspected.deck.length > 0) {
-        selected=inspected.deck;
-      }
-    } catch (_) {}
-
-    try{if(!selected.length&&typeof sessionCards!=='undefined'&&sessionCards.length)selected=sessionCards;else if(!selected.length&&typeof pool!=='undefined'&&Array.isArray(pool))selected=pool;}catch{}
-    if(scope==='active'&&selected.length)return selected.filter(c=>c?.studyKind!=='grammar');
-    // 2. Lấy từ /data.json (đã được window.KFForumFlashMerge tự động lọc thẻ phụ đã gộp)
-    if (!cachedSiteCards) {
-      try {
-        const res = await fetch('/data.json');
-        if (res.ok) {
-          const data = await res.json();
-          if (window.KFForumFlashMerge?.apply) {
-            window.KFForumFlashMerge.apply(data);
-          }
-          cachedSiteCards = Array.isArray(data?.cards) ? data.cards : [];
-        }
-      } catch (_) {}
-    }
-
-    const rawList = cachedSiteCards || [];
-    if(scope==='all')return rawList.filter(c=>c?.studyKind!=='grammar');
-    const params = new URLSearchParams(location.search);
-    const topicParam = params.get('topic') || 'all';
-    const sourceParam = params.get('source') || 'all';
-
-    return rawList.filter(c => {
-      if (!c || c.studyKind === 'grammar') return false;
-      if (sourceParam && sourceParam !== 'all') {
-        const hasSource =
-          c.sourceTopics?.[sourceParam] ||
-          (Array.isArray(c.variants) && c.variants.some(v => v?.source === sourceParam));
-        if (!hasSource) return false;
-      }
-      if (topicParam && topicParam !== 'all') {
-        const inTopics =
-          (Array.isArray(c.topics) && c.topics.includes(topicParam)) ||
-          (Array.isArray(c.sourceTopics?.[sourceParam]) &&
-            c.sourceTopics[sourceParam].includes(topicParam)) ||
-          (Array.isArray(c.sourceTopics?.forumflash) &&
-            c.sourceTopics.forumflash.includes(topicParam));
-        if (!inTopics) return false;
-      }
-      return true;
-    });
+  function activeCards() {
+    if (typeof pool === 'undefined' || !window.FullPlan?.isDictionaryOnlyCard) return [];
+    return pool.filter(card => card.studyKind !== 'grammar'
+      && !window.FullPlan.isDictionaryOnlyCard(card)
+      && (typeof sessionDone === 'undefined' || !sessionDone.has(card.id)));
   }
 
   function preparePlayableDeck(rawCards) {
@@ -710,8 +662,8 @@
 
     const ticket=++mountSerial;if(activeGameClose)activeGameClose();
     await window.KFExpandedBaseReady;
-    const rawCards = await loadActiveCardsFromSite();if(ticket!==mountSerial)return;
-    let deckPrep = await prepareDeckSmooth(rawCards);if(ticket!==mountSerial)return;
+    const rawCards = activeCards();if(ticket!==mountSerial)return;
+    const deckPrep = await prepareDeckSmooth(rawCards);if(ticket!==mountSerial)return;
 
     // Khởi tạo khung DOM của chế độ chơi
     const wrapper = document.createElement('div');
@@ -873,7 +825,6 @@
 
           <div class="sr-settings-body">
             <div class="sr-settings-main">
-              <label class="sr-source-label">Bộ câu <select id="kf-sr-source"><option value="active">Phiên / bộ đang học</option><option value="all">Toàn bộ flashcard</option></select></label>
               <p id="kf-sr-coverage" class="sr-coverage"></p>
               <div style="font-weight:700;margin-bottom:6px;">Mức độ</div>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
@@ -1362,7 +1313,6 @@
     }
 
     function startSession() {
-      if(state.loading){elInputStatus.textContent='Đang chuẩn bị bộ câu…';return;}
       clearTimer();
       cancelCurrentSpeech();
       state.perf={frames:0,gaps:0,max:0,total:0,reported:0};state.completed.clear();state.hadError=false;state.rescuedCount = 0;
@@ -1627,7 +1577,6 @@
     document.getElementById('voice-dialog')?.addEventListener('close',()=>{cancelCurrentSpeech();preloadUpcomingAudio([state.currentItem,...state.queue].filter(Boolean),elDiagCache);},{signal:controller.signal});
     window.addEventListener('pagehide',closeGame,{signal:controller.signal});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('#voice-dialog[open]')){if(!elSettingsModal.classList.contains('kf-sr-hidden'))elSettingsModal.classList.add('kf-sr-hidden');else if(!state.paused)setPaused(true);}},{signal:controller.signal});
-    wrapper.querySelector('#kf-sr-source').addEventListener('change',async e=>{const control=e.target;control.disabled=true;state.loading=true;cancelCurrentSpeech();try{const cards=await loadActiveCardsFromSite(control.value);if(!state.mounted)return;deckPrep=await prepareDeckSmooth(cards,(n,total)=>{if(state.mounted)wrapper.querySelector('#kf-sr-coverage').textContent='Đang chuẩn bị '+n+' / '+total+' thẻ…';});if(!state.mounted)return;updateCoverage();state.phase='ready';state.currentItem=null;state.queue=[];state.rescuedCount=0;state.total=0;elCard.style.visibility='hidden';elInputStatus.textContent='Đã đổi bộ câu. Bấm Bắt đầu trong Cài đặt.';wrapper.querySelector('#kf-sr-btn-restart').textContent='Bắt đầu bộ câu này';updateHud();}catch{elInputStatus.textContent='Chưa tải được bộ câu. Hãy thử lại.';}finally{state.loading=false;control.disabled=false;}});
     wrapper.querySelector('#kf-sr-btn-resume').addEventListener('click',()=>{if(state.phase==='ready')startSession();});
     wrapper.querySelector('#kf-sr-btn-restart').textContent='Bắt đầu chơi →';
     elPauseOverlay.classList.remove('kf-sr-hidden');elPauseReason.textContent='Chọn mức khó rồi bấm Bắt đầu chơi.';wrapper.querySelector('#kf-sr-btn-resume').textContent='Bắt đầu chơi';
