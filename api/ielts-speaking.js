@@ -110,9 +110,11 @@ function parseRetryAfterMs(headerValue, fallbackMs = 1200) {
 
 async function callGemini(apiKey, prompt, contents, generationConfig, logAttempt) {
   const isEvaluation = prompt === evaluationPrompt;
-  const totalBudgetMs = Number(process.env.GEMINI_BUDGET_MS) || (isEvaluation ? 26000 : 52000);
+  // Audio evaluation needs time for decoding and scoring. Leave room before
+  // Vercel's 60-second limit for one transient retry and the final response.
+  const totalBudgetMs = Number(process.env.GEMINI_BUDGET_MS) || (isEvaluation ? 48000 : 52000);
   const minAttemptMs = Number(process.env.GEMINI_MIN_RETRY_WINDOW_MS) || 8000;
-  const attemptCapMs = Number(process.env.GEMINI_ATTEMPT_TIMEOUT_MS) || (isEvaluation ? 18000 : 25000);
+  const attemptCapMs = Number(process.env.GEMINI_ATTEMPT_TIMEOUT_MS) || (isEvaluation ? 32000 : 25000);
   const fallbackBackoffMs = Number(process.env.GEMINI_RETRY_BACKOFF_MS) || 1200;
   const deadline = Date.now() + totalBudgetMs;
   const payload = JSON.stringify({ system_instruction: { parts: [{ text: prompt }] }, contents, generationConfig });
