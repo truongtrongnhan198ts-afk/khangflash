@@ -147,3 +147,11 @@ body[data-page="ielts-speaking"] .speaking-main :is(#speaking-record,#speaking-g
 #speaking-session-list li { padding: 6px 0; }
 #speaking-session-list li > :is(span,button) { margin-inline-start: 8px; }
 #speaking-session-list span { color: var(--sp-muted); font-size: .88rem; }
+
+body[data-speaking-local] .speaking-main {
+  margin-inline-start: 0;
+  width: 100%;
+}
+
+#speaking-engine-choice { display: grid; gap: 4px; font-size: .86rem; }
+#speaking-connect-pc { justify-self: start; }

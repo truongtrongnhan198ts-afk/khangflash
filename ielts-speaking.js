@@ -11,6 +11,66 @@ const decks=[
  [3,'Education and practical skills','Which skills should schools teach alongside academic subjects?','What can people learn more effectively from a mentor?','How should employers support lifelong learning?']
 ];
 const el=id=>document.getElementById('speaking-'+id);
+const localStudio=document.body.dataset.speakingLocal==='true';
+const pcBridge=location.origin==='https://khangflash.vercel.app'?'http://127.0.0.1:8766':'';
+const pcKey='khangflash-speaking-pc';
+const engineKey='khangflash-speaking-engine';
+let pcToken='';
+let pcMode=localStudio;
+if(pcBridge){
+ try{
+  const pairing=new URLSearchParams(location.hash.slice(1)).get('pc');
+  if(pairing!==null)history.replaceState(null,'',location.pathname+location.search);
+  if(pairing&&/^[a-zA-Z0-9_-]{43}$/.test(pairing)){
+   pcToken=pairing;
+   localStorage.setItem(pcKey,pairing);
+   localStorage.setItem(engineKey,'pc');
+  }else pcToken=localStorage.getItem(pcKey)||'';
+  pcMode=Boolean(pcToken&&localStorage.getItem(engineKey)!=='gemini');
+ }catch{
+  pcMode=Boolean(pcToken);
+ }
+}
+const gradeLabel=()=>pcMode?'Chấm trên PC':'Chấm bản thu bằng AI';
+
+function updateEngine(){
+ el('engine-choice').hidden=!pcBridge;
+ el('engine').value=pcMode?'pc':'gemini';
+ el('connect-pc').hidden=!pcBridge||!pcMode;
+ el('pc-status').hidden=!pcBridge||!pcMode;
+ if(pcBridge&&pcMode&&!pcToken)el('pc-status').textContent='Chạy bộ kết nối PC một lần để ghép máy với trang này.';
+ el('grade').textContent=gradeLabel();
+ el('provider').textContent=pcMode?'Faster-whisper và Qwen trên PC':'Giám khảo Gemini · nghe bản thu';
+ el('processing-note').textContent=pcMode?'Bản thu được chấm ngay trên máy này.':'Khi bạn bấm chấm, bản thu được gửi đến Gemini để nhận xét.';
+ if(localStudio)document.querySelector('.speaking-hero > p').textContent='Luyện từng câu, nghe bản thu và nhận xét tiếng Anh trên PC.';
+}
+updateEngine();
+el('engine').onchange=()=>{
+ if(!pcBridge)return;
+ pcMode=el('engine').value==='pc';
+ try{localStorage.setItem(engineKey,pcMode?'pc':'gemini');}catch{}
+ updateEngine();
+};
+el('connect-pc').onclick=()=>{
+ if(!pcToken){
+  el('pc-status').textContent='Chạy bộ kết nối PC một lần để ghép máy với trang này.';
+  return;
+ }
+ checkPC();
+};
+async function checkPC(){
+ el('connect-pc').disabled=true;
+ el('pc-status').textContent='Đang kết nối với dịch vụ trên PC…';
+ try{
+  await speakingJson(pcBridge+'/api/speaking-local/status',pcOptions(AbortSignal.timeout(6000)));
+  el('pc-status').textContent='Đã kết nối PC. Bạn có thể chấm bản thu.';
+ }catch(error){
+  el('pc-status').textContent=pcError(error);
+ }finally{
+  el('connect-pc').disabled=false;
+ }
+}
+if(pcBridge&&pcMode)el('pc-status').textContent='Bấm Kiểm tra kết nối PC nếu đây là lần đầu dùng.';
 let clip=null, grading=null, attempt=null;
 let feedbackSession=null;
 let savedAttempts=[];
@@ -117,10 +177,11 @@ function buttons(){
  el('prev').disabled=busy()||index===0;
  el('next').disabled=busy()||deck[0]===2||index===deck.length-3;
  el('grade').disabled=busy()||!clip||!!grading;
+ el('engine').disabled=!!grading;
 }
 function clearClip(){
  clearFeedback();
- el('grade').textContent='Chấm bản thu bằng AI';
+ el('grade').textContent=gradeLabel();
  grading?.abort();grading=null;clip=null;attempt=null;
  el('grade').disabled=true;
  el('grade-status').textContent='';
@@ -429,12 +490,12 @@ el('grade').onclick=async()=>{
  const request=new AbortController(), selected=clip, entry=attempt;
  const question=[entry.question,...Array.from(el('cues').children,item=>item.textContent)].join(' ');
  grading=request;buttons();clearFeedback();el('result').replaceChildren();
- el('grade').textContent='Chấm bản thu bằng AI';
+ el('grade').textContent=gradeLabel();
  el('result').hidden=true;
  el('result').setAttribute('aria-busy','true');
- el('grade-status').textContent='Đang nghe bản thu và đối chiếu bốn tiêu chí…';
+ el('grade-status').textContent=pcMode?'Đang chuẩn bị chấm trên PC…':'Đang nghe bản thu và đối chiếu bốn tiêu chí…';
  try{
-  const recording=await inspectRecording(selected,true);
+  const recording=await inspectRecording(selected,!pcMode);
   if(request.signal.aborted)return;
   if(recording?.silent)throw Error('Bản thu không có âm thanh. Hãy kiểm tra micro hoặc chọn một file khác.');
   const audioBase64=await encodeAudio(selected);
@@ -460,13 +521,60 @@ el('grade').onclick=async()=>{
 
 const relevanceLabels={on_topic:'Đúng trọng tâm',partially_off_topic:'Trả lời một phần',off_topic:'Lạc đề'};
 
-async function speakingRequest(payload,signal){
- const response=await fetch('/api/ielts-speaking',{
-  method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify(payload)
- });
+async function speakingJson(url,options){
+ const response=await fetch(url,options);
  const result=await response.json().catch(()=>null);
  if(!response.ok||!result)throw Error(result?.error||'Không nhận được kết quả. Bạn có thể thử lại.');
  return result;
+}
+
+function pcError(error){
+ return error instanceof TypeError||error.name==='TimeoutError'
+  ? 'Không kết nối được PC. Kiểm tra bộ kết nối đang chạy và cho phép KhangFlash truy cập mạng cục bộ nếu trình duyệt hỏi.'
+  : error.message;
+}
+
+function pcOptions(signal,headers={}){
+ return {
+  signal,headers:localStudio?headers:{...headers,'X-KhangFlash-Token':pcToken},
+  ...(localStudio?{}:{targetAddressSpace:'loopback',credentials:'omit'})
+ };
+}
+
+async function localAssessment(payload,signal){
+ if(!localStudio&&!pcToken)throw Error('Chạy bộ kết nối KhangFlash một lần để ghép PC với trang này.');
+ const endpoint=(localStudio?'':pcBridge)+'/api/speaking-local/jobs';
+ const stages={
+  starting:'Đang kiểm tra Ollama…',
+  transcribing:'Whisper đang chép lời…',
+  grading:'Qwen đang nhận xét…'
+ };
+ const {id}=await speakingJson(endpoint,{
+  ...pcOptions(signal,{'Content-Type':'application/json'}),method:'POST',body:JSON.stringify(payload)
+ });
+ if(typeof id!=='string'||!/^[-_a-zA-Z0-9]{24}$/.test(id))throw Error('Không nhận được mã lượt chấm.');
+ while(!signal.aborted){
+  const job=await speakingJson(endpoint+'/'+id,pcOptions(signal));
+  if(job.status==='done')return job.result;
+  if(job.status==='error')throw Error(job.error);
+  const message=stages[job.status];
+  if(message&&el('grade-status').textContent!==message)el('grade-status').textContent=message;
+  await new Promise(resolve=>setTimeout(resolve,700));
+ }
+ throw signal.reason;
+}
+
+async function speakingRequest(payload,signal){
+ if(localStudio||(pcMode&&payload.action==='evaluate')){
+  try{return await localAssessment(payload,signal);}
+  catch(error){
+   if(signal.aborted)throw error;
+   throw Error(pcError(error));
+  }
+ }
+ return speakingJson('/api/ielts-speaking',{
+  method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify(payload)
+ });
 }
 
 function clearFeedback(){
@@ -482,7 +590,7 @@ function clearFeedback(){
 
 const correctionSeverity={major:'Ưu tiên sửa',moderate:'Nên sửa',minor:'Diễn đạt tự nhiên hơn'};
 
-function correctionCard(correction,signal){
+function correctionCard(correction,signal,localResult){
  const card=node('article','');
  card.className='sp-correction';
  const categories={grammar:'Ngữ pháp',vocabulary:'Từ vựng',pronunciation:'Phát âm',fluency:'Trôi chảy',coherence:'Mạch lạc'};
@@ -493,6 +601,7 @@ function correctionCard(correction,signal){
  comparison.append(englishExample('Bạn đã nói',correction.spoken),englishExample('Cách nói gợi ý',correction.upgrade));
  card.append(labels,title,comparison);
  if(correction.explanation_vi)card.append(node('p',correction.explanation_vi));
+ if(localResult)return card;
  const toggle=node('button','Nói lại câu này');toggle.type='button';
  const controls=node('div','');controls.className='sp-retry-controls';controls.hidden=true;
  const status=node('p','');status.setAttribute('role','status');
@@ -675,7 +784,8 @@ function renderResult(value){
  clearFeedback();
  const question=[attempt.question,...Array.from(el('cues').children,item=>item.textContent)].join(' ');
  feedbackSession={question,evaluation:value,history:[],controller:new AbortController()};
- el('coach').hidden=false;
+ const localResult=localStudio||value.source==='local';
+ el('coach').hidden=localResult;
 
  const summary=panel('sp-results','Kết quả câu trả lời');
  summary.classList.add('sp-summary');
@@ -684,7 +794,7 @@ function renderResult(value){
  const hasBand=Number.isFinite(value.overall_band);
  const band=node('div','');
  band.className='sp-band';
- band.append(node('span','Band luyện tập ước tính'),node('strong',hasBand?value.overall_band.toFixed(1):'Chưa đủ dữ liệu'));
+ band.append(node('span','Band luyện tập ước tính'),node('strong',hasBand?value.overall_band.toFixed(1):(value.source==='local'?'Chưa chấm':'Chưa đủ dữ liệu')));
  summary.append(band);
  if(relevanceLabels[value.relevance]){
   summary.append(node('p',relevanceLabels[value.relevance]+(value.relevance_reason?' · '+value.relevance_reason:'')));
@@ -697,7 +807,8 @@ function renderResult(value){
  const metricValues=[
   ['Số từ',metrics.word_count],
   ['Từ/phút',metrics.words_per_minute ?? metrics.wpm],
-  ['Từ đệm',metrics.filler_count]
+  ['Từ đệm',metrics.filler_count],
+  ['Khoảng ngắt ≥ 0,5 giây',metrics.estimated_pause_count]
  ].filter(([,count])=>Number.isFinite(count));
  if(metricValues.length){
   const row=node('dl','');
@@ -745,7 +856,7 @@ function renderResult(value){
  const corrections=Array.isArray(value.corrections)?value.corrections.filter(item=>item?.upgrade):[];
  const review=corrections.length?panel('sp-review','Ưu tiên sửa và luyện lại'):null;
  for(const [number,item] of corrections.entries()){
-  const card=correctionCard(item,feedbackSession.controller.signal);
+  const card=correctionCard(item,feedbackSession.controller.signal,localResult);
   card.id='speaking-correction-'+number;
   if(item.spoken)anchors.unshift({quote:item.spoken,target:card.id});
   review.append(card);

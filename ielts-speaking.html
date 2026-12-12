@@ -7,9 +7,9 @@
   <link rel="stylesheet" href="/hub.css">
   <link rel="stylesheet" href="/tid-layout.css?v=335-compact-login">
   <link rel="stylesheet" href="/workspace-style.css?v=20261212-bright-fast">
-  <link rel="stylesheet" href="/ielts-speaking.css?v=speaking-studio1">
+  <link rel="stylesheet" href="/ielts-speaking.css?v=speaking-pc-bridge1">
   <script defer src="/shell.js?v=20261212-bright-fast"></script>
-  <script defer src="/ielts-speaking.js?v=speaking-studio1"></script>
+  <script defer src="/ielts-speaking.js?v=speaking-pc-bridge1"></script>
 </head>
 <body class="tid-dash dark" data-page="ielts-speaking">
   <aside id="sidebar" class="sidebar"></aside>
@@ -59,7 +59,15 @@
           </article>
           <section class="sp-recorder" aria-labelledby="speaking-record-title">
             <h3 id="speaking-record-title">Bản thu câu trả lời</h3>
-            <p class="sp-record-mode">Giám khảo Gemini · nghe bản thu</p>
+            <p id="speaking-provider" class="sp-record-mode">Giám khảo Gemini · nghe bản thu</p>
+            <label id="speaking-engine-choice" for="speaking-engine" hidden>Chế độ chấm
+              <select id="speaking-engine">
+                <option value="gemini">Gemini trên web</option>
+                <option value="pc">Qwen trên PC</option>
+              </select>
+            </label>
+            <button id="speaking-connect-pc" type="button" hidden>Kiểm tra kết nối PC</button>
+            <p id="speaking-pc-status" class="sp-muted" role="status" hidden></p>
             <div class="sp-clock-box">
               <div><span id="speaking-clock-label">Thời gian</span><strong id="speaking-clock" role="timer" aria-labelledby="speaking-clock-label">00:00</strong></div>
               <button id="speaking-timer" type="button">Bắt đầu tính giờ</button>
@@ -79,7 +87,7 @@
               <a id="speaking-download" hidden>Tải bản thu</a>
             </div>
             <button id="speaking-grade" class="sp-primary" type="button" disabled>Chấm bản thu bằng AI</button>
-            <p class="sp-muted">Khi bạn bấm chấm, bản thu được gửi đến Gemini để nhận xét.</p>
+            <p id="speaking-processing-note" class="sp-muted">Khi bạn bấm chấm, bản thu được gửi đến Gemini để nhận xét.</p>
             <p id="speaking-grade-status" role="status"></p>
           </section>
         </div>
