@@ -197,5 +197,77 @@ window.KFlashcardBack = (() => {
     if (variant?.collocations?.length) draw(variant.collocations);
     else load(term).then(rows => draw(rows?.['card:' + card.id] ?? rows?.[term]));
   }
-  return {render, parseCollocationItem};
+  // Fit the study frame without changing the layout of the practice games.
+  let fittedRoot;
+  let frameObserver;
+  let frameRequest;
+  let fittedSize;
+  let clearTools;
+
+  function fit(root) {
+    if (root !== fittedRoot) {
+      frameObserver?.disconnect();
+      clearTools?.();
+      cancelAnimationFrame(frameRequest);
+      fittedRoot = root;
+      fittedSize = '';
+      root.classList.add('kf-fit-study');
+      const frame = root.querySelector('.td-study-frame');
+      const scroll = root.querySelector('.td-study-scroll');
+      if (!frame || !scroll) return;
+
+      const rail = frame.querySelector('.td-study-rail');
+      const compact = matchMedia('(max-width: 760px)');
+      if (rail && typeof rail.showPopover === 'function') {
+        const tools = element('button', 'kf-fit-tools', 'Công cụ thẻ');
+        tools.type = 'button';
+        rail.id = 'kf-fit-study-tools';
+        tools.setAttribute('popovertarget', rail.id);
+        tools.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+        });
+        frame.prepend(tools);
+        const syncTools = () => {
+          if (compact.matches) rail.setAttribute('popover', 'auto');
+          else rail.removeAttribute('popover');
+        };
+        compact.addEventListener('change', syncTools);
+        clearTools = () => compact.removeEventListener('change', syncTools);
+        syncTools();
+      }
+
+      const readSize = () => [scroll.clientWidth, scroll.clientHeight, frame.offsetWidth, frame.offsetHeight].join(':');
+      const measure = () => {
+        frameRequest = 0;
+        if (!root.isConnected) { frameObserver?.disconnect(); clearTools?.(); return; }
+        const size = readSize();
+        if (fittedSize === size) return;
+        const padding = getComputedStyle(scroll);
+        const height = scroll.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom) - 1;
+        const assess = scale => {
+          frame.style.setProperty('--kf-frame-scale', scale);
+          return frame.offsetHeight * scale;
+        };
+        if (height > 0 && assess(1) > height) {
+          let low = 0;
+          let high = 1;
+          // Wider logical lines let lengthy examples fit at a larger text size.
+          for (let i = 0; i < 6; i++) {
+            const middle = (low + high) / 2;
+            if (assess(middle) <= height) low = middle;
+            else high = middle;
+          }
+          assess(low || height / frame.offsetHeight);
+        }
+        fittedSize = readSize();
+      };
+      frameObserver = new ResizeObserver(() => {
+        if (!frameRequest) frameRequest = requestAnimationFrame(measure);
+      });
+      frameObserver.observe(frame);
+      frameObserver.observe(scroll);
+      measure();
+    }
+  }
+  return {render, fit, parseCollocationItem};
 })();

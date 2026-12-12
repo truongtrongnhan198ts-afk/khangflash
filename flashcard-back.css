@@ -213,3 +213,96 @@
  font-weight: 700;
 }
 .kf-back-example .kf-back-application-frame { font-weight: 700; }
+
+/* A viewport-sized workspace with a tighter layout only in Learn mode. */
+body[data-page="flashcard"]:has(.kf-fit-study),
+html:has(.kf-fit-study) { overflow: clip; }
+.flashcard-main:has(.kf-fit-study) { min-height: 0; overflow: clip; }
+.kf-fit-study .td-study-scroll {
+ height: 100%;
+ padding: 8px;
+ overflow: clip;
+}
+.kf-fit-study .td-study-frame {
+ --kf-frame-scale: 1;
+ width: calc(100% / var(--kf-frame-scale));
+ min-height: calc(100dvh - 17px);
+ transform: scale(var(--kf-frame-scale));
+ transform-origin: top left;
+ gap: 5px;
+}
+.kf-fit-study .td-study-layout { gap: 8px; }
+.kf-fit-study .td-study-board { min-height: 0; }
+.kf-fit-study .td-study-word-pane { min-height: 0; }
+.kf-fit-study:not(.kf-back-open) .td-study-word-pane { min-height: 220px; }
+.kf-fit-study:not(.kf-back-open) .td-flip-card { inset: 12px; }
+.kf-fit-study:not(.kf-back-open) [data-td="front"] { padding: 18px 18px 44px; }
+.kf-fit-study .td-study-controls { gap: 6px; padding: 12px; }
+.kf-fit-study .td-study-controls h2 { font-size: 28px !important; }
+.kf-fit-study .td-study-controls [data-rating] { min-height: 42px; padding-block: 4px; }
+.kf-fit-study .td-study-controls [data-rating] > span:first-child { width: 28px; height: 28px; }
+.kf-fit-study .td-study-controls [data-rating] > span:nth-child(2) { font-size: 14px; }
+.kf-fit-study .td-study-rail { align-self: stretch; padding: 8px; gap: 5px; }
+.kf-fit-study .td-study-rail button:not(.td-overview-launch) { min-height: 36px; padding: 5px 8px; }
+.kf-fit-study .td-study-rail .td-overview-launch { margin: 0; padding: 7px 6px !important; }
+.kf-fit-study .td-study-rail .td-overview-launch small { font-size: 11px; }
+.kf-fit-study .kf-mode-bar { padding: 3px 6px; }
+.kf-fit-study .kf-mode-bar > :first-child { display: none; }
+.kf-fit-study .kf-mode-row button[data-mode] { min-height: 30px; padding: 3px 5px; }
+
+.kf-fit-study .kf-back-example [data-td="example"] { font-size: 16px; line-height: 1.45; }
+.kf-fit-study .kf-back-columns { gap: 8px; }
+.kf-fit-study :is(.kf-back-meaning,.kf-back-example) { padding: 10px 12px; }
+.kf-fit-study .kf-back-box { padding: 6px; }
+
+@media (max-width: 1100px) {
+ .kf-fit-study .td-study-rail { grid-template-columns: repeat(6,minmax(0,1fr)); }
+ .kf-fit-study .td-study-rail .td-overview-launch { grid-column: span 2; }
+}
+@media (max-width: 760px) {
+ .kf-fit-study .td-study-layout { gap: 5px; }
+ .kf-fit-study .td-study-rail { grid-template-columns: repeat(4,minmax(0,1fr)); }
+ .kf-fit-study .td-study-controls { padding: 6px; gap: 4px; }
+ .kf-fit-study .td-study-controls h2 { font-size: 23px !important; }
+ .kf-fit-study .td-study-controls [data-rating] { min-height: 33px; }
+ .kf-fit-study .td-study-controls [data-rating] > span:first-child { width: 22px; height: 22px; }
+ .kf-fit-study .td-study-rail button:not(.td-overview-launch) { font-size: 11px; min-height: 30px; }
+ .kf-fit-study .kf-back-ratings { gap: 4px; margin: 0 6px 6px; }
+ .kf-fit-study .kf-back-columns { font-size: 14px; }
+}
+
+.kf-fit-study .kf-fit-tools { display: none; }
+
+@media (max-width: 760px) {
+ .kf-fit-study .kf-fit-tools {
+  display: block;
+  align-self: end;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+ }
+ .kf-fit-study .td-study-rail[popover] { display: none; }
+ .kf-fit-study .td-study-rail[popover]:popover-open {
+  display: grid;
+  position: fixed;
+  inset: auto 8px 8px auto;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--fc-rail, #347362);
+ }
+ .kf-fit-study:not(.kf-back-open) .td-study-word-pane { min-height: 200px; }
+ .kf-fit-study.kf-back-open .td-study-word-pane { container-type: inline-size; }
+ @container (min-width: 420px) {
+  .kf-fit-study .kf-back-columns:has(.kf-back-example:not([hidden])) {
+   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+ }
+}
