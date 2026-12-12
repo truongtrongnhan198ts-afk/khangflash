@@ -1,8 +1,8 @@
 'use strict';
 window.KExampleExplain=(()=>{
- const cache=new Map(),pending=new Map(),revision='20261212-card-polish';let index;
+ const cache=new Map(),pending=new Map(),revision='20261212-editorial-examples';let index;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const placeholder=(sentence,fallback)=>sentence?`<div data-example-explanation="${esc(sentence)}" data-example-fallback="${esc(JSON.stringify(fallback))}"></div>`:'';
+ const placeholder=(sentence,fallback,cssClass='')=>sentence?`<div class="${esc(cssClass)}" data-example-explanation="${esc(sentence)}" data-example-fallback="${esc(JSON.stringify(fallback))}"></div>`:'';
  const paragraph=(label,text)=>text?`<p><strong>${label}</strong> ${esc(text)}</p>`:'';
  const modals=/\b(can|could|may|might|must|should|will|would)\s*$/i;
  const determiners=/\b(a|an|the|this|that|these|those|some|many|several|each|every)\s*$/i;
@@ -67,7 +67,6 @@ window.KExampleExplain=(()=>{
   const connector=/^\s*(?:,\s*)?([a-z]+)\b/i.exec(afterText)?.[1]?.toLowerCase();
   const opener=/^\s*([a-z]+)\b/i.exec(sentence)?.[1]?.toLowerCase();
   const left=snippet(beforeText,true),right=snippet(afterText);
-  const definition=x.meaning?`「${matchedText}」 mang nghĩa “${x.meaning}” trong ví dụ này.`:`Dạng xuất hiện trong câu là 「${matchedText}」.`;
   const cues=[];
   if(modal&&verb)cues.push(`Sau ${modal}, cụm động từ bắt đầu bằng động từ nguyên mẫu.`);
   if(infinitive&&verb)cues.push('To đứng trước dạng nguyên mẫu của cụm động từ.');
@@ -88,19 +87,24 @@ window.KExampleExplain=(()=>{
    : modal&&verb?`Giữ động từ nguyên mẫu ngay sau ${modal} khi dùng lại mẫu này.`
    : det&&noun?`Khi dùng lại cụm, chọn từ hạn định theo ngữ cảnh. Ví dụ hiện dùng 「${det}」.`
    : connector&&prepositions[connector]?`Khi đọc hoặc viết lại câu, giữ 「${connector}」 nếu muốn nối cụm với cùng loại thông tin theo sau.`
-   : x.usage||`Đọc cụm theo đúng dạng xuất hiện trong câu: 「${matchedText}」.`);
-  return {analysis:[definition,...cues].join(' '),note,frame:[left,`[${matchedText}]`,right].filter(part=>part&&!/^[.!?,;:]+$/.test(part)).join(' ')};
+   : '');
+  return {analysis:cues.join(' '),note,frame:[left,`[${matchedText}]`,right].filter(part=>part&&!/^[.!?,;:]+$/.test(part)).join(' ')};
  }
  function sourceDetails(sentence,x,reviewed){
+  if(x.editorialOnly)return reviewed?.note?'':paragraph('Hiểu câu:',x.note);
   const rawPattern=x.pattern||'';
+  const normalizeUsage=text=>String(text||'').trim().replace(/^<\s*|\s*>$/g,'').replace(/\s+/g,' ');
+  const alreadyShown=normalizeUsage(rawPattern)===normalizeUsage(x.shownUsage);
   const usageProse=!rawPattern.includes('+')&&/\s(?:là|diễn tả|dùng để|dùng khi|chỉ việc|mang nghĩa)\s/i.test(rawPattern);
-  const pattern=usageProse?'':rawPattern;
-  const usageNote=[x.note,usageProse?rawPattern:''].filter(Boolean).join(' ');
+  const usageNote=[x.note,usageProse&&!alreadyShown?rawPattern:''].filter(Boolean).join(' ');
   const lesson=studyFromSentence(sentence,{...x,note:usageNote});
   const translation=!reviewed?.translation&&x.translation&&!x.full?paragraph('Dịch nghĩa:',x.translation):'';
-  const analysis=reviewed?.note?'':paragraph('Phân tích tự động:',lesson?.analysis);
-  const note=paragraph('Ghi chú cách dùng:',lesson?.note||usageNote||x.usage);
-  const frame=reviewed?.structure?.frame?'':paragraph(pattern?'Mẫu cấu trúc tham khảo:':'Mẫu rút từ câu ví dụ:',pattern||lesson?.frame);
+  const analysis=reviewed?.note?'':paragraph('Gợi ý đọc câu:',lesson?.analysis);
+  const noteText=reviewed?.note?usageNote:lesson?.note||usageNote;
+  const note=normalizeUsage(noteText)!==normalizeUsage(x.shownUsage)&&normalizeUsage(noteText)!==normalizeUsage(reviewed?.note)
+   ? paragraph('Ghi chú cách dùng:',noteText):'';
+  const isPattern=!usageProse&&!alreadyShown&&rawPattern.includes('+');
+  const frame=!reviewed?.structure?.frame&&isPattern?paragraph('Mẫu cấu trúc tham khảo:',rawPattern):'';
   const unmatched=!lesson&&!reviewed?.note
    ? paragraph('Cần đối chiếu:',`Chưa xác định được vị trí của 「${x.term}」 trong ví dụ nên chưa thể phân tích cụm theo câu này.`):'';
   return translation+analysis+note+frame+unmatched;

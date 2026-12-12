@@ -565,12 +565,11 @@
         const itemsHtml = g.items
           .map((item, idx) => {
             const isSelected = hasMultipleCards && item.senseIndex === senseIdx;
-            const analysis = item.exampleExplanation
-              ? `<section class="dict-analysis"><strong>Hiểu câu</strong><p>${esc(item.exampleExplanation)}</p></section>`
-              : `<div class="dict-analysis" data-dict-explain="${esc(item.example)}"
-                  data-has-inline-vi="${item.exampleTranslation ? '1' : '0'}">
-                  <span class="dict-analysis-muted">Đang tải phân tích câu…</span>
-                </div>`;
+            const analysis = window.KExampleExplain?.placeholder(item.example,{
+              full:!!item.exampleTranslation,
+              note:item.exampleExplanation||'',
+              editorialOnly:true
+            },'dict-analysis')||'';
             const additionalCollocations = !item.isPrimaryCardSense && Array.isArray(item.collocations)
               ? item.collocations.map(parseCollocationItem).filter(Boolean)
               : [];
@@ -719,34 +718,6 @@
       usNode.textContent = usFmt.text;
       usNode.classList.toggle('is-muted', usFmt.muted);
     }
-  }
-
-  async function hydrateExplanations(seq) {
-    const nodes = [...document.querySelectorAll('[data-dict-explain]')];
-    if (!nodes.length) return;
-    if (!window.KExampleExplain?.lookup) {
-      nodes.forEach((n) => (n.hidden = true));
-      return;
-    }
-    await Promise.all(
-      nodes.map(async (node) => {
-        const sentence = node.dataset.dictExplain;
-        const omitVi = node.dataset.hasInlineVi === '1';
-        try {
-          const row = await window.KExampleExplain.lookup(sentence);
-          if (seq !== lookupSeq || !node.isConnected) return;
-          if (!row) {
-            node.hidden = true;
-            return;
-          }
-          node.innerHTML = window.KExampleExplain.html(row, omitVi);
-        } catch {
-          if (seq !== lookupSeq || !node.isConnected) return;
-          node.innerHTML =
-            '<span class="dict-analysis-muted">Chưa tải được phân tích câu ví dụ.</span>';
-        }
-      })
-    );
   }
 
   async function hydrateCollocations(entry, activeSense, seq) {
@@ -914,7 +885,6 @@
 
       // Hydrate async sub-sections in parallel (all race-protected via seq)
       void hydrateIpa(detail.term, seq);
-      void hydrateExplanations(seq);
       void hydrateCollocations(detail, activeSense, seq);
       void hydrateRelations(detail, activeSense, seq);
     } catch (err) {
@@ -1109,7 +1079,6 @@
         renderEntryShell(currentEntry, currentSenseIndex);
         const activeSense = currentEntry.senses[currentSenseIndex];
         void hydrateIpa(currentEntry.term, seq);
-        void hydrateExplanations(seq);
         void hydrateCollocations(currentEntry, activeSense, seq);
         void hydrateRelations(currentEntry, activeSense, seq);
       }
@@ -1134,7 +1103,6 @@
         renderEntryShell(currentEntry, currentSenseIndex);
         const activeSense = currentEntry.senses[currentSenseIndex];
         void hydrateIpa(currentEntry.term, seq);
-        void hydrateExplanations(seq);
         void hydrateCollocations(currentEntry, activeSense, seq);
         void hydrateRelations(currentEntry, activeSense, seq);
       }

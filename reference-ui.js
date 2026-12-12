@@ -163,7 +163,8 @@ window.TDUi=(()=>{
    full:!!variant.secondExample,
    pattern:frontUsage(detailVariant?.usagePattern||detailVariant?.originalSource?.usagePattern||''),
    wordType:frontWordType(card,detailVariant),
-   usage:detailVariant?.usage||''
+   usage:detailVariant?.usage||'',
+   shownUsage:(variant.secondExample&&(variant.usage||variant.originalSource?.usage||card.usage))||usageText(card,variant)
   };
   ex.insertAdjacentHTML('afterend',KExampleExplain.placeholder(example,fallback));
  }
