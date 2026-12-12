@@ -39,6 +39,21 @@
   // Only this handler may acknowledge local progress; legacy repair hooks must not erase outboxes.
   window.__KF_DURABLE_PROGRESS__ = true;
 
+  const themeRoot = document.documentElement;
+  let theme = 'light';
+  try { if (localStorage.getItem('khangflash.theme') === 'dark') theme = 'dark'; } catch {}
+  themeRoot.dataset.kfTheme = theme;
+  const themeLink = document.createElement('link');
+  themeLink.rel = 'stylesheet';
+  themeLink.href = '/workspace-style.css?v=20261212-bright-fast';
+  document.head.appendChild(themeLink);
+  function applyTheme(mode) {
+    themeRoot.dataset.kfTheme = mode;
+    document.body?.classList.toggle('theme-light', mode === 'light');
+    document.body?.classList.toggle('dark', mode === 'dark');
+  }
+  document.addEventListener('DOMContentLoaded', () => applyTheme(themeRoot.dataset.kfTheme), { once: true });
+
   const origFetch = window.fetch.bind(window);
   // Pre-inject custom-theme.css & pre-fetch live-override-custom.js early so Flashcard/Library/Games never flashes 3,099 base cards before jumping to 13,064 cards
   const isAdminLive = /^\/admin-live(?:\.html)?\/?$/.test(location.pathname) || new URLSearchParams(location.search).get('tidianLive') === 'off';
@@ -1413,30 +1428,6 @@ window.__KF_SAVE_LEARNING_PLAN__ = function(plan) { return handleLearningPlan('P
       }
 
     return data;
-  }
-
-  if (!isAdminLive && needsVocabGate) {
-    ensureVnExpress300();
-    ensureGuardian400();
-    ensureVnExpress400();
-    ensureVnExpress500();
-    ensureVnExpress700();
-    ensureVnExpress1000();
-    ensureVnExpressW6();
-    ensureVnExpressW7();
-    ensureVnExpressW8();
-    ensureVnExpressW9();
-    ensureVnExpressW10();
-    ensureVnExpressW11();
-    ensureVnExpressW12();
-    ensureVnExpressW13();
-    ensureVnExpressW14();
-    ensureVnExpressW15();
-    ensureVnExpressW16();
-    ensureVnExpressW17();
-    ensureVnExpressW18();
-    ensureVnExpressW19();
-    ensureVnExpressW20();
   }
 
   window.fetch = async function patchedFetch(input, init) {

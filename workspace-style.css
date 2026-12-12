@@ -1,0 +1,158 @@
+/* Shared application surfaces. Paper is slightly warm, with green accents. */
+html[data-kf-theme="light"] {
+  --bg: #f3f6f2;
+  --panel: #fcfdfa;
+  --line: #cdd9d1;
+  --text: #203b32;
+  --muted: #50665c;
+  --blue: #246750;
+  --yellow: #eacb7b;
+  --purple: #72578d;
+  --orange: #b65b38;
+  --mint: #33765d;
+  --d-surf2: #e8f0ea;
+  --d-card: #fcfdfa;
+  --kf-highlight: #dcece2;
+  --kf-paper-soft: #eef4ee;
+  --kf-on-accent: #fff;
+  background: var(--bg);
+  color-scheme: light;
+}
+
+html[data-kf-theme="dark"] {
+  --bg: #202a28;
+  --panel: #293734;
+  --line: #435750;
+  --text: #eff6f0;
+  --muted: #bacdc1;
+  --blue: #2a745a;
+  --yellow: #e0c482;
+  --purple: #b99acb;
+  --orange: #d79475;
+  --mint: #84c4a9;
+  --d-surf2: #34443f;
+  --d-card: #293734;
+  --kf-highlight: #344d44;
+  --kf-paper-soft: #263631;
+  --kf-on-accent: #fff;
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+html[data-kf-theme] body {
+  --bg: inherit;
+  --panel: inherit;
+  --line: inherit;
+  --text: inherit;
+  --muted: inherit;
+  --d-bg: var(--bg);
+  --d-card: inherit;
+  --d-ink: var(--text);
+  --d-line: var(--line);
+  --d-mute: var(--muted);
+  --d-surf: var(--panel);
+  --d-surf2: inherit;
+  --d-accent: var(--blue);
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+html[data-kf-theme] body :is(.sidebar, .side-word-results, .collection-tabs) {
+  background-color: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+  box-shadow: none;
+}
+html[data-kf-theme] body .sidebar.expanded { box-shadow: 10px 0 22px #183a2820; }
+html[data-kf-theme] body :is(.sidebar.expanded .side-search, .side-nav a:hover:not(.active)) { background: var(--d-surf2); color: var(--text); }
+html[data-kf-theme] body .theme-button { color: var(--text); border-color: var(--line); }
+html[data-kf-theme] body :is(.side-nav a.active, .collection-tabs button.active, .hub-button:not(.ghost):not(.alt), .fp-start, .review-tab.selected, .review-practice) {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--kf-on-accent);
+  box-shadow: none;
+}
+html[data-kf-theme] body :is(.hub-button.alt, .fp-plan-info, .plan-week, .fp-card, .fp-resource, .review-table-wrap, .review-back, .review-mode-dialog, .game-tile, .grammar-region, .grammar-layout nav button, .grammar-filters :is(select,input), .speaking-deck, .speaking-practice) {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+  box-shadow: none;
+}
+html[data-kf-theme] body :is(.review-mode, .review-table th, .review-type, .review-tab:not(.selected), .review-modal-close, .fp-index, .grammar-layout #grammar-list button[aria-current="true"], .speaking-layout :is(button,input,select)) {
+  background: var(--d-surf2);
+  border-color: var(--line);
+  color: var(--text);
+}
+html[data-kf-theme] body :is(.review-page, .speaking-main) { color: var(--text); }
+html[data-kf-theme] body :is(.speaking-main, .fp-expanded) { background: var(--bg); }
+html[data-kf-theme] body :is(.review-eyebrow, .review-description, .review-example, .review-word small, .review-modal-header p, .review-mode small, .fp-note, .plan-task p, .fp-subtitle) { color: var(--muted); }
+html[data-kf-theme] body .review-sound { background: var(--kf-highlight); color: var(--text); }
+html[data-kf-theme="light"] body .review-tab:not(.selected) span { background: #d5e3da; color: #294d3e; }
+html[data-kf-theme] body :is(.fp-hero, .fp-compact, .fp-summary, .k-hero) {
+  background: var(--kf-highlight);
+  color: var(--text);
+  border-color: var(--line);
+  box-shadow: none;
+}
+html[data-kf-theme] body :is(.fp-hero, .fp-summary) :is(h1, p, strong, span, small) { color: inherit; }
+html[data-kf-theme] body .fp-hero .fp-badges > span { border-color: var(--line); background: var(--panel); color: var(--text); }
+html[data-kf-theme] body .fp-summary::before, html[data-kf-theme] body .fp-summary::after { content: none; }
+html[data-kf-theme] body :is(.fp-current, #deck-overview-count, .overview-current-tag, .overview-open) { background: var(--kf-highlight); color: var(--text); border-color: var(--line); }
+html[data-kf-theme] body #deck-overview-dialog { background: var(--panel); color: var(--text); }
+html[data-kf-theme] body .overview-eyebrow { color: var(--blue); }
+html[data-kf-theme="dark"] body .overview-eyebrow { color: var(--mint); }
+html[data-kf-theme] body :is(.overview-open, .side-nav a, .fp-task-link, .review-practice):hover { filter: none; }
+html[data-kf-theme] body :is(.fp-card, .fp-resource) { border-radius: 14px; }
+
+html[data-kf-theme="light"] body .td-ov-grid > section {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+html[data-kf-theme="light"] body .td-ov-grid > section:nth-of-type(2n) { background-color: var(--kf-paper-soft) !important; }
+html[data-kf-theme="light"] body .td-ov-grid > section > :is(h1,h2,header),
+html[data-kf-theme="light"] body .td-ov-grid :is([data-td="streak-note"], [data-td="due-area"],[data-td="countdown-label"]) {
+  color: var(--text);
+}
+html[data-kf-theme="light"] body.writing-page:is(.w-hub-route,.w-light) {
+  --w-bg: var(--bg);
+  --w-fg: var(--text);
+  --w-muted: var(--muted);
+  --w-card: #f7f2f6;
+  --w-pink: #85486d;
+}
+html[data-kf-theme="light"] body.writing-page:not(.w-exercise) :is(.w-header nav a,.w-header nav button,.w-number) { background: var(--panel); border-color: var(--line); }
+html[data-kf-theme="light"] body.writing-page :is(.w-topic,.w-step-card,.w-mode-card) { border-color: #decdd9; box-shadow: none; }
+html[data-kf-theme="light"] body.writing-page .w-tag { background: #f1e4ee; color: #744261; }
+html[data-kf-theme] body .rl-main { background: var(--kf-paper-soft); }
+html[data-kf-theme="dark"] body .rl-main { color-scheme: light; background: #eaf0eb; }
+html[data-kf-theme="light"] body :is(.rl-toolbar, .rl-card) { border-color: var(--line); box-shadow: none; }
+
+html[data-kf-theme] .td-study-root {
+  --fc-face: #fbfcf8;
+  --fc-face-ink: #203b32;
+  --fc-ex-ink: #405d50;
+}
+html[data-kf-theme] .td-study-root [data-td="card-flip"] { box-shadow: none; }
+html[data-kf-theme] :is(.td-study-root,.td-ov-grid) :is(.td-bob,.td-float,span[aria-hidden="true"].pointer-events-none.absolute) { display: none; }
+html[data-kf-theme] :is(.td-study-root,.td-ov-grid) .td-pop { animation: none; }
+html[data-kf-theme] :is(.sidebar,.deck,.tid-deck,.game-tile,.td-overview-launch,.fp-start) { transition: none !important; }
+html[data-kf-theme] .has-due-notification .nav-icon { animation: none; }
+html[data-kf-theme] dialog::backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-kf-theme] :is(.deck-grid > .deck,.deck-grid > .tid-deck,.plan-week,.speaking-deck,.k-card) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 150px;
+}
+html[data-kf-theme] :is(.plan-week) { contain-intrinsic-block-size: auto 54px; }
+html[data-kf-theme] :focus-visible { outline-color: #387d65; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-kf-theme] { scroll-behavior: auto; }
+  html[data-kf-theme] :is(.sidebar,.fp-hero,.review-page,.game-tiles,.overview-table) * { transition-duration: 0s !important; }
+}
+
+
+html[data-kf-theme="light"] body .td-ov-grid :is(b.text-white,[class~="text-white/85"],[class~="text-[#f1e7fc]"]) {
+  color: var(--text);
+}
