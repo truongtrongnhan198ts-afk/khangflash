@@ -175,11 +175,16 @@ window.KFlashcardBack = (() => {
     panel.secondExample.hidden = !rich;
     panel.secondText.textContent = variant?.secondExample ?? '';
     panel.secondTranslation.textContent = variant?.secondExampleTranslation ?? '';
-    panel.explanation.hidden = !rich || !usage;
-    panel.explanationText.textContent = rich ? usage : '';
-    if (!usage && card.id === '174695a93d95c0') usage = 'Dùng khi nói về bậc học, chương trình hoặc chính sách giáo dục. Primary school thường chỉ trường tiểu học.';
-    panel.usage.hidden = rich || !usage;
-    panel.usageText.textContent = usage;
+    const context = [variant?.usage, variant?.originalSource?.usage, card.usage]
+      .find(value => typeof value === 'string' && value.trim())?.trim();
+    const usageHint = (rich && context) || usage || (card.id === '174695a93d95c0'
+      ? 'Dùng khi nói về bậc học, chương trình hoặc chính sách giáo dục. Primary school thường chỉ trường tiểu học.'
+      : '');
+    const analysis = rich ? (variant.exampleExplanation?.trim() || usage) : '';
+    panel.usage.hidden = !usageHint;
+    panel.usageText.textContent = usageHint;
+    panel.explanation.hidden = !analysis || analysis === usageHint;
+    panel.explanationText.textContent = panel.explanation.hidden ? '' : analysis;
     const term = normalize(card.term);
     panel.collocations.hidden = true;
     panel.list.replaceChildren();
