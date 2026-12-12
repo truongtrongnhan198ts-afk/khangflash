@@ -92,11 +92,15 @@ window.KExampleExplain=(()=>{
   return {analysis:[definition,...cues].join(' '),note,frame:[left,`[${matchedText}]`,right].filter(part=>part&&!/^[.!?,;:]+$/.test(part)).join(' ')};
  }
  function sourceDetails(sentence,x,reviewed){
-  const lesson=studyFromSentence(sentence,x);
+  const rawPattern=x.pattern||'';
+  const usageProse=!rawPattern.includes('+')&&/\s(?:là|diễn tả|dùng để|dùng khi|chỉ việc|mang nghĩa)\s/i.test(rawPattern);
+  const pattern=usageProse?'':rawPattern;
+  const usageNote=[x.note,usageProse?rawPattern:''].filter(Boolean).join(' ');
+  const lesson=studyFromSentence(sentence,{...x,note:usageNote});
   const translation=!reviewed?.translation&&x.translation&&!x.full?paragraph('Dịch nghĩa:',x.translation):'';
   const analysis=reviewed?.note?'':paragraph('Phân tích tự động:',lesson?.analysis);
-  const note=paragraph('Ghi chú cách dùng:',lesson?.note||x.note||x.usage);
-  const frame=reviewed?.structure?.frame?'':paragraph(x.pattern?'Mẫu cấu trúc tham khảo:':'Mẫu rút từ câu ví dụ:',x.pattern||lesson?.frame);
+  const note=paragraph('Ghi chú cách dùng:',lesson?.note||usageNote||x.usage);
+  const frame=reviewed?.structure?.frame?'':paragraph(pattern?'Mẫu cấu trúc tham khảo:':'Mẫu rút từ câu ví dụ:',pattern||lesson?.frame);
   const unmatched=!lesson&&!reviewed?.note
    ? paragraph('Cần đối chiếu:',`Chưa xác định được vị trí của 「${x.term}」 trong ví dụ nên chưa thể phân tích cụm theo câu này.`):'';
   return translation+analysis+note+frame+unmatched;
