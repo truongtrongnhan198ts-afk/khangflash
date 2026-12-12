@@ -1,6 +1,6 @@
 'use strict';
 window.KExampleExplain=(()=>{
- const cache=new Map(),pending=new Map(),revision='20261212-editorial-batch-01';let index;
+ const cache=new Map(),pending=new Map(),revision='20261213-original-example';let index,originalIndex;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const placeholder=(sentence,fallback,cssClass='')=>sentence?`<div class="${esc(cssClass)}" data-example-explanation="${esc(sentence)}" data-example-fallback="${esc(JSON.stringify(fallback))}"></div>`:'';
  const paragraph=(label,text)=>text?`<p><strong>${label}</strong> ${esc(text)}</p>`:'';
@@ -110,13 +110,67 @@ window.KExampleExplain=(()=>{
   return translation+analysis+note+frame+unmatched;
  }
  function html(x,omitTranslation){return (omitTranslation?'':paragraph('Dịch nghĩa:',x.translation))+(x.chunks?.length?'<p><strong>Từ vựng & cụm từ:</strong></p><ul>'+x.chunks.map(c=>`<li><strong>${esc(c.phrase)}</strong>: ${esc(c.meaning)}</li>`).join('')+'</ul>':'')+paragraph('Hiểu câu:',x.note)+(x.structure?paragraph('Khung ứng dụng:',x.structure.frame)+'<p>'+esc(x.structure.why)+'</p><p><em>'+esc(x.structure.example)+'</em><br>'+esc(x.structure.translation)+'</p>':'');}
- async function lookup(sentence){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sentence)),id=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('').slice(0,24),shard=id.slice(0,2);index??=fetch('/example-explanations/index.json?v='+revision).then(r=>{if(!r.ok)throw Error('Explanation unavailable');return r.json();}).then(ids=>new Set(ids)).catch(error=>{index=undefined;throw error;});if(!(await index).has(id))return; if(!pending.has(shard))pending.set(shard,fetch('/example-explanations/'+shard+'.json?v='+revision).then(r=>{if(!r.ok)throw Error('Explanation unavailable');return r.json();}).catch(error=>{pending.delete(shard);throw error;}));const rows=await pending.get(shard),row=rows[id];if(row?.en!==sentence)throw Error('Example mismatch');cache.set(sentence,row);return row;}
- function mount(root=document){root.querySelectorAll('[data-example-explanation]').forEach(el=>{if(el.dataset.loaded)return;el.dataset.loaded='pending';const sentence=el.dataset.exampleExplanation;const fallback=JSON.parse(el.dataset.exampleFallback||'{}');const apply=row=>{
- if(!el.isConnected||el.dataset.exampleExplanation!==sentence)return;
- el.innerHTML=(row?html(row,fallback.full):'')+sourceDetails(sentence,fallback,row);
- el.hidden=!el.innerHTML;
- el.dataset.loaded=row?'true':'source';
- };if(cache.has(sentence))apply(cache.get(sentence));else{el.innerHTML=sourceDetails(sentence,fallback);lookup(sentence).then(apply).catch(()=>{if(!el.isConnected)return;el.hidden=false;el.dataset.loaded='error';el.insertAdjacentHTML('beforeend','<p>Chưa tải được phân tích chi tiết. Kiểm tra kết nối rồi mở lại thẻ.</p>');});}});}
+ async function sentenceId(sentence){
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sentence));
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('').slice(0,24);
+ }
+ async function readJSON(file){
+  const response=await fetch('/example-explanations/'+file+'.json?v='+revision);
+  if(!response.ok)throw Error('Explanation unavailable');
+  return response.json();
+ }
+ async function rowById(id){
+  index??=readJSON('index').then(ids=>new Set(ids)).catch(error=>{index=undefined;throw error;});
+  if(!(await index).has(id))return;
+  const shard=id.slice(0,2);
+  if(!pending.has(shard))pending.set(shard,readJSON(shard).catch(error=>{pending.delete(shard);throw error;}));
+  return (await pending.get(shard))[id];
+ }
+ async function lookup(sentence){
+  if(cache.has(sentence))return cache.get(sentence);
+  const row=await rowById(await sentenceId(sentence));
+  if(!row)return;
+  if(row.en!==sentence)throw Error('Example mismatch');
+  cache.set(sentence,row);
+  return row;
+ }
+ async function lookupOriginal(sentence){
+  originalIndex??=readJSON('original-example-index').catch(error=>{originalIndex=undefined;throw error;});
+  const id=(await originalIndex)[await sentenceId(sentence)];
+  if(!id)return;
+  const row=await rowById(id);
+  if(row?.translation&&row.chunks?.length&&row.note&&await sentenceId(row.en)===id)return row;
+ }
+ function mount(root=document){
+  root.querySelectorAll('[data-example-explanation]').forEach(el=>{
+   if(el.dataset.loaded)return;
+   el.dataset.loaded='pending';
+   const sentence=el.dataset.exampleExplanation;
+   const fallback=JSON.parse(el.dataset.exampleFallback||'{}');
+   const present=()=>el.isConnected&&el.dataset.exampleExplanation===sentence;
+   el.innerHTML=sourceDetails(sentence,fallback);
+   (async()=>{
+    const exact=await lookup(sentence);
+    const original=exact?.translation||fallback.full||fallback.translation?null:await lookupOriginal(sentence);
+    if(!present())return;
+    if(original){
+     const example=`<p><strong>Ví dụ gốc có bản dịch</strong><br><em lang="en">${esc(original.en)}</em></p>`;
+     el.innerHTML=(exact?html(exact,false):'')+example+html(original,false);
+     el.hidden=false;
+     el.dataset.loaded='original';
+     return;
+    }
+    el.innerHTML=(exact?html(exact,fallback.full):'')+sourceDetails(sentence,fallback,exact);
+    el.hidden=!el.innerHTML;
+    el.dataset.loaded=exact?'true':'source';
+   })().catch(()=>{
+    if(!present())return;
+    el.hidden=false;
+    el.dataset.loaded='error';
+    el.insertAdjacentHTML('beforeend','<p>Chưa tải được phân tích chi tiết. Kiểm tra kết nối rồi mở lại thẻ.</p>');
+   });
+  });
+ }
  const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-example-explanation]')||n.querySelector?.('[data-example-explanation]')))))mount();});
  function start(){mount();observer.observe(document.body,{childList:true,subtree:true});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
  return{placeholder,html,mount,lookup,studyFromSentence};

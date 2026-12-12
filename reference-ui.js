@@ -160,7 +160,7 @@ window.TDUi=(()=>{
    term:card.term,
    meaning:detailVariant?.definition||variant.definition,
    translation:detailVariant?.exampleTranslation||'',
-   full:!!variant.secondExample,
+   full:!!(variant.secondExample&&variant.exampleTranslation),
    pattern:frontUsage(detailVariant?.usagePattern||detailVariant?.originalSource?.usagePattern||''),
    wordType:frontWordType(card,detailVariant),
    usage:detailVariant?.usage||'',
