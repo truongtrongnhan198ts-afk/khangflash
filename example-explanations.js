@@ -1,6 +1,6 @@
 'use strict';
 window.KExampleExplain=(()=>{
- const cache=new Map(),pending=new Map(),revision='20261212-editorial-examples';let index;
+ const cache=new Map(),pending=new Map(),revision='20261212-editorial-batch-01';let index;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const placeholder=(sentence,fallback,cssClass='')=>sentence?`<div class="${esc(cssClass)}" data-example-explanation="${esc(sentence)}" data-example-fallback="${esc(JSON.stringify(fallback))}"></div>`:'';
  const paragraph=(label,text)=>text?`<p><strong>${label}</strong> ${esc(text)}</p>`:'';
