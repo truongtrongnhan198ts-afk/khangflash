@@ -226,72 +226,6 @@
     'between', 'among', 'against', 'over', 'under', 'into'
   ]);
 
-  const VERB_PREFIXES = [
-    'to ', 'be ', 'get ', 'make ', 'take ', 'give ', 'have ', 'do ', 'go ', 'come ',
-    'put ', 'set ', 'keep ', 'turn ', 'bring ', 'carry ', 'break ', 'cut ', 'hold ',
-    'run ', 'fall ', 'look ', 'pay ', 'play ', 'raise ', 'build ', 'create ',
-    'develop ', 'promote ', 'foster ', 'enhance ', 'improve ', 'reduce ', 'increase ',
-    'address ', 'tackle ', 'mitigate ', 'curb ', 'adopt ', 'implement ', 'enforce ',
-    'rely ', 'depend ', 'result ', 'lead ', 'contribute ', 'cope ', 'deal ', 'engage ',
-    'strive ', 'avoid ', 'prevent ', 'protect ', 'preserve ', 'maintain ', 'ensure ',
-    'achieve ', 'gain ', 'lose ', 'lack ', 'face ', 'overcome ', 'resolve ', 'solve ',
-    'embrace ', 'support ', 'encourage ', 'discourage ', 'undermine ', 'erode ',
-    'exacerbate ', 'alleviate ', 'pose ', 'exert ', 'undergo ', 'trigger ', 'spark ',
-    'fuel ', 'boost ', 'hinder ', 'impede ', 'hamper ', 'disrupt ', 'threaten ',
-    'endanger ', 'damage ', 'harm '
-  ];
-
-  const SKIP_KEYWORDS = [
-    'thành ngữ', 'idiom', 'proverb', 'tục ngữ',
-    '(v)', 'động từ', 'verb', 'phrasal', 's + ', 'be + ', 'to + v',
-    '(adj)', 'tính từ', '(adv)', 'trạng từ', '(prep)', '(conj)'
-  ];
-
-  function getFrontTextWithoutBadge(front) {
-    var clone = front.cloneNode(true);
-    var badges = clone.querySelectorAll('[data-kf-countability]');
-    for (var i = 0; i < badges.length; i++) {
-      badges[i].remove();
-    }
-    return (clone.textContent || '').trim();
-  }
-
-  function shouldSkip(front, term, posText) {
-    if (!term) return true;
-    var words = term.split(/\s+/).filter(Boolean);
-    if (words.length === 0 || words.length > 5) return true;
-
-    var termLower = term.toLowerCase();
-    var posLower = posText.toLowerCase();
-    var frontLower = getFrontTextWithoutBadge(front).toLowerCase();
-
-    for (var i = 0; i < SKIP_KEYWORDS.length; i++) {
-      var kw = SKIP_KEYWORDS[i];
-      if (frontLower.indexOf(kw) !== -1 || posLower.indexOf(kw) !== -1) {
-        return true;
-      }
-    }
-
-    for (var j = 0; j < VERB_PREFIXES.length; j++) {
-      if (termLower.indexOf(VERB_PREFIXES[j]) === 0) {
-        return true;
-      }
-    }
-
-    var termAndPos = termLower + ' ' + posLower.replace(/\(từ\s*\/\s*cụm từ\)/g, '');
-    if (
-      termAndPos.indexOf('/') !== -1 ||
-      termAndPos.indexOf('?') !== -1 ||
-      termAndPos.indexOf('!') !== -1 ||
-      /\b(sb|sth|someone|something)\b/i.test(termAndPos) ||
-      /\bone['’]s\b/i.test(termAndPos)
-    ) {
-      return true;
-    }
-
-    return false;
-  }
-
   function extractHeadNoun(term) {
     var cleaned = term.replace(/[.,;:]+$/g, '').trim();
     var words = cleaned.split(/\s+/).filter(Boolean);
@@ -326,7 +260,7 @@
     return null;
   }
 
-  function classifyNoun(head, posText) {
+  function classifyNoun(head) {
     if (!head) return null;
 
     var direct = lookupWord(head);
@@ -349,100 +283,19 @@
       if (found) return found;
     }
 
-    if (/^(?:\(n\)|danh từ)$/i.test(posText)) {
-      return 'COUNTABLE';
-    }
-
     return null;
   }
 
-  function updateFront(front) {
-    var termEl = front.querySelector('[data-td="term"]');
-    var posEl = front.querySelector('[data-word-pos]');
-    var term = termEl ? (termEl.textContent || '').trim() : '';
-    var posText = posEl ? (posEl.textContent || '').trim() : '';
-
-    var sig = term + '||' + posText;
-    var existing = front.querySelector('[data-kf-countability]');
-
-    if (shouldSkip(front, term, posText)) {
-      if (existing) existing.remove();
-      front.removeAttribute('data-kf-countability-sig');
-      return;
+  window.KNounCountability = {
+    forTerm(term, label) {
+      const noun = /^(?:(?:cụm )?danh từ(?:\s|$)|\(n\)$)/i.test(label);
+      if (!noun || !term || term.trim().split(/\s+/).length > 5 || /[\/?!]|\b(?:sb|sth|someone|something)\b|\bone['’]s\b/i.test(term)) return null;
+      const kind = classifyNoun(extractHeadNoun(term));
+      if (!kind) return null;
+      const info = LABELS[kind];
+      const prefix = /^cụm danh từ/i.test(label) ? 'Cụm danh từ' : 'Danh từ';
+      const detail = kind === 'BOTH' ? ' · đếm được hoặc không đếm được' : info.text.slice('Danh từ'.length);
+      return {kind, ...info, text: prefix + detail};
     }
-
-    var head = extractHeadNoun(term);
-    var kind = classifyNoun(head, posText);
-
-    if (!kind) {
-      if (existing) existing.remove();
-      front.removeAttribute('data-kf-countability-sig');
-      return;
-    }
-
-    if (existing && front.getAttribute('data-kf-countability-sig') === sig + '||' + kind) {
-      return;
-    }
-
-    if (existing) existing.remove();
-
-    var cfg = LABELS[kind];
-    var badge = document.createElement('span');
-    badge.setAttribute('data-kf-countability', kind);
-    badge.textContent = /cụm danh từ/i.test(posText) ? cfg.text.replace(/^Danh từ/i, 'Cụm danh từ') : cfg.text;
-    if (kind === 'BOTH') badge.textContent = (/cụm danh từ/i.test(posText) ? 'Cụm danh từ' : 'Danh từ') + ' · đếm được hoặc không đếm được';
-    badge.style.display = 'inline-block';
-    badge.style.fontSize = '12px';
-    badge.style.fontWeight = '600';
-    badge.style.lineHeight = '1.3';
-    badge.style.padding = '3px 10px';
-    badge.style.borderRadius = '999px';
-    badge.style.border = '1px solid ' + cfg.border;
-    badge.style.backgroundColor = cfg.bg;
-    badge.style.color = cfg.color;
-    badge.style.marginTop = '6px';
-    badge.style.marginBottom = '4px';
-
-    var anchor = posEl || termEl;
-    if (anchor && anchor.parentNode) {
-      anchor.insertAdjacentElement('afterend', badge);
-    } else {
-      front.appendChild(badge);
-    }
-    front.setAttribute('data-kf-countability-sig', sig + '||' + kind);
-  }
-
-  var obs = null;
-
-  function scanAll() {
-    if (obs) obs.disconnect();
-    try {
-      var fronts = document.querySelectorAll('[data-td="front"]');
-      for (var i = 0; i < fronts.length; i++) {
-        updateFront(fronts[i]);
-      }
-    } finally {
-      if (obs && document.body) {
-        obs.observe(document.body, {
-          childList: true,
-          subtree: true,
-          characterData: true
-        });
-      }
-    }
-  }
-
-  function init() {
-    if (!document.body) return;
-    obs = new MutationObserver(function () {
-      scanAll();
-    });
-    scanAll();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  };
 })();

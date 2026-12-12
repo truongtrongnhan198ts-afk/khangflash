@@ -70,7 +70,7 @@ function learnedSectionHtml(entries){
     const v=(card.variants||[]).find(x=>x.source!=='forumflash')||(card.variants||[])[0]||{};
     const def=v.definition||card.definition||'';
     const ex=v.example||'';
-    const pos=card.partOfSpeechLabel||card.partOfSpeech||'';
+    const pos=window.TDUi?.frontWordType(card,v,'')||'';
     return `<article class="kf-learned-card"><div class="kf-learned-head"><div class="kf-learned-title-wrap"><span class="kf-learned-num">#${idx+1}</span><div class="kf-learned-term-box"><h3 class="kf-learned-term">${le(card.term)}</h3>${pos?`<span class="kf-learned-pos">${le(pos)}</span>`:''}</div></div><a class="kf-learned-open" href="flashcard.html?card=${encodeURIComponent(card.id)}&status=all#study">Mở thẻ →</a></div><div class="kf-learned-meaning">${le(def)}</div>${ex?`<p class="kf-learned-example">${le(ex)}</p>`:''}</article>`;
   }).join('');
   return `<section aria-label="Từ vựng đã học và đã nhớ"><div class="kf-learned-toolbar"><a class="hub-button" href="flashcard.html?topic=all&status=known&includeDone=1#study">Ôn tập ${entries.length.toLocaleString('vi-VN')} từ đã nhớ bằng Flashcard</a><span class="collection-count" style="margin:0">Hiển thị ${Math.min(filtered.length,learnedLimit).toLocaleString('vi-VN')} / ${filtered.length.toLocaleString('vi-VN')} từ${q?' khớp tìm kiếm':''} · Mới nhớ nhất xếp trên cùng</span></div>${filtered.length?`<div class="kf-learned-grid">${cardsHtml}</div>${filtered.length>learnedLimit?'<p style="margin-top:16px"><button class="hub-button" data-more-learned>Xem thêm 100 từ</button></p>':''}`:'<div class="empty-hub">Không có từ đã nhớ nào khớp từ khóa tìm kiếm.</div>'}</section>`;

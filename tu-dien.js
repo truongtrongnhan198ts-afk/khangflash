@@ -371,7 +371,7 @@
           )}</span><span class="dict-suggestion-def">${esc(
             item.def
           )}</span></span>${
-            item.pos ? `<span class="dict-suggestion-pos">${esc(item.pos)}</span>` : ''
+            displayPOS(item.pos) ? `<span class="dict-suggestion-pos">${esc(displayPOS(item.pos))}</span>` : ''
           }</button>`
       )
       .join('');
@@ -472,12 +472,14 @@
     return !!window.KPractice.get('saved:' + cardId)?.saved;
   }
 
+  const displayPOS=value=>window.TDUi?.wordTypeLabel(value)||'';
+
   function buildSenseGroups(entry) {
     const senses = entry.senses || [];
     const groups = [];
     const map = new Map();
     senses.forEach((sense, sIdx) => {
-      const posKey = sense.pos || '';
+      const posKey = displayPOS(sense.pos);
       if (!map.has(posKey)) {
         const g = { pos: posKey, items: [] };
         map.set(posKey, g);
@@ -539,9 +541,6 @@
       activeSense.cefr
         ? `<span class="dict-badge dict-badge-cefr">${esc(activeSense.cefr)}</span>`
         : '',
-      activeSense.pos
-        ? `<span class="dict-badge dict-badge-pos">${esc(activeSense.pos)}</span>`
-        : '',
     ]
       .filter(Boolean)
       .join('');
@@ -554,9 +553,7 @@
                 i === senseIdx
               }" class="dict-sense-tab ${
                 i === senseIdx ? 'is-active' : ''
-              }" data-select-sense="${i}">${esc(
-                s.pos || 'Nghĩa ' + (i + 1)
-              )}: ${esc(s.definition.slice(0, 42))}${
+              }" data-select-sense="${i}">${esc(s.definition.slice(0, 42))}${
                 s.definition.length > 42 ? '…' : ''
               }</button>`
           )

@@ -6,12 +6,7 @@ const reviewModes=[['learn','Lật thẻ','Xem & ghi nhớ','#8079ff'],['quiz','
 let reviewBank,reviewScope,reviewWords=[],reviewTab='due',reviewVisible=[],reviewOpener;
 let reviewMinutes=KReviewSession.minutes();
 function rv(c){return c.variants.find(v=>reviewScope?.source&&reviewScope.source!=='all'?v.source===reviewScope.source:v.source!=='forumflash')||c.variants[0];}
-function reviewType(c){
- const labels={noun:'N',n:'N',verb:'V',v:'V',adjective:'ADJ',adj:'ADJ',adverb:'ADV',adv:'ADV',pronoun:'PRON',pron:'PRON',preposition:'PREP',prep:'PREP',conjunction:'CONJ',conj:'CONJ',determiner:'DET',det:'DET',interjection:'INTERJ',interj:'INTERJ',numeral:'NUM',num:'NUM',phrase:'Cụm từ'};
- const parts=value=>(Array.isArray(value)?value:[value]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());
- const cardParts=parts(c.partOfSpeech),codes=cardParts.length?cardParts:parts(rv(c)?.partOfSpeech);
- return [...new Set(codes.map(p=>labels[p.toLowerCase()]||p))].join(' / ')||(/Idiom/.test(c.label)?'Idiom':/collocation|Phrasal/.test(c.label)?'Cụm từ':'—');
-}
+function reviewType(c){return TDUi.frontWordType(c,rv(c),'—');}
 function modeWords(id){return reviewTab==='due'?KReviewSession.batch(reviewVisible,KStore.get(),reviewMinutes,KPractice.getState?.().questions||[]):reviewVisible;}
 function renderReview(){
  const state=KStore.get(),rows=new Map(state.cards.map(p=>[p.card_id,p]));

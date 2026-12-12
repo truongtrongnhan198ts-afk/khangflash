@@ -2,7 +2,7 @@
   'use strict';
 
   if (typeof window === 'undefined' || location.pathname.startsWith('/admin')) return;
-  const MODULE_VERSION = '20261212-rescue-layout';
+  const MODULE_VERSION = '20261212-shared-word-type';
   let activeGameClose=null, mountSerial=0;
   if (window.KFCardBlastSentenceRescue?.version === MODULE_VERSION) return;
 
@@ -269,7 +269,7 @@
         for(const example of examples){
           const key=card.id+'|'+example;if(seen.has(key))continue;seen.add(key);count++;
           const match=locateTargetInExample(card.term,example);
-          valid.push({id:card.id,key,term:card.term,definition:v.definition||card.definition||'',partOfSpeech:card.partOfSpeech||card.label||'Từ vựng',topic:card.topic||card.topics?.[0]||'KhangFlash',example,clozeReady:match.ok,matchedText:match.ok?match.matchedText:card.term,beforeText:match.ok?match.beforeText:example,afterText:match.ok?match.afterText:''});
+          valid.push({id:card.id,key,term:card.term,definition:v.definition||card.definition||'',partOfSpeech:window.TDUi?.frontWordType(card,v,'')||'',topic:card.topic||card.topics?.[0]||'KhangFlash',example,clozeReady:match.ok,matchedText:match.ok?match.matchedText:card.term,beforeText:match.ok?match.beforeText:example,afterText:match.ok?match.afterText:''});
         }
       }
       if(!count)skipped.push({id:card.id,term:card.term,reason:'Chưa có example.'});
@@ -730,8 +730,11 @@
       const item = state.currentItem;
       if (!item) return;
 
-      elTopic.textContent = item.topic;
-      elPos.textContent = item.partOfSpeech;
+      const label=window.TDUi?.wordTypeLabel(item.topic)||item.topic;
+      elTopic.textContent=label;
+      elTopic.hidden=label===item.partOfSpeech;
+      elPos.textContent=item.partOfSpeech;
+      elPos.hidden=!item.partOfSpeech;
       elMeaning.textContent = `Nghĩa: ${item.definition}`;
       updateClock();
 
