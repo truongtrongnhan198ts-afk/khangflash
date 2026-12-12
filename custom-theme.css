@@ -150,8 +150,6 @@
 #td-study-root .cb-shell .cb-board:not(.bb-board) #cb-answer::placeholder { color: #8ba5ba !important; font-weight: 500; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) #cb-answer:focus { border-color: #64e2c7 !important; box-shadow: 0 0 0 3px #64e2c71a !important; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-last-answer { min-height: 18px; margin-top: 6px; color: #a6dfcf; font-size: 12px; }
-#td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar.is-invalid #cb-answer { border-color: #ff8d9c !important; color: #ffd7dd !important; }
-#td-study-root .cb-shell .cb-board:not(.bb-board) .cb-arena.is-error-flash .cb-word > b { border-color: #ff8d9c !important; background: #492c3b !important; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-overlay { background: #091426f2 !important; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-primary {
   background: #61dec5 !important; color: #092c2a !important; border: 0 !important;
@@ -323,9 +321,11 @@
 body[data-page="grammar"] #grammar-lesson .grammar-source { display: none !important; }
 
 /* KF_CARDBLAST_BLACK_TEXT_CLEAN_WORD_20261116 */
-#td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar #cb-answer,
-#td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar.is-invalid #cb-answer{
+#td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar #cb-answer{
  color:#000!important;-webkit-text-fill-color:#000!important;caret-color:#000!important;opacity:1!important;text-shadow:none!important;
+}
+#td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar.is-invalid #cb-answer{
+ color:#b42333!important;-webkit-text-fill-color:#b42333!important;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-word{
  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;

@@ -205,10 +205,11 @@
 #kf-sr-root #kf-sr-meaning { margin-block: 8px 9px; color: var(--sr-muted); font-size: 13px; overflow-wrap: anywhere; }
 #kf-sr-root .kf-sr-sentence { font-size: clamp(17px, 2.05vw, 24px); line-height: 1.7; font-weight: 600; overflow-wrap: anywhere; }
 #kf-sr-root :is(.kf-sr-blank,.kf-sr-hl) { color: var(--sr-accent); background: var(--sr-light); border-radius: 5px; padding: 1px 4px; }
-#kf-sr-root .sr-phrase-slots { display: inline; margin-inline: .16em; }
-#kf-sr-root .sr-word-slots { display: inline-flex; gap: 2px; max-width: 100%; flex-wrap: wrap; margin: 0 3px; vertical-align: -.14em; }
+#kf-sr-root .sr-phrase-slots { display: inline; margin-inline: .12em; }
+#kf-sr-root .sr-word-slots { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; flex-wrap: wrap; vertical-align: middle; }
 #kf-sr-root .sr-letter-slot {
-  display: inline-grid;
+  box-sizing: border-box;
+  display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   width: 1em;

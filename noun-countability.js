@@ -349,7 +349,7 @@
       if (found) return found;
     }
 
-    if (/\(n\)|danh từ/i.test(posText)) {
+    if (/^(?:\(n\)|danh từ)$/i.test(posText)) {
       return 'COUNTABLE';
     }
 
@@ -389,7 +389,8 @@
     var cfg = LABELS[kind];
     var badge = document.createElement('span');
     badge.setAttribute('data-kf-countability', kind);
-    badge.textContent = cfg.text;
+    badge.textContent = /cụm danh từ/i.test(posText) ? cfg.text.replace(/^Danh từ/i, 'Cụm danh từ') : cfg.text;
+    if (kind === 'BOTH') badge.textContent = (/cụm danh từ/i.test(posText) ? 'Cụm danh từ' : 'Danh từ') + ' · đếm được hoặc không đếm được';
     badge.style.display = 'inline-block';
     badge.style.fontSize = '12px';
     badge.style.fontWeight = '600';

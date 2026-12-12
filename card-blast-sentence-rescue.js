@@ -213,7 +213,7 @@
     const words = stripMinorPunctuation(text).split(' ').filter(Boolean);
     return '<span class="sr-phrase-slots" aria-hidden="true">' + words.map(word =>
       '<span class="sr-word-slots">' + Array.from(word, () => '<span class="sr-letter-slot"></span>').join('') + '</span>'
-    ).join('') + '</span>';
+    ).join(' ') + '</span>';
   }
 
   function phraseInputPreview(value, target) {
