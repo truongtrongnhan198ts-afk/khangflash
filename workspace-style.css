@@ -332,7 +332,9 @@ html[data-kf-theme="light"] body.writing-page:not(.w-exercise) {
   background-color: var(--kf-page-wash);
 }
 
-html[data-kf-theme="light"] body[data-page="tu-dien"] {
+html[data-kf-theme="light"] body[data-page="tu-dien"],
+html[data-kf-theme="light"] body[data-page="schedule"],
+html[data-kf-theme="light"] body[data-page="schedule"] .hub-main {
   background: var(--kf-page-wash) !important;
 }
 
@@ -359,9 +361,9 @@ html[data-kf-theme="light"] body[data-page="schedule"] :is(.fp-plan-info > summa
   border-radius: 9px;
 }
 
-html[data-kf-theme="light"] body[data-page="schedule"] #fp-catch-up > summary {
-  background: var(--kf-sand-panel);
-  color: var(--kf-sand-ink);
+html[data-kf-theme="light"] body[data-page="schedule"] #hub-content #fp-catch-up > summary {
+  background: var(--kf-sand-panel) !important;
+  color: var(--kf-sand-ink) !important;
 }
 
 html[data-kf-theme="light"] body[data-page="schedule"] .fp-resource:first-child { background: var(--kf-sage-wash); border-color: var(--kf-sage-line); }
@@ -370,8 +372,16 @@ html[data-kf-theme="light"] body[data-page="schedule"] .fp-card.is-done .fp-stat
   background: var(--kf-sage-panel);
   color: var(--kf-sage-ink);
 }
-html[data-kf-theme="light"] body[data-page="schedule"] .fp-card[data-today-task="reading"] { background: var(--kf-sand-wash); border-color: var(--kf-sand-line); }
-html[data-kf-theme="light"] body[data-page="schedule"] .fp-card[data-today-task="listening"] { background: var(--kf-blue-wash); border-color: var(--kf-blue-line); }
+html[data-kf-theme="light"] body[data-page="schedule"] #curriculum-today .fp-card[data-today-task="review"] { --kf-task-bg: var(--kf-sand-panel); --kf-task-border: var(--kf-sand-line); }
+html[data-kf-theme="light"] body[data-page="schedule"] #curriculum-today .fp-card[data-today-task="vocab"] { --kf-task-bg: var(--kf-sage-panel); --kf-task-border: var(--kf-sage-line); }
+html[data-kf-theme="light"] body[data-page="schedule"] #curriculum-today .fp-card[data-today-task="writing"] { --kf-task-bg: var(--kf-lilac-panel); --kf-task-border: var(--kf-lilac-line); }
+html[data-kf-theme="light"] body[data-page="schedule"] #curriculum-today .fp-card[data-today-task="listening"] { --kf-task-bg: var(--kf-blue-wash); --kf-task-border: var(--kf-blue-line); }
+html[data-kf-theme="light"] body[data-page="schedule"] #curriculum-today .fp-card[data-today-task="reading"] { --kf-task-bg: var(--kf-sand-wash); --kf-task-border: var(--kf-sand-line); }
+html[data-kf-theme="light"] body[data-page="schedule"] #curriculum-today .fp-card[data-today-task="news"] { --kf-task-bg: var(--kf-peach-wash); --kf-task-border: var(--kf-peach-line); }
+html[data-kf-theme="light"] body[data-page="schedule"] #curriculum-today .fp-card {
+  background: var(--kf-task-bg, var(--panel)) !important;
+  border-color: var(--kf-task-border, var(--line)) !important;
+}
 
 html[data-kf-theme="light"] body[data-page="tu-dien"] :is(.dict-entry-header,.dict-section-head) {
   background: var(--kf-blue-wash);
@@ -404,10 +414,6 @@ html[data-kf-theme="light"] body.writing-page .w-mode-grid .w-task1-choice { bac
 html[data-kf-theme="light"] body.writing-page .w-mode-grid .w-task2-choice { background: var(--kf-lilac-panel); border-color: var(--kf-lilac-line); }
 html[data-kf-theme="light"] body.writing-page .w-mode-grid .w-translation-choice { background: var(--kf-sage-panel); border-color: var(--kf-sage-line); }
 
-html[data-kf-theme="light"] body[data-page="schedule"] .fp-card[data-today-task="news"] {
-  background: var(--kf-peach-wash);
-  border-color: var(--kf-peach-line);
-}
 html[data-kf-theme="light"] body[data-page="news"] #news-read-history > summary {
   background: var(--kf-peach-panel);
   color: var(--kf-peach-ink);
