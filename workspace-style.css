@@ -1,8 +1,8 @@
 /* Shared application surfaces. Paper is slightly warm, with green accents. */
 html[data-kf-theme="light"] {
-  --bg: #f3f6f2;
-  --panel: #fcfdfa;
-  --line: #cdd9d1;
+  --bg: #e9eee7;
+  --panel: #f7f8f0;
+  --line: #c4d1c5;
   --text: #203b32;
   --muted: #50665c;
   --blue: #246750;
@@ -12,8 +12,8 @@ html[data-kf-theme="light"] {
   --mint: #33765d;
   --d-surf2: #e8f0ea;
   --d-card: #fcfdfa;
-  --kf-highlight: #dcece2;
-  --kf-paper-soft: #eef4ee;
+  --kf-highlight: #cce4d5;
+  --kf-paper-soft: #e0ebe0;
   --kf-on-accent: #fff;
   background: var(--bg);
   color-scheme: light;
@@ -104,17 +104,77 @@ html[data-kf-theme="dark"] body .overview-eyebrow { color: var(--mint); }
 html[data-kf-theme] body :is(.overview-open, .side-nav a, .fp-task-link, .review-practice):hover { filter: none; }
 html[data-kf-theme] body :is(.fp-card, .fp-resource) { border-radius: 14px; }
 
-html[data-kf-theme="light"] body .td-ov-grid > section {
-  background: var(--panel) !important;
-  color: var(--text) !important;
-  border: 1px solid var(--line);
+/* Give the six dashboard panels a distinct visual role. */
+html[data-kf-theme="light"] body [data-dashboard-panel] {
+  background: var(--panel-fill, var(--panel)) !important;
+  color: var(--panel-ink, var(--text)) !important;
+  border: 1px solid var(--panel-line, var(--line));
   box-shadow: none;
 }
-html[data-kf-theme="light"] body .td-ov-grid > section:nth-of-type(2n) { background-color: var(--kf-paper-soft) !important; }
-html[data-kf-theme="light"] body .td-ov-grid > section > :is(h1,h2,header),
-html[data-kf-theme="light"] body .td-ov-grid :is([data-td="streak-note"], [data-td="due-area"],[data-td="countdown-label"]) {
-  color: var(--text);
+html[data-kf-theme="light"] body [data-dashboard-panel="goal"] {
+  --panel-fill: #bdddc9; --panel-ink: #183e30; --panel-line: #9dbfae;
 }
+html[data-kf-theme="light"] body [data-dashboard-panel="streak"] {
+  --panel-fill: #d4e2f1; --panel-ink: #234363; --panel-line: #b8cce1;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="skills"] {
+  --panel-fill: #ddd6ed; --panel-ink: #46385f; --panel-line: #c9bedc;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="vocabulary"] {
+  --panel-fill: #eeddba; --panel-ink: #573e24; --panel-line: #d7be94;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="exam"] {
+  --panel-fill: #f2d8ca; --panel-ink: #613f35; --panel-line: #dfb9a8;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="calendar"] {
+  --panel-fill: #dae7cf; --panel-ink: #2f4b35; --panel-line: #bdcfb1;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="exam"] > div:first-child {
+  background: #e3aa93 !important;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="exam"] :is([data-td="countdown"],[data-td="countdown-label"]) {
+  color: #fff6ec;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="exam"] div:has(> [data-td="countdown"]) {
+  background: #8f4635 !important;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="streak"] :is([data-td="streak-note"],[data-study-activity] > span) {
+  color: var(--panel-ink) !important;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="streak"] [data-study-activity] { opacity: 1 !important; }
+html[data-kf-theme="light"] body [data-dashboard-panel="streak"] [data-study-activity] > div {
+  background: #e5eef8 !important;
+  border-color: #7c99b7 !important;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="streak"] [data-study-activity="done"] > div {
+  background: #31745f !important;
+  border-color: #31745f !important;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="streak"] [data-study-today="true"] {
+  background: #b6cbe4 !important;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="skills"] > a {
+  background: #f5f0fb;
+  border: 1px solid #c9bedc;
+  opacity: 1;
+  transition: none;
+  box-shadow: none;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="skills"] > a[data-td-action="writing"] { border-inline-start: 4px solid #9b5a7f; }
+html[data-kf-theme="light"] body [data-dashboard-panel="skills"] > a[data-td-action="listen"] { border-inline-start: 4px solid #96702c; }
+html[data-kf-theme="light"] body [data-dashboard-panel="skills"] > a[data-td-action="reading"] { border-inline-start: 4px solid #437c69; }
+html[data-kf-theme="light"] body [data-dashboard-panel="vocabulary"] [data-td="due"] {
+  color: #6f3828;
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="vocabulary"] [data-td="due-area"] {
+  background: #f8ecd3;
+  color: var(--panel-ink);
+}
+html[data-kf-theme="light"] body [data-dashboard-panel="calendar"] :is(.calendar-note,.today,.selected) {
+  background: #2d604c;
+  color: #fff;
+}
+
 html[data-kf-theme="light"] body.writing-page:is(.w-hub-route,.w-light) {
   --w-bg: var(--bg);
   --w-fg: var(--text);
@@ -153,6 +213,66 @@ html[data-kf-theme] :focus-visible { outline-color: #387d65; }
 }
 
 
-html[data-kf-theme="light"] body .td-ov-grid :is(b.text-white,[class~="text-white/85"],[class~="text-[#f1e7fc]"]) {
-  color: var(--text);
+html[data-kf-theme="light"] body [data-dashboard-panel] :is(b.text-white,[class~="text-white/85"],[class~="text-[#f1e7fc]"]) {
+  color: var(--panel-ink, var(--text));
+}
+
+
+/* Accent section headers and current activities while keeping reading surfaces quiet. */
+html[data-kf-theme="light"] body :is(.fp-hero, .fp-summary) {
+  background: #b8d8c7;
+  color: #173c2f;
+}
+html[data-kf-theme="light"] body #fp-catch-up {
+  background: #f1ddbf;
+  border-color: #d8bc8b;
+}
+html[data-kf-theme="light"] body .fp-card[data-today-task="review"] {
+  background: #f4e3ca;
+  border-color: #d6b789;
+}
+html[data-kf-theme="light"] body .fp-card[data-today-task="vocab"] {
+  background: #d5e8de;
+  border-color: #adcebd;
+}
+html[data-kf-theme="light"] body .fp-card[data-today-task="writing"] {
+  background: #eadff0;
+  border-color: #cdbbd8;
+}
+html[data-kf-theme="light"] body .review-heading {
+  padding: clamp(12px,2vw,22px);
+  background: #e8d9be;
+  border: 1px solid #d8c3a0;
+  border-radius: 18px;
+}
+html[data-kf-theme="light"] body .review-table th { background: #dfe9d9; }
+html[data-kf-theme="light"] :is(#deck-overview-dialog .overview-header,#kf-voice-settings-dialog .voice-header) {
+  background: #d4e6db;
+  border-color: #b9d2c2;
+}
+html[data-kf-theme="light"] #kf-voice-settings-dialog .voice-header {
+  padding: 12px;
+  border-radius: 12px;
+}
+html[data-kf-theme="light"] body .dict-topbar { background: #d4e5ed; border-color: #afc9d6; }
+html[data-kf-theme="light"] body .grammar-layout .grammar-region { background: #e2e8d4; border-color: #c0cbb0; }
+html[data-kf-theme="light"] body .grammar-layout #grammar-list button[aria-current="true"] {
+  background: #346554;
+  color: #fff;
+}
+html[data-kf-theme="light"] body .game-tiles > .game-tile { background: #d7e3f0; border-color: #b6cadc; }
+html[data-kf-theme="light"] body .game-tiles > .game-tile:nth-child(3n+2) { background: #dfd8ed; border-color: #c5b8d5; }
+html[data-kf-theme="light"] body .game-tiles > .game-tile:nth-child(3n) { background: #e2e9d3; border-color: #c3cfaf; }
+html[data-kf-theme="light"] body .collection-tabs { background: #d8e7dd; border-color: #b8d1c1; }
+html[data-kf-theme="light"] body .deck-grid > .deck {
+  border-block-start: 3px solid #87ae9a;
+}
+html[data-kf-theme="light"] body .k-hero { background: #d8e4bb; }
+html[data-kf-theme="light"] body .rl-toolbar { background: #d5e5eb; border-color: #b6cdd5; }
+html[data-kf-theme="light"] body .speaking-hero { background: #c0dcd4; }
+html[data-kf-theme="light"] body.writing-page:not(.w-exercise) .w-hero {
+  background: #e9d9e7;
+  border: 1px solid #ceb9cc;
+  border-radius: 22px;
+  padding: clamp(16px,3vw,32px);
 }
