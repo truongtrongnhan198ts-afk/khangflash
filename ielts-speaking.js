@@ -17,19 +17,25 @@ const pcKey='khangflash-speaking-pc';
 const engineKey='khangflash-speaking-engine';
 let pcToken='';
 let pcMode=localStudio;
-if(pcBridge){
+const pairingCode=/^[a-zA-Z0-9_-]{43}$/;
+function storePairing(token){
+ pcToken=token;
+ pcMode=true;
  try{
-  const pairing=new URLSearchParams(location.hash.slice(1)).get('pc');
-  if(pairing!==null)history.replaceState(null,'',location.pathname+location.search);
-  if(pairing&&/^[a-zA-Z0-9_-]{43}$/.test(pairing)){
-   pcToken=pairing;
-   localStorage.setItem(pcKey,pairing);
-   localStorage.setItem(engineKey,'pc');
-  }else pcToken=localStorage.getItem(pcKey)||'';
-  pcMode=Boolean(pcToken&&localStorage.getItem(engineKey)!=='gemini');
- }catch{
-  pcMode=Boolean(pcToken);
- }
+  localStorage.setItem(pcKey,token);
+  localStorage.setItem(engineKey,'pc');
+ }catch{}
+}
+if(pcBridge){
+ const pairing=new URLSearchParams(location.hash.slice(1)).get('pc');
+ if(pairing!==null)history.replaceState(null,'',location.pathname+location.search);
+ if(pairing&&pairingCode.test(pairing))storePairing(pairing);
+ else try{
+  const saved=localStorage.getItem(pcKey)||'';
+  pcToken=pairingCode.test(saved)?saved:'';
+  const preference=localStorage.getItem(engineKey);
+  pcMode=preference==='pc'||Boolean(pcToken&&preference!=='gemini');
+ }catch{}
 }
 const gradeLabel=()=>pcMode?'Chấm trên PC':'Chấm bản thu bằng AI';
 
@@ -38,7 +44,10 @@ function updateEngine(){
  el('engine').value=pcMode?'pc':'gemini';
  el('connect-pc').hidden=!pcBridge||!pcMode;
  el('pc-status').hidden=!pcBridge||!pcMode;
- if(pcBridge&&pcMode&&!pcToken)el('pc-status').textContent='Chạy bộ kết nối PC một lần để ghép máy với trang này.';
+ if(!pcMode)el('pair-form').hidden=true;
+ if(pcBridge&&pcMode){
+  el('pc-status').textContent=pcToken?'Bấm Kiểm tra kết nối PC để thử dịch vụ trên laptop.':'Chưa ghép máy. Bấm Kiểm tra kết nối PC để nhập mã.';
+ }
  el('grade').textContent=gradeLabel();
  el('provider').textContent=pcMode?'Faster-whisper và Qwen trên PC':'Giám khảo Gemini · nghe bản thu';
  el('processing-note').textContent=pcMode?'Bản thu được chấm ngay trên máy này.':'Khi bạn bấm chấm, bản thu được gửi đến Gemini để nhận xét.';
@@ -51,26 +60,54 @@ el('engine').onchange=()=>{
  try{localStorage.setItem(engineKey,pcMode?'pc':'gemini');}catch{}
  updateEngine();
 };
+function showPairingForm(message){
+ el('pc-status').textContent=message;
+ el('pair-form').hidden=false;
+ el('pair-code').focus();
+}
 el('connect-pc').onclick=()=>{
  if(!pcToken){
-  el('pc-status').textContent='Chạy bộ kết nối PC một lần để ghép máy với trang này.';
+  showPairingForm('Tab này chưa ghép với PC. Nhập mã kết nối bên dưới.');
   return;
  }
  checkPC();
 };
+el('pair-form').onsubmit=event=>{
+ event.preventDefault();
+ const token=el('pair-code').value.trim();
+ if(!pairingCode.test(token)){
+  showPairingForm('Mã kết nối gồm 43 ký tự. Hãy chép nguyên dòng mã từ bộ kết nối.');
+  return;
+ }
+ storePairing(token);
+ el('pair-code').value='';
+ checkPC();
+};
 async function checkPC(){
  el('connect-pc').disabled=true;
+ el('pair-submit').disabled=true;
  el('pc-status').textContent='Đang kết nối với dịch vụ trên PC…';
  try{
-  await speakingJson(pcBridge+'/api/speaking-local/status',pcOptions(AbortSignal.timeout(6000)));
-  el('pc-status').textContent='Đã kết nối PC. Bạn có thể chấm bản thu.';
+  const status=await speakingJson(pcBridge+'/api/speaking-local/status?check=1',pcOptions(AbortSignal.timeout(20000)));
+  el('pair-form').hidden=true;
+  el('pc-status').textContent=status.ollama_error
+   ? 'Đã ghép PC. '+status.ollama_error
+   : status.whisper_ready===false
+    ? 'Đã ghép PC. Python đang chạy bộ kết nối chưa tìm thấy faster-whisper.'
+    : 'Đã kết nối PC. Bạn có thể chấm bản thu.';
  }catch(error){
-  el('pc-status').textContent=pcError(error);
+  if(error.httpStatus===401){
+   pcToken='';
+   try{localStorage.removeItem(pcKey);}catch{}
+   showPairingForm('Mã đã lưu không khớp. Hãy nhập lại mã trên laptop.');
+  }else{
+   el('pc-status').textContent=pcError(error);
+  }
  }finally{
   el('connect-pc').disabled=false;
+  el('pair-submit').disabled=false;
  }
 }
-if(pcBridge&&pcMode)el('pc-status').textContent='Bấm Kiểm tra kết nối PC nếu đây là lần đầu dùng.';
 let clip=null, grading=null, attempt=null;
 let feedbackSession=null;
 let savedAttempts=[];
@@ -170,7 +207,7 @@ function list(){
 }
 function busy(){return requesting||!!recorder;}
 function buttons(){
- el('record').disabled=busy()||!!grading||!canRecord;
+ el('record').disabled=busy()||!!grading;
  el('file').disabled=busy()||!!grading;
  el('stop').disabled=recorder?.state!=='recording';
  el('hear-question').disabled=busy()||!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function';
@@ -346,17 +383,35 @@ function question(){
   }};
   return button;
  }));
- el('status').textContent=canRecord?'':'Trình duyệt này chưa hỗ trợ thu âm trên trang.';
+ el('status').textContent='';
+ el('mic-status').textContent='';
  buttons();
 }
 const canRecord=!!navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function';
+function micError(error){
+ const message={
+  NotAllowedError:'Micro đang bị chặn. Bấm biểu tượng bên trái thanh địa chỉ và cho phép Micro cho khangflash.vercel.app, rồi bấm Thu âm lại.',
+  NotFoundError:'Windows chưa nhận thấy micro. Chọn thiết bị đầu vào trong Cài đặt âm thanh rồi thử lại.',
+  NotReadableError:'Trình duyệt không mở được micro. Kiểm tra quyền micro trong Windows và đóng ứng dụng đang giữ micro.',
+  AbortError:'Micro bị ngắt khi đang mở. Kiểm tra thiết bị rồi thử lại.',
+  NotSupportedError:'Trình duyệt không hỗ trợ định dạng ghi âm. Thử Chrome hoặc dùng file âm thanh.'
+ };
+ return message[error?.name]||'Chưa thu được âm thanh. Kiểm tra quyền micro hoặc dùng file âm thanh.';
+}
 el('record').onclick=async()=>{
- if(busy()||!canRecord)return;
+ if(busy()||grading)return;
+ if(!canRecord){
+  el('mic-status').textContent='Trình duyệt chưa hỗ trợ thu âm trên trang. Mở bằng Chrome hoặc dùng file âm thanh.';
+  return;
+ }
+ el('mic-status').textContent='Đang mở micro. Chọn Cho phép nếu trình duyệt hỏi quyền.';
  window.speechSynthesis?.cancel();
  requesting=true;buttons();let stream;
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  const capture=new MediaRecorder(stream),parts=[];
+  const mimeType=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(type=>MediaRecorder.isTypeSupported?.(type));
+  const capture=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
+  const parts=[];
   const startedAt=Date.now();
   let recordingClock;
   function updateRecordingTime(){
@@ -364,23 +419,29 @@ el('record').onclick=async()=>{
    el('record').textContent='Đang thu · '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   }
   capture.ondataavailable=event=>{if(event.data.size)parts.push(event.data);};
+  let captureError;
+  capture.onerror=event=>{
+   captureError=event.error;
+   el('mic-status').textContent=micError(captureError);
+  };
   capture.onstop=()=>{
    clearInterval(recordingClock);
    el('record').textContent='Thu âm';
    stream.getTracks().forEach(track=>track.stop());recorder=null;
-   if(parts.length){
+   if(parts.length&&!captureError){
     const type=capture.mimeType||parts[0].type;
     selectClip(new Blob(parts,{type}));
-   }else el('status').textContent='Không có dữ liệu âm thanh. Hãy thử thu lại.';
+    el('mic-status').textContent='Đã thu xong. Bạn có thể nghe lại trước khi chấm.';
+   }else el('mic-status').textContent=captureError?micError(captureError):'Micro chưa ghi được dữ liệu. Hãy thử thu lại.';
    buttons();
   };
   capture.start();recorder=capture;
   updateRecordingTime();
   recordingClock=setInterval(updateRecordingTime,250);
-  el('status').textContent='Đang thu âm. Bấm Dừng thu khi bạn trả lời xong.';
- }catch{
+  el('mic-status').textContent='Đang thu âm. Bấm Dừng thu khi bạn trả lời xong.';
+ }catch(error){
   stream?.getTracks().forEach(track=>track.stop());
-  el('status').textContent='Chưa mở được mic. Kiểm tra quyền micro rồi thử lại.';
+  el('mic-status').textContent=micError(error);
  }finally{requesting=false;buttons();}
 };
 el('file').onchange=()=>{
@@ -524,13 +585,17 @@ const relevanceLabels={on_topic:'Đúng trọng tâm',partially_off_topic:'Trả
 async function speakingJson(url,options){
  const response=await fetch(url,options);
  const result=await response.json().catch(()=>null);
- if(!response.ok||!result)throw Error(result?.error||'Không nhận được kết quả. Bạn có thể thử lại.');
+ if(!response.ok||!result){
+  const error=Error(result?.error||'Không nhận được kết quả. Bạn có thể thử lại.');
+  error.httpStatus=response.status;
+  throw error;
+ }
  return result;
 }
 
 function pcError(error){
  return error instanceof TypeError||error.name==='TimeoutError'
-  ? 'Không kết nối được PC. Kiểm tra bộ kết nối đang chạy và cho phép KhangFlash truy cập mạng cục bộ nếu trình duyệt hỏi.'
+  ? 'Không kết nối được PC. Cho phép Mạng cục bộ trong cài đặt của trang KhangFlash. Nếu vẫn lỗi, thử Chrome hoặc chạy lại bộ kết nối.'
   : error.message;
 }
 

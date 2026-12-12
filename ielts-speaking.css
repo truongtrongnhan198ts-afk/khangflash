@@ -155,3 +155,9 @@ body[data-speaking-local] .speaking-main {
 
 #speaking-engine-choice { display: grid; gap: 4px; font-size: .86rem; }
 #speaking-connect-pc { justify-self: start; }
+
+#speaking-mic-status:empty { display: none; }
+.sp-pair { display: grid; gap: 8px; max-width: 100%; }
+.sp-pair label { font-weight: 700; }
+.sp-pair button { justify-self: start; }
+.sp-pair code { overflow-wrap: anywhere; }
