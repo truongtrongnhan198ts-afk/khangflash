@@ -1564,7 +1564,8 @@ window.__KF_SAVE_LEARNING_PLAN__ = function(plan) { return handleLearningPlan('P
           const extraW20 = vnew20 && typeof vnew20.getShard === 'function' ? vnew20.getShard(shard) : null;
           const extras = [extraVne, extraGdn, extraVne400, extraVne500, extraVne700, extraVne1000, extraW6, extraW7, extraW8, extraW9, extraW10, extraW11, extraW12, extraW13, extraW14, extraW15, extraW16, extraW17, extraW18, extraW19, extraW20].filter(x => x && typeof x === 'object');
           if (extras.length) {
-            return jsonRes(Object.assign({}, baseObj, ...extras), 200);
+            // Prefer the edited example bank over legacy pack explanations for the same sentence.
+            return jsonRes(Object.assign({}, ...extras, baseObj), 200);
           }
           if (res) return jsonRes(baseObj, res.status);
           return jsonRes({}, 200);
