@@ -209,9 +209,11 @@
 #kf-sr-root .sr-word-slots { display: inline-flex; gap: 2px; max-width: 100%; flex-wrap: wrap; margin: 0 3px; vertical-align: -.14em; }
 #kf-sr-root .sr-letter-slot {
   display: inline-grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  width: .78em;
-  height: 1.15em;
+  width: 1em;
+  height: 1.55em;
+  line-height: 1;
   border-radius: 3px;
   border-bottom: 2px solid var(--sr-accent);
   background: var(--sr-light);
