@@ -380,40 +380,6 @@ body:is([data-page="dashboard"],[data-page="schedule"]) #curriculum-today:not([d
   }
 }
 
-/* KF_SENTENCE_RESCUE_COMPACT */
-body #kf-sr-root,body #kf-sr-root *{font-family:Quicksand,Inter,system-ui,sans-serif!important;letter-spacing:normal}
-#kf-sr-root:not(.sr-is-fullscreen){height:clamp(545px,68svh,650px)!important;border-radius:20px!important}
-#kf-sr-root>.kf-sr-shell{border-radius:inherit!important}
-#kf-sr-root>.kf-sr-shell>.kf-sr-header{min-height:52px;padding:8px 14px;gap:8px}
-#kf-sr-root .kf-sr-header button{padding:6px 9px!important}
-#kf-sr-root #kf-sr-stage{background:linear-gradient(160deg,var(--sr-bg-frame),var(--sr-accent-soft));}
-#kf-sr-root #kf-sr-card{padding:15px 20px!important;border-radius:16px!important;box-shadow:0 7px 20px #173b3120!important}
-#kf-sr-root #kf-sr-sentence{font-size:clamp(16px,1.5vw,22px)!important;font-weight:600!important;line-height:1.55!important}
-#kf-sr-root .kf-sr-dock{padding:10px 16px!important;border-top-width:1px!important}
-#kf-sr-root #kf-sr-form{gap:8px!important}
-#kf-sr-root #kf-sr-input{min-height:43px!important;padding:8px 12px!important;border-radius:12px!important;font-size:15px!important;color:#171b20!important;-webkit-text-fill-color:#171b20!important}
-#kf-sr-root #kf-sr-input::placeholder{-webkit-text-fill-color:currentColor}
-#kf-sr-root #kf-sr-input:focus-visible{outline:2px solid var(--sr-accent)!important;outline-offset:2px;box-shadow:none!important}
-#kf-sr-root #kf-sr-form button{min-height:38px;padding:7px 10px!important;border-radius:10px!important;font-size:12px!important}
-@media(max-width:720px){#kf-sr-root #kf-sr-input{flex-basis:100%!important}#kf-sr-root #kf-sr-card{padding:12px 14px!important}}
-
-/* Keep the game and its settings rail in the same row height. */
-@container (min-width:900px){
- .td-study-layout:has(> #kf-sr-root:not(.sr-is-fullscreen)) > .td-study-rail {
-   max-height:clamp(545px,68svh,650px);
-   overflow-y:auto;
-   scrollbar-width:thin;
- }
-}
-
-/* KF_SENTENCE_RESCUE_LETTER_SLOTS */
-#kf-sr-root .sr-phrase-slots{display:inline-flex;flex-wrap:wrap;gap:.26em .55em;max-width:100%;vertical-align:baseline;align-items:baseline;margin-inline:.22em}
-#kf-sr-root .sr-word-slots{display:inline-flex;flex-wrap:wrap;gap:.14em;max-width:100%;vertical-align:baseline}
-#kf-sr-root .sr-letter-slot{display:inline-grid;place-items:center;box-sizing:border-box;width:.83em;height:1.25em;border-bottom:2px solid var(--sr-accent);border-radius:.18em .18em 0 0;background:var(--sr-accent-soft);color:var(--sr-text-main);font-weight:700;font-size:.92em;line-height:1}
-#kf-sr-root .sr-letter-slot[data-wrong]{color:#a91c2c;background:#ffe5e8;border-color:#bc253c}
-#kf-sr-root #kf-sr-input[aria-invalid=true]{border-color:#bc253c!important;outline-color:#bc253c!important}
-#kf-sr-root .kf-sr-dock:has(#kf-sr-input[aria-invalid=true]) #kf-sr-input-status{color:#a91c2c!important;font-weight:700}
-
 /* KF_TASK1_REASONED_NOTES_20261118 */
 body.t1-flow08-page .t1-flow08-article{font-size:13px;line-height:1.65}
 body.t1-flow08-page .t1-flow08-article .t1-deep-section,

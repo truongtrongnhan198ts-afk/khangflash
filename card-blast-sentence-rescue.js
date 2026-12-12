@@ -2,295 +2,10 @@
   'use strict';
 
   if (typeof window === 'undefined' || location.pathname.startsWith('/admin')) return;
-  const MODULE_VERSION = '20261116-refined-v8';
+  const MODULE_VERSION = '20261212-rescue-studio';
   let activeGameClose=null, mountSerial=0;
   if (window.KFCardBlastSentenceRescue?.version === MODULE_VERSION) return;
 
-  // Dọn dẹp các khung kiểm tra tạm (#kf-audit-pre*) nếu còn sót từ bước rà soát trước
-  for (const id of ['kf-audit-pre', 'kf-audit-pre2', 'kf-audit-pre3', 'kf-audit-pre4', 'kf-audit-pre5', 'kf-audit-panel']) {
-    document.getElementById(id)?.remove();
-  }
-
-  // ===========================================================================
-  // 1. CSS PHONG CÁCH PASTEL SÁNG DỊU & BỐ CỤC VỪA MÀN HÌNH (CÔ LẬP TRONG #kf-sr-root)
-  // ===========================================================================
-  const STYLE_ID = 'kf-sr-styles-v3';
-  function injectStyles() {
-    if (document.getElementById(STYLE_ID)) return;
-    const style = document.createElement('style');
-    style.id = STYLE_ID;
-    style.textContent = `
-      #kf-audit-pre,#kf-audit-pre2,#kf-audit-pre3,#kf-audit-pre4,#kf-audit-pre5,#kf-audit-panel{display:none!important}
-      #kf-sr-root, #kf-sr-root * {
-        box-sizing: border-box;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      }
-      #kf-sr-root[data-sr-theme="mint"] {
-        --sr-bg-frame: #f5fbf8;
-        --sr-bg-stage: #dff0e8;
-        --sr-bg-card: #fcfffe;
-        --sr-bg-dock: #eaf6f0;
-        --sr-bg-input: #ffffff;
-        --sr-border-soft: #b8decc;
-        --sr-border-strong: #68b892;
-        --sr-text-main: #163628;
-        --sr-text-muted: #466b5a;
-        --sr-accent: #267d5b;
-        --sr-accent-hover: #1d6347;
-        --sr-accent-soft: #cdebe0;
-        --sr-badge: #b5e3ce;
-        --sr-hl-bg: #fef3c7;
-        --sr-hl-text: #92400e;
-      }
-      #kf-sr-root[data-sr-theme="sky"] {
-        --sr-bg-frame: #f6faff;
-        --sr-bg-stage: #dcebf8;
-        --sr-bg-card: #fcfeff;
-        --sr-bg-dock: #eaf3fc;
-        --sr-bg-input: #ffffff;
-        --sr-border-soft: #b6d3ee;
-        --sr-border-strong: #6ba4d9;
-        --sr-text-main: #163048;
-        --sr-text-muted: #466582;
-        --sr-accent: #2668a3;
-        --sr-accent-hover: #1c5080;
-        --sr-accent-soft: #d0e5f8;
-        --sr-badge: #bcdaf6;
-        --sr-hl-bg: #fef08a;
-        --sr-hl-text: #78350f;
-      }
-      #kf-sr-root[data-sr-theme="lavender"] {
-        --sr-bg-frame: #faf8fe;
-        --sr-bg-stage: #e4e0f5;
-        --sr-bg-card: #fdfcff;
-        --sr-bg-dock: #f0edfa;
-        --sr-bg-input: #ffffff;
-        --sr-border-soft: #c5bde6;
-        --sr-border-strong: #9384cf;
-        --sr-text-main: #251e40;
-        --sr-text-muted: #574e78;
-        --sr-accent: #5b49a0;
-        --sr-accent-hover: #483884;
-        --sr-accent-soft: #ddd7f3;
-        --sr-badge: #cdc4ee;
-        --sr-hl-bg: #fef3c7;
-        --sr-hl-text: #92400e;
-      }
-      #kf-sr-root[data-sr-theme="peach"] {
-        --sr-bg-frame: #fff8f5;
-        --sr-bg-stage: #f7e2d9;
-        --sr-bg-card: #fffdfb;
-        --sr-bg-dock: #faece6;
-        --sr-bg-input: #ffffff;
-        --sr-border-soft: #ecc1b0;
-        --sr-border-strong: #da8f73;
-        --sr-text-main: #3d2219;
-        --sr-text-muted: #744d40;
-        --sr-accent: #bd593a;
-        --sr-accent-hover: #9e462b;
-        --sr-accent-soft: #f8d9ce;
-        --sr-badge: #f3c5b5;
-        --sr-hl-bg: #fef08a;
-        --sr-hl-text: #854d0e;
-      }
-
-      #kf-sr-root {
-        width: 100%;
-        max-width: 920px;
-        margin: 8px auto;
-        color: var(--sr-text-main);
-        user-select: none;
-      }
-      .kf-sr-shell {
-        background-color: var(--sr-bg-frame);
-        border: 2px solid var(--sr-border-soft);
-        border-radius: 18px;
-        box-shadow: 0 10px 26px -10px rgba(22, 54, 40, 0.14);
-        overflow: hidden;
-      }
-      .kf-sr-header {
-        padding: 8px 12px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        background-color: var(--sr-bg-frame);
-      }
-      .kf-sr-stage {
-        background-color: var(--sr-bg-stage);
-        border-top: 1.5px solid var(--sr-border-soft);
-        border-bottom: 1.5px solid var(--sr-border-soft);
-        position: relative;
-        height: 245px;
-        overflow: hidden;
-      }
-      .kf-sr-subbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 4px 12px;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--sr-text-muted);
-        background-color: rgba(255, 255, 255, 0.48);
-        border-bottom: 1px solid var(--sr-border-soft);
-      }
-      .kf-sr-card {
-        background-color: var(--sr-bg-card);
-        border: 2px solid var(--sr-border-strong);
-        border-radius: 14px;
-        box-shadow: 0 6px 18px -6px rgba(22, 54, 40, 0.12);
-        padding: 10px 14px;
-        position: absolute;
-        left: 50%;
-        top: 0;
-        width: min(95%, 780px);
-        will-change: transform;
-        transform: translate3d(-50%, 6px, 0);
-        transition: border-color 0.15s ease, background-color 0.15s ease;
-      }
-      .kf-sr-card.is-rescued {
-        border-color: #16a34a;
-        background-color: #f0fdf4;
-      }
-      .kf-sr-card.is-missed {
-        border-color: #dc2626;
-        background-color: #fef2f2;
-      }
-      .kf-sr-sentence {
-        font-size: clamp(0.92rem, 1.35vw, 1.06rem);
-        line-height: 1.48;
-        color: #1e293b;
-        font-weight: 500;
-        word-break: break-word;
-        overflow-wrap: anywhere;
-        user-select: text;
-      }
-      .kf-sr-blank {
-        display: inline-block;
-        background-color: var(--sr-accent-soft);
-        color: var(--sr-accent);
-        border-bottom: 2px solid var(--sr-border-strong);
-        border-radius: 6px;
-        padding: 0 8px;
-        margin: 0 2px;
-        font-weight: 700;
-      }
-      .kf-sr-hl {
-        display: inline-block;
-        background-color: var(--sr-hl-bg);
-        color: var(--sr-hl-text);
-        border: 1px solid #f59e0b;
-        border-radius: 6px;
-        padding: 0 8px;
-        margin: 0 2px;
-        font-weight: 800;
-      }
-      .kf-sr-dock {
-        background-color: var(--sr-bg-dock);
-        padding: 10px 12px;
-      }
-      .kf-sr-input {
-        width: 100%;
-        padding: 8px 12px;
-        border-radius: 12px;
-        border: 2px solid var(--sr-border-strong);
-        background-color: var(--sr-bg-input);
-        color: var(--sr-text-main);
-        font-size: 14px;
-        font-weight: 500;
-        outline: none;
-      }
-      .kf-sr-btn-primary {
-        background-color: var(--sr-accent);
-        color: #ffffff;
-        border: none;
-        border-radius: 11px;
-        padding: 7px 13px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        white-space: nowrap;
-      }
-      .kf-sr-btn-primary:hover:not(:disabled) {
-        background-color: var(--sr-accent-hover);
-      }
-      .kf-sr-btn-soft {
-        background-color: var(--sr-accent-soft);
-        color: var(--sr-text-main);
-        border: 1px solid var(--sr-border-soft);
-        border-radius: 11px;
-        padding: 7px 11px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        white-space: nowrap;
-      }
-      .kf-sr-btn-soft:hover:not(:disabled) {
-        filter: brightness(0.96);
-      }
-      .kf-sr-floor {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: repeating-linear-gradient(90deg, #f87171 0px, #f87171 12px, transparent 12px, transparent 22px);
-        opacity: 0.6;
-        pointer-events: none;
-      }
-      .kf-sr-overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.35);
-        backdrop-filter: blur(1.5px);
-        z-index: 25;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px;
-      }
-      .kf-sr-modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.42);
-        backdrop-filter: blur(1.5px);
-        z-index: 9999;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px;
-      }
-      .kf-sr-hidden {
-        display: none !important;
-      }
-      @keyframes kfSrShake {
-        0%, 100% { transform: translateX(0); }
-        25% { transform: translateX(-5px); }
-        75% { transform: translateX(5px); }
-      }
-      .kf-sr-shake {
-        animation: kfSrShake 0.22s ease-in-out;
-        border-color: #ef4444 !important;
-        background-color: #fef2f2 !important;
-      }
-      .kf-sr-mode-launcher-card {
-        cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-      }
-      .kf-sr-mode-launcher-card:hover {
-        transform: translateY(-2px);
-      }
-    `;
-    style.textContent += "/* Quiet pastel playing surface. All rules are isolated to this game. */\n#kf-sr-root{position:fixed!important;inset:12px!important;z-index:9990!important;width:auto!important;max-width:none!important;height:calc(100dvh - 24px)!important;margin:0!important;border-radius:28px;background:var(--sr-bg-frame);box-shadow:0 0 0 20px #182c3c55,0 24px 100px #143f4420;overflow:hidden;color:var(--sr-text-main);font-size:15px}\n#kf-sr-root,#kf-sr-root *{font-family:'Be Vietnam Pro','Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif!important;box-sizing:border-box;letter-spacing:-.015em}\n#kf-sr-root>.kf-sr-shell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border:1px solid var(--sr-border-soft);border-radius:28px;box-shadow:none}\n#kf-sr-root>.kf-sr-shell>.kf-sr-header{min-height:78px;padding:16px 24px;gap:12px;background:var(--sr-bg-frame)}\n#kf-sr-root button{font-size:13px!important;font-weight:650!important;padding:10px 14px!important;border-radius:12px!important;line-height:1.4;transition:background .15s,box-shadow .15s}\n#kf-sr-root button:focus-visible,#kf-sr-root select:focus-visible{outline:3px solid var(--sr-border-strong);outline-offset:3px}\n#kf-sr-root .kf-sr-header>div:first-child>span:nth-child(2){font-size:15px!important;padding:8px 14px!important;border-radius:12px!important;letter-spacing:-.035em}\n#kf-sr-root .kf-sr-header>div:first-child>span{font-size:13px!important}\n#kf-sr-root .kf-sr-stage{height:auto!important;min-height:0;background:radial-gradient(ellipse at 12% 10%,#ffffff75,transparent 52%),linear-gradient(145deg,var(--sr-bg-stage),var(--sr-accent-soft));border:0;overflow:hidden}\n#kf-sr-root .kf-sr-subbar{position:absolute;top:0;left:0;right:0;z-index:2;padding:12px 25px;font-size:12px;border:0;background:transparent}\n#kf-sr-root .kf-sr-subbar>span:last-child{display:none}\n#kf-sr-root .kf-sr-card{width:min(1040px,calc(100% - 64px));padding:24px 28px;border:1px solid var(--sr-border-strong);border-radius:22px;box-shadow:0 16px 40px -15px #244b4f35;background:var(--sr-bg-card);max-height:calc(100% - 86px);overflow:auto;scrollbar-width:thin}\n#kf-sr-root .kf-sr-card>div:first-child{padding-bottom:14px!important;margin-bottom:17px!important;border-bottom:1px solid var(--sr-border-soft)!important}\n#kf-sr-root #kf-sr-topic,#kf-sr-root #kf-sr-pos{font-size:11px!important;padding:5px 9px!important;border-radius:7px!important;font-weight:600!important}\n#kf-sr-root #kf-sr-meaning{font-size:14px!important;font-weight:600!important;color:var(--sr-text-main)!important}\n#kf-sr-root .kf-sr-sentence{font-size:clamp(18px,1.65vw,23px)!important;line-height:1.8!important;font-weight:500!important;letter-spacing:-.025em!important;color:var(--sr-text-main)}\n#kf-sr-root .kf-sr-blank{padding:2px 10px;border:1px dashed var(--sr-border-strong);border-radius:9px;font-size:.9em;line-height:1.55;white-space:normal;max-width:100%;font-weight:650}\n#kf-sr-root .kf-sr-hl{background:var(--sr-accent-soft);border:1px solid var(--sr-border-strong);color:var(--sr-text-main);border-radius:9px;padding:1px 8px}\n#kf-sr-root .kf-sr-dock{padding:20px max(24px,calc((100% - 1080px)/2));background:var(--sr-bg-frame);border-top:1px solid var(--sr-border-soft)}\n#kf-sr-root #kf-sr-form{gap:10px!important}\n#kf-sr-root #kf-sr-input{min-height:54px;padding:14px 18px;font-size:17px;font-weight:500;border:1.5px solid var(--sr-border-soft);border-radius:15px;box-shadow:0 3px 12px #2c585508}\n#kf-sr-root #kf-sr-input:focus{border-color:var(--sr-accent);box-shadow:0 0 0 3px var(--sr-accent-soft)}\n#kf-sr-root #kf-sr-form>div:nth-child(2){gap:8px!important}\n#kf-sr-root #kf-sr-input-status{font-size:12px!important;color:var(--sr-text-muted)}\n#kf-sr-root .kf-sr-floor{height:3px;opacity:.3;background:var(--sr-border-strong)}\n#kf-sr-root>.kf-sr-shell~details{display:none}\n#kf-sr-root .kf-sr-overlay{background:#eef8f2b8;backdrop-filter:blur(8px);z-index:5}\n#kf-sr-root .kf-sr-overlay>.kf-sr-shell{padding:28px!important;border:1px solid var(--sr-border-soft);border-radius:24px;box-shadow:0 16px 60px #234b4320}\n#kf-sr-root .kf-sr-modal-backdrop{position:absolute;inset:0;z-index:30;background:#23434835;backdrop-filter:blur(7px);padding:24px}\n#kf-sr-root #kf-sr-settings-modal>.kf-sr-shell{background:var(--sr-bg-frame);padding:26px!important;max-width:580px!important;max-height:100%!important;border-radius:24px;border:1px solid var(--sr-border-soft);box-shadow:0 24px 90px #243f4429;overflow:auto}\n#kf-sr-root #kf-sr-settings-modal h3{font-size:19px!important;letter-spacing:-.04em}\n#kf-sr-root #kf-sr-settings-modal>.kf-sr-shell>div:nth-child(2){gap:18px!important;font-size:13px!important}\n#kf-sr-root #kf-sr-settings-modal select{font:inherit;color:var(--sr-text-main);min-height:38px;border-radius:10px;border:1px solid var(--sr-border-soft);padding:7px 10px;background:white;max-width:100%}\n#kf-sr-root #kf-sr-settings-modal [style*=\"font-weight:700\"]{font-weight:600!important}\n#kf-sr-root .sr-source-label{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:14px;font-weight:600}\n#kf-sr-root .sr-coverage{font-size:12px;color:var(--sr-text-muted);margin:7px 0 20px}\n#kf-sr-root #kf-sr-btn-infinite{display:none}\n#kf-sr-root #kf-sr-settings-modal>div>div:nth-child(2)>div:nth-child(3){grid-template-columns:1fr!important}\n#kf-sr-root #kf-sr-btn-open-native-voice{font-size:12px!important}\n#kf-sr-root #kf-sr-pause-overlay h3,#kf-sr-root #kf-sr-end-title{font-size:22px!important;letter-spacing:-.045em}\n#kf-sr-root #kf-sr-feedback-text{font-size:13px!important;font-weight:600!important}\n#kf-sr-root #kf-sr-btn-save-settings{font-size:12px!important}\n#kf-sr-root .kf-sr-diff-btn{white-space:normal;min-height:58px}\n@media(max-width:800px){#kf-sr-root{inset:0!important;height:100dvh!important;border-radius:0}#kf-sr-root>.kf-sr-shell{border-radius:0}#kf-sr-root>.kf-sr-shell>.kf-sr-header{padding:10px 14px;min-height:0}#kf-sr-root .kf-sr-dock{padding:12px 14px max(12px,env(safe-area-inset-bottom))}#kf-sr-root .kf-sr-card{width:calc(100% - 28px);padding:16px 18px}#kf-sr-root .kf-sr-sentence{font-size:18px!important;line-height:1.65!important}#kf-sr-root .kf-sr-subbar{padding:10px 15px;font-size:11px}#kf-sr-root #kf-sr-mode-hint{max-width:100%}#kf-sr-root button{padding:9px 11px!important;font-size:12px!important}#kf-sr-root .kf-sr-modal-backdrop{padding:12px}#kf-sr-root #kf-sr-settings-modal>.kf-sr-shell{padding:18px!important}#kf-sr-root #kf-sr-form>div:first-child{min-width:100%!important}#kf-sr-root .kf-sr-header>div:first-child>span:nth-child(2){display:none}}\n@media(prefers-reduced-motion:reduce){#kf-sr-root *{transition:none!important;animation:none!important}}\n";
-    style.textContent += "\n/* Compact CardBlast-style chooser and settings. */\n.kf-sr-native-hidden{display:none!important}\n#kf-sr-root{position:relative!important;inset:auto!important;z-index:2!important;width:100%!important;height:clamp(680px,80svh,820px)!important;min-width:0!important;margin:0!important;border-radius:24px!important;box-shadow:0 8px 28px #28445310!important;grid-column:1;grid-row:1}\n#kf-sr-root.sr-is-fullscreen{position:fixed!important;inset:12px!important;width:auto!important;height:calc(100dvh - 24px)!important;z-index:9990!important}\n#kf-sr-root>.kf-sr-shell{border-radius:24px!important}\n#kf-sr-root>.kf-sr-shell>.kf-sr-header{padding:12px 18px;min-height:66px}\n#kf-sr-root .kf-sr-header{flex-wrap:wrap}\n#kf-sr-root .kf-sr-header>div{flex-wrap:wrap}\n#kf-sr-root .kf-sr-header button{padding:8px 11px!important;font-size:12px!important}\n#kf-sr-root .kf-sr-modal-backdrop{padding:16px;background:#24445730;backdrop-filter:blur(3px)}\n#kf-sr-root #kf-sr-settings-modal>.sr-settings-panel{max-width:680px!important;padding:24px!important;background:linear-gradient(155deg,#f3faf8,#e9f2fa)!important;border:1px solid #c1d9df;box-shadow:0 18px 60px #213e5726;max-height:100%!important;border-radius:22px}\n#kf-sr-root .sr-eyebrow{display:block;font-size:10px;font-weight:750;letter-spacing:.14em;color:#56817e}\n#kf-sr-root #kf-sr-settings-modal h3{font-size:23px!important;color:#203e50;letter-spacing:-.035em}\n#kf-sr-root .sr-settings-body{display:grid!important;grid-template-columns:minmax(0,1fr) 180px;gap:18px!important;font-size:13px}\n#kf-sr-root .sr-settings-main{grid-column:1/-1}\n#kf-sr-root .sr-source-label{font-size:12px;color:#516e7e}\n#kf-sr-root #kf-sr-source{max-width:240px;background:#ffffffb3;border-color:#c4d9e1}\n#kf-sr-root .sr-coverage{font-size:11px;margin:6px 0 16px;color:#6b8491}\n#kf-sr-root .kf-sr-diff-btn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:99px;text-align:left;padding:14px!important;background:#ffffff91!important;border:1.5px solid #c7dce4!important;color:#345369!important;border-radius:14px!important;box-shadow:none}\n#kf-sr-root .kf-sr-diff-btn b{font-size:16px;font-weight:700}\n#kf-sr-root .kf-sr-diff-btn small{font-size:11px;color:#5c7b88;font-weight:500}\n#kf-sr-root .kf-sr-diff-btn .sr-diff-preview{font-size:11px;font-weight:600;letter-spacing:.04em;color:#6a8a94}\n#kf-sr-root .kf-sr-diff-btn[aria-pressed=true]{background:#d7eee6!important;border-color:#4d9e88!important;box-shadow:0 0 0 2px #4d9e8814}\n#kf-sr-root .kf-sr-diff-btn[aria-pressed=true] b{color:#206953}\n#kf-sr-root .sr-speed-setting,#kf-sr-root .sr-lives-setting{padding:14px;border:1px solid #c7dce4;border-radius:14px;background:#ffffff85;min-width:0;display:block!important}\n#kf-sr-root .sr-lives-setting>div:last-child{display:none!important}\n#kf-sr-root #kf-sr-set-speed{accent-color:#388f7c;height:20px;margin:7px 0 0}\n#kf-sr-root .sr-range-labels{display:flex;justify-content:space-between;font-size:10px;color:#78919e}\n#kf-sr-root #kf-sr-lives-select{margin-top:7px;min-height:37px;font-size:12px}\n#kf-sr-root .sr-voice-setting{grid-column:1/-1;padding:14px 16px;border:1px solid #c7dce4;border-radius:14px;background:#ffffff80;display:flex;flex-direction:column;gap:9px}\n#kf-sr-root .sr-voice-setting>div:first-child>span{font-size:13px;color:#345369}\n#kf-sr-root .sr-voice-setting button{background:#e0edf1;color:#365b6d;border:1px solid #c4dbe3;padding:7px 11px!important;font-size:12px!important}\n#kf-sr-root .sr-voice-setting label{font-size:12px;color:#516e7e}\n#kf-sr-root .sr-voice-setting input{accent-color:#388f7c;width:15px;height:15px}\n#kf-sr-root .sr-settings-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #c7dce4;padding-top:16px;margin-top:18px}\n#kf-sr-root #kf-sr-btn-restart{flex:1;background:#308775;color:#fff;border:1px solid #308775;padding:12px 20px!important;font-size:14px!important;border-radius:12px!important}\n#kf-sr-root #kf-sr-btn-save-settings{background:transparent;color:#4b6c7b;border:1px solid #bdD4de;padding:12px 16px!important}\n#kf-sr-root #kf-sr-btn-close-settings{background:transparent;border:0;color:#6d8791;padding:7px 10px!important}\n#kf-sr-mode-card{font-family:inherit!important}\n#kf-sr-mode-card .sr-mode-visual{background:linear-gradient(150deg,#d5eee5,#d9eaf8);color:#2b7562;position:relative;display:flex;align-items:center;justify-content:center}\n#kf-sr-mode-card .sr-mini-sentence{display:block;width:155px;transform:rotate(-5deg);background:#f7fffc;padding:13px 12px;border:1px solid #9ecabf;border-radius:12px;box-shadow:6px 7px 0 #b8ddd44d;font-size:13px;line-height:1.6;font-weight:600;text-align:left;color:#3f6671}\n#kf-sr-mode-card .sr-mini-sentence em{font-style:normal;color:#26775e;background:#d4eee1;border-bottom:2px solid #66af93;padding:1px 3px;white-space:nowrap}\n#kf-sr-mode-card .sr-mode-visual>i{position:absolute;right:10px;bottom:10px;font-size:10px!important;white-space:nowrap;letter-spacing:.04em}#kf-sr-mode-card>p{max-width:28ch;margin-inline:auto}\n@media(max-width:700px){#kf-sr-root{height:740px!important}#kf-sr-root.sr-is-fullscreen{inset:0!important;height:100dvh!important}#kf-sr-root .sr-settings-body{grid-template-columns:minmax(0,1fr) 140px;gap:12px!important}#kf-sr-root #kf-sr-settings-modal>.sr-settings-panel{padding:18px!important}#kf-sr-root .kf-sr-diff-btn{padding:10px!important;min-height:100px}#kf-sr-root .sr-diff-preview{font-size:9px!important}#kf-sr-root .sr-source-label{flex-wrap:wrap;gap:7px}#kf-sr-root .sr-settings-footer{flex-wrap:wrap}#kf-sr-root .sr-speed-setting,#kf-sr-root .sr-lives-setting{padding:10px}}\n@media(max-width:420px){#kf-sr-root .sr-settings-body{grid-template-columns:1fr}#kf-sr-root .sr-settings-main,#kf-sr-root .sr-voice-setting{grid-column:1}#kf-sr-root .kf-sr-diff-btn small{font-size:10px}}\n";
-    document.head.appendChild(style);
-  }
-
-  // ===========================================================================
-  // 2. XỬ LÝ NGÔN NGỮ: TÌM CỤM MỤC TIÊU (CÓ BIẾN THỂ HỢP LỆ & RANH GIỚI TỪ \b)
-  // ===========================================================================
   const IRREGULAR_VERBS = {
     be: ['be', 'am', 'is', 'are', 'was', 'were', 'been', 'being'],
     have: ['have', 'has', 'had', 'having'],
@@ -651,14 +366,16 @@
       .replace(/"/g, '&quot;');
   }
 
-  async function mountSentenceRescueGame(stageContainer, onExitToPicker) {
-    injectStyles();
+  async function mountSentenceRescueGame(stageContainer) {
+    if (!stageContainer) return;
     cancelCurrentSpeech();
+    const picker = stageContainer.querySelector('.cb-mode-options');
 
     const ticket=++mountSerial;if(activeGameClose)activeGameClose();
     await window.KFExpandedBaseReady;
     const rawCards = activeCards();if(ticket!==mountSerial)return;
-    const deckPrep = await prepareDeckSmooth(rawCards);if(ticket!==mountSerial)return;
+    const deckPrep = await prepareDeckSmooth(rawCards);
+    if (ticket !== mountSerial || (picker && !picker.isConnected)) return;
 
     // Khởi tạo khung DOM của chế độ chơi
     const wrapper = document.createElement('div');
@@ -666,251 +383,162 @@
     wrapper.setAttribute('data-sr-theme', 'mint');
     wrapper.innerHTML = `
       <div class="kf-sr-shell">
-        <!-- 1. Thanh chính thu gọn (Chỉ giữ: Tiến độ, Mạng, Tạm dừng, Màu, Cài đặt + nút Đổi cách chơi) -->
         <header class="kf-sr-header">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;">
-            <button id="kf-sr-btn-back" type="button" class="kf-sr-btn-soft" style="padding:5px 10px;">
-              ← Đổi cách chơi
-            </button>
-            <span style="padding:4px 10px;border-radius:8px;font-weight:800;background:var(--sr-badge);color:var(--sr-text-main);">
-              Cứu từ · Nhớ câu
-            </span>
-            <span style="font-weight:600;">
-              Tiến độ: <strong id="kf-sr-rescued" style="color:#15803d;">0</strong>/<span id="kf-sr-total">${deckPrep.valid.length}</span>
-              <span style="font-size:11px;color:var(--sr-text-muted);">(Còn <strong id="kf-sr-queue">${deckPrep.valid.length}</strong>)</span>
-            </span>
-            <span style="font-weight:600;">
-              Mạng: <span id="kf-sr-lives" style="font-weight:800;color:#e11d48;">❤️❤️❤️</span>
-            </span>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button id="kf-sr-btn-pause" type="button" class="kf-sr-btn-primary">⏸ Tạm dừng</button>
-            <button id="kf-sr-btn-theme" type="button" class="kf-sr-btn-soft">🎨 Màu: <span id="kf-sr-theme-name">Mint</span></button>
-            <button id="kf-sr-btn-fullscreen" type="button" class="kf-sr-btn-soft">⛶ Phóng to</button>
-              <button id="kf-sr-btn-settings" type="button" class="kf-sr-btn-soft">⚙️ Cài đặt</button>
+          <button id="kf-sr-btn-back" class="kf-sr-btn-soft" type="button">← Đổi cách chơi</button>
+          <h2>Cứu từ <span>·</span> Nhớ câu</h2>
+          <div class="sr-actions">
+            <button id="kf-sr-btn-pause" class="kf-sr-btn-soft" type="button">Tạm dừng</button>
+            <button id="kf-sr-btn-theme" class="kf-sr-btn-soft" type="button">Màu <span id="kf-sr-theme-name">Mint</span></button>
+            <button id="kf-sr-btn-fullscreen" class="kf-sr-btn-soft" type="button" aria-pressed="false">Phóng to</button>
+            <button id="kf-sr-btn-settings" class="kf-sr-btn-soft" type="button">Cài đặt</button>
           </div>
         </header>
-
-        <!-- 2. Vùng rơi câu ví dụ -->
-        <section id="kf-sr-stage" class="kf-sr-stage">
-          <div class="kf-sr-subbar">
-            <span id="kf-sr-mode-hint">Mức 1 (Dễ): Điền cụm từ còn thiếu.</span>
-            <span>Không tự sửa lịch ôn / mức nhớ flashcard</span>
+        <div class="sr-hud" aria-label="Tiến độ phiên chơi">
+          <div><span>Câu đã cứu</span><strong><b id="kf-sr-rescued">0</b><span class="sr-total"> / <span id="kf-sr-total">0</span></span></strong></div>
+          <div><span>Chuỗi đúng</span><strong id="kf-sr-streak">0</strong></div>
+          <div><span>Mạng còn</span><strong id="kf-sr-lives">3</strong></div>
+          <div class="sr-mode-status"><span id="kf-sr-mode-hint"></span><span id="kf-sr-queue"></span></div>
+          <div class="sr-progress" aria-hidden="true"><i id="kf-sr-progress"></i></div>
+        </div>
+        <section id="kf-sr-stage" class="kf-sr-stage" aria-label="Sân chơi">
+          <div class="sr-timer kf-sr-hidden" id="kf-sr-timer">
+            <span>Thời gian còn</span>
+            <div class="sr-track" aria-hidden="true"><i id="kf-sr-time-fill"></i></div>
+            <strong id="kf-sr-allowance"></strong>
           </div>
-
           <article id="kf-sr-card" class="kf-sr-card">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #f1f5f9;font-size:12px;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span id="kf-sr-topic" style="padding:2px 7px;border-radius:5px;font-weight:700;font-size:10px;background:var(--sr-accent-soft);color:var(--sr-accent);">Chủ đề</span>
-                <span id="kf-sr-pos" style="padding:2px 6px;border-radius:5px;background:#f1f5f9;color:#334155;font-weight:600;font-size:10px;">Từ loại</span>
-                <span id="kf-sr-meaning" style="font-weight:700;color:#0f172a;">Nghĩa: ...</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--sr-text-muted);">
-                <span id="kf-sr-allowance">⏱ 16.0s</span>
-                <button id="kf-sr-btn-speak" type="button" style="padding:2px 8px;border-radius:6px;background:#f1f5f9;border:none;cursor:pointer;font-weight:700;color:#334155;">🔊 Nghe</button>
-              </div>
+            <div class="sr-card-meta">
+              <div><span id="kf-sr-topic"></span><span id="kf-sr-pos"></span></div>
+              <button id="kf-sr-btn-speak" class="kf-sr-btn-soft" type="button">Nghe câu</button>
             </div>
-
-            <!-- Thanh đếm ngược xem trước mức Khó -->
-            <div id="kf-sr-hard-wrap" class="kf-sr-hidden" style="margin-bottom:6px;">
-              <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#92400e;margin-bottom:2px;">
-                <span>👀 Ghi nhớ nguyên câu trước khi ẩn...</span>
-                <span id="kf-sr-hard-time">3.5s</span>
-              </div>
-              <div style="width:100%;height:4px;background:#fef3c7;border-radius:99px;overflow:hidden;">
-                <div id="kf-sr-hard-fill" style="height:100%;width:100%;background:#f59e0b;"></div>
-              </div>
+            <p id="kf-sr-meaning"></p>
+            <div id="kf-sr-hard-wrap" class="sr-countdown kf-sr-hidden">
+              <div><span>Đọc và ghi nhớ câu</span><span id="kf-sr-hard-time"></span></div>
+              <div class="sr-track"><i id="kf-sr-hard-fill"></i></div>
             </div>
-
-            <!-- Thanh đếm ngược Trợ giúp (1-4s) -->
-            <div id="kf-sr-hint-wrap" class="kf-sr-hidden" style="margin-bottom:6px;">
-              <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#075985;margin-bottom:2px;">
-                <span id="kf-sr-hint-label">💡 Trợ giúp (tự ẩn)...</span>
-                <span id="kf-sr-hint-time">2.0s</span>
-              </div>
-              <div style="width:100%;height:4px;background:#e0f2fe;border-radius:99px;overflow:hidden;">
-                <div id="kf-sr-hint-fill" style="height:100%;width:100%;background:#0ea5e9;"></div>
-              </div>
+            <div id="kf-sr-hint-wrap" class="sr-countdown kf-sr-hidden">
+              <div><span id="kf-sr-hint-label"></span><span id="kf-sr-hint-time"></span></div>
+              <div class="sr-track"><i id="kf-sr-hint-fill"></i></div>
             </div>
-
-            <div id="kf-sr-sentence" class="kf-sr-sentence"></div>
-
-            <div id="kf-sr-feedback-box" class="kf-sr-hidden" style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-              <div id="kf-sr-feedback-text" style="font-weight:700;"></div>
-              <button id="kf-sr-btn-next-miss" type="button" class="kf-sr-btn-primary kf-sr-hidden" style="padding:4px 10px;">Đã nhớ · Tiếp tục (Enter) →</button>
+            <p id="kf-sr-sentence" class="kf-sr-sentence"></p>
+            <div id="kf-sr-feedback-box" class="sr-feedback kf-sr-hidden">
+              <p id="kf-sr-feedback-text" role="status"></p>
+              <button id="kf-sr-btn-next-miss" class="kf-sr-btn-primary kf-sr-hidden" type="button">Câu tiếp theo →</button>
             </div>
           </article>
-
-          <!-- Màn phủ Tạm dừng -->
+          <div class="kf-sr-floor" aria-hidden="true"></div>
           <div id="kf-sr-pause-overlay" class="kf-sr-overlay kf-sr-hidden">
-            <div class="kf-sr-shell" style="padding:16px;max-width:400px;width:100%;text-align:center;">
-              <h3 style="font-size:15px;font-weight:800;margin:0 0 4px;">⏸ Trò chơi đang tạm dừng</h3>
-              <p id="kf-sr-pause-reason" style="font-size:12px;color:var(--sr-text-muted);margin:0 0 12px;">
-                Thời gian và chuyển động đã dừng. Bấm Tiếp tục chơi khi bạn sẵn sàng.
-              </p>
-              <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;padding:8px;border-radius:10px;background:#fff;border:1px solid var(--sr-border-soft);font-size:12px;">
-                <span style="font-weight:600;">Tốc độ rơi:</span>
-                <input id="kf-sr-pause-speed" type="range" min="0.5" max="1.8" step="0.1" value="1.0" style="width:100px;cursor:pointer;" />
-                <span id="kf-sr-pause-speed-lbl" style="font-weight:800;min-width:34px;">1.0x</span>
+            <section class="sr-overlay-panel" aria-labelledby="kf-sr-pause-title">
+              <span class="sr-panel-mark" aria-hidden="true">II</span>
+              <h3 id="kf-sr-pause-title">Đang tạm dừng</h3>
+              <p id="kf-sr-pause-reason"></p>
+              <label class="sr-pause-speed">Tốc độ rơi <input id="kf-sr-pause-speed" type="range" min="0.5" max="1.8" step="0.1" value="1" /><b id="kf-sr-pause-speed-lbl">1.0x</b></label>
+              <div class="sr-overlay-actions">
+                <button id="kf-sr-btn-resume" class="kf-sr-btn-primary" type="button">Tiếp tục chơi</button>
+                <button id="kf-sr-btn-restart-overlay" class="kf-sr-btn-soft" type="button">Chơi lại từ đầu</button>
               </div>
-              <div style="display:flex;justify-content:center;gap:8px;">
-                <button id="kf-sr-btn-resume" type="button" class="kf-sr-btn-primary">▶ Tiếp tục chơi</button>
-                <button id="kf-sr-btn-restart-overlay" type="button" class="kf-sr-btn-soft">↻ Chơi lại từ đầu</button>
-              </div>
-            </div>
+            </section>
           </div>
-
-          <!-- Màn phủ Kết thúc -->
           <div id="kf-sr-end-overlay" class="kf-sr-overlay kf-sr-hidden">
-            <div class="kf-sr-shell" style="padding:16px;max-width:420px;width:100%;text-align:center;">
-              <h3 id="kf-sr-end-title" style="font-size:16px;font-weight:800;margin:0 0 6px;">🎉 Hoàn thành phiên Cứu từ!</h3>
-              <p style="font-size:12px;color:var(--sr-text-muted);margin:0 0 12px;">
-                Kết quả game không tự thay đổi mức nhớ flashcard hoặc lịch ôn ngày mai.
-              </p>
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;font-size:12px;">
-                <div style="padding:8px;border-radius:10px;background:#fff;border:1px solid var(--sr-border-soft);">
-                  <div style="font-size:10px;color:var(--sr-text-muted);">Đã cứu</div>
-                  <div id="kf-sr-end-rescued" style="font-size:15px;font-weight:800;color:#15803d;">0/0</div>
-                </div>
-                <div style="padding:8px;border-radius:10px;background:#fff;border:1px solid var(--sr-border-soft);">
-                  <div style="font-size:10px;color:var(--sr-text-muted);">Chạm đáy</div>
-                  <div id="kf-sr-end-missed" style="font-size:15px;font-weight:800;color:#e11d48;">0</div>
-                </div>
-                <div style="padding:8px;border-radius:10px;background:#fff;border:1px solid var(--sr-border-soft);">
-                  <div style="font-size:10px;color:var(--sr-text-muted);">Chuỗi cao nhất</div>
-                  <div id="kf-sr-end-streak" style="font-size:15px;font-weight:800;color:#b45309;">0</div>
-                </div>
+            <section class="sr-overlay-panel" aria-labelledby="kf-sr-end-title">
+              <span class="sr-panel-mark" aria-hidden="true">✓</span>
+              <h3 id="kf-sr-end-title"></h3>
+              <div class="sr-results">
+                <div><span>Đã cứu</span><b id="kf-sr-end-rescued">0/0</b></div>
+                <div><span>Chạm đáy</span><b id="kf-sr-end-missed">0</b></div>
+                <div><span>Chuỗi cao nhất</span><b id="kf-sr-end-streak">0</b></div>
               </div>
-              <button id="kf-sr-btn-play-again" type="button" class="kf-sr-btn-primary">Chơi lại</button>
-            </div>
+              <button id="kf-sr-btn-play-again" class="kf-sr-btn-primary" type="button">Chơi lại →</button>
+            </section>
           </div>
-
-          <div class="kf-sr-floor"></div>
         </section>
-
-        <!-- 3. Ô nhập cố định ở đáy khung game + 2 nút Trợ giúp ("Hiện từ" & "Hiện cả câu") -->
-        <section class="kf-sr-dock">
-          <form id="kf-sr-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;" autocomplete="off">
-            <div style="flex:1;min-width:210px;">
-              <input id="kf-sr-input" type="text" class="kf-sr-input" placeholder="Gõ cụm từ còn thiếu rồi nhấn Enter..." spellcheck="false" autocapitalize="off" />
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <button id="kf-sr-btn-submit" type="submit" class="kf-sr-btn-primary">✓ Cứu câu (Enter)</button>
-              <button id="kf-sr-btn-hint-word" type="button" class="kf-sr-btn-soft" title="Hiện cụm từ mục tiêu 1–4s rồi tự ẩn (Alt+H)">💡 Hiện từ</button>
-              <button id="kf-sr-btn-hint-sent" type="button" class="kf-sr-btn-soft" title="Hiện toàn bộ câu ví dụ 1–4s rồi tự ẩn">👁️ Hiện cả câu</button>
-            </div>
+        <section class="kf-sr-dock" aria-label="Trả lời">
+          <form id="kf-sr-form" autocomplete="off">
+            <input aria-label="Câu trả lời" id="kf-sr-input" type="text" class="kf-sr-input" spellcheck="false" autocapitalize="off" enterkeyhint="go" />
+            <button id="kf-sr-btn-submit" class="kf-sr-btn-primary" type="submit">Cứu câu <kbd>↵</kbd></button>
           </form>
-          <div style="margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--sr-text-muted);">
-            <span id="kf-sr-input-status">Nhập đúng phần còn thiếu · Enter để kiểm tra</span>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span id="kf-sr-audio-state" role="status" style="font-size:11px;"></span><span id="kf-sr-audio-err" class="kf-sr-hidden" style="color:#be123c;font-weight:700;">⚠ Âm thanh lỗi</span>
-              <button id="kf-sr-btn-retry-audio" type="button" class="kf-sr-hidden" style="padding:2px 8px;border-radius:6px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:700;cursor:pointer;">↻ Thử lại âm thanh</button>
+          <div class="sr-dock-meta">
+            <span id="kf-sr-input-status" role="status"></span>
+            <div class="sr-hints">
+              <button id="kf-sr-btn-hint-word" class="kf-sr-btn-soft" type="button" title="Alt+H">Hiện từ</button>
+              <button id="kf-sr-btn-hint-sent" class="kf-sr-btn-soft" type="button">Hiện cả câu</button>
             </div>
+          </div>
+          <span id="kf-sr-audio-state" role="status"></span>
+          <span id="kf-sr-audio-err" class="kf-sr-hidden">Âm thanh lỗi</span>
+          <button id="kf-sr-btn-retry-audio" class="kf-sr-btn-soft kf-sr-hidden" type="button">Thử lại âm thanh</button>
+        </section>
+      </div>
+      <div id="kf-sr-settings-modal" class="kf-sr-modal-backdrop kf-sr-hidden" role="dialog" aria-modal="true" aria-labelledby="kf-sr-settings-title">
+        <section class="sr-settings-panel">
+          <div class="sr-settings-intro">
+            <div>
+              <span class="sr-eyebrow">Cứu từ · Nhớ câu</span>
+              <h3 id="kf-sr-settings-title">Chọn cách chơi</h3>
+              <p>Điền cụm từ trong câu ví dụ trước khi chạm đáy, hoặc thử nhớ cả câu.</p>
+            </div>
+            <button id="kf-sr-btn-close-settings" class="kf-sr-btn-soft" type="button" aria-label="Đóng cài đặt">✕</button>
+          </div>
+          <div class="sr-settings-body">
+            <div class="sr-difficulties" role="group" aria-label="Độ khó">
+              <button type="button" data-sr-diff="easy" class="kf-sr-diff-btn"><span class="sr-tiling" aria-hidden="true"><i>m</i><i></i><i></i><i></i></span><b>Điền có gợi ý</b><small>Dễ · Có sẵn chữ đầu</small></button>
+              <button type="button" data-sr-diff="medium" class="kf-sr-diff-btn"><span class="sr-tiling" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Tự nhớ cụm</b><small>Vừa · Dựa vào ngữ cảnh</small></button>
+              <button type="button" data-sr-diff="hard" class="kf-sr-diff-btn"><span class="sr-tiling sr-tiling-lines" aria-hidden="true"><i></i><i></i></span><b>Nhớ cả câu</b><small>Khó · Đọc rồi gõ lại</small></button>
+            </div>
+            <p id="kf-sr-coverage" class="sr-coverage"></p>
+            <label class="sr-setting">
+              <span>Tốc độ rơi <b id="kf-sr-set-speed-lbl">1.0x</b></span>
+              <input id="kf-sr-set-speed" type="range" min="0.5" max="1.8" step="0.1" value="1" />
+            </label>
+            <label class="sr-setting">
+              <span>Số mạng</span>
+              <select id="kf-sr-lives-select">
+                <option value="3" selected>3 mạng</option><option value="5">5 mạng</option><option value="7">7 mạng</option><option value="infinite">Vô hạn</option>
+              </select>
+            </label>
+            <div class="sr-setting sr-voice-setting">
+              <div class="sr-voice-header"><b>Giọng đọc</b><button id="kf-sr-btn-open-native-voice" class="kf-sr-btn-soft" type="button">Đổi giọng</button></div>
+              <div class="sr-voice-preview"><select id="kf-sr-voice-select" aria-label="Giọng đọc"></select><button id="kf-sr-btn-test-voice" class="kf-sr-btn-soft" type="button">Nghe thử</button></div>
+              <div class="sr-voice-options">
+                <label>Tốc độ đọc <select id="kf-sr-tts-rate"><option value="0.85">0.85x</option><option value="1" selected>1.0x</option><option value="1.15">1.15x</option></select></label>
+                <label><input id="kf-sr-auto-tts" type="checkbox" /> Tự đọc khi cứu đúng</label>
+              </div>
+            </div>
+          </div>
+          <div class="sr-settings-footer">
+            <button id="kf-sr-btn-save-settings" class="kf-sr-btn-soft" type="button">Lưu cài đặt</button>
+            <button id="kf-sr-btn-restart" class="kf-sr-btn-primary" type="button">Bắt đầu chơi →</button>
           </div>
         </section>
       </div>
-
-      <!-- 4. Bảng Cài đặt (Mức khó, Tốc độ, Số mạng, Vô hạn mạng, Giọng đọc, Chơi lại) -->
-      <div id="kf-sr-settings-modal" class="kf-sr-modal-backdrop kf-sr-hidden">
-        <div class="kf-sr-shell sr-settings-panel" style="width:100%;">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid var(--sr-border-soft);">
-            <div><span class="sr-eyebrow">CỨU TỪ · NHỚ CÂU</span><h3 style="margin:4px 0 0;">Chọn cách thử thách</h3></div>
-            <button id="kf-sr-btn-close-settings" type="button" class="kf-sr-btn-soft" style="padding:4px 10px;">✕ Đóng</button>
-          </div>
-
-          <div class="sr-settings-body">
-            <div class="sr-settings-main">
-              <p id="kf-sr-coverage" class="sr-coverage"></p>
-              <div style="font-weight:700;margin-bottom:6px;">Mức độ</div>
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-                <button type="button" data-sr-diff="easy" class="kf-sr-diff-btn kf-sr-btn-soft"><b>Dễ</b><small>Điền từ theo ngữ cảnh</small><span class="sr-diff-preview">m _ _ _ a _ _ _ _ _ _ _ _ _</span></button>
-                <button type="button" data-sr-diff="medium" class="kf-sr-diff-btn kf-sr-btn-soft"><b>Vừa</b><small>Tự nhớ cụm từ</small><span class="sr-diff-preview">________</span></button>
-                <button type="button" data-sr-diff="hard" class="kf-sr-diff-btn kf-sr-btn-soft"><b>Khó</b><small>Ghi nhớ cả câu</small><span class="sr-diff-preview">[ câu đang ẩn ]</span></button>
-              </div>
-            </div>
-
-            <div class="sr-speed-setting">
-              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-weight:700;">
-                <span>Tốc độ rơi</span>
-                <span id="kf-sr-set-speed-lbl">1.0x</span>
-              </div>
-              <input id="kf-sr-set-speed" type="range" min="0.5" max="1.8" step="0.1" value="1.0" style="width:100%;cursor:pointer;" /><div class="sr-range-labels"><span>Thư thả</span><span>Thử thách</span></div>
-            </div>
-
-            <div class="sr-lives-setting">
-              <div>
-                <div style="font-weight:700;margin-bottom:4px;">Số mạng</div>
-                <select id="kf-sr-lives-select" style="width:100%;padding:7px;border-radius:10px;border:1px solid var(--sr-border-strong);background:#fff;font-weight:600;">
-                  <option value="3" selected>3 mạng (Tiêu chuẩn)</option>
-                  <option value="5">5 mạng (Thư thả)</option>
-                  <option value="7">7 mạng (Luyện dài)</option>
-                  <option value="infinite">∞ Mạng vô hạn</option>
-                </select>
-              </div>
-              <div style="display:flex;align-items:flex-end;">
-                <button id="kf-sr-btn-infinite" type="button" class="kf-sr-btn-soft" style="width:100%;padding:8px;">
-                  ∞ Vô hạn mạng: <span id="kf-sr-inf-lbl">Tắt</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="sr-voice-setting">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                <span style="font-weight:700;">Giọng đọc</span>
-                <button id="kf-sr-btn-open-native-voice" type="button" class="kf-sr-btn-soft" style="padding:4px 8px;font-size:11px;">
-                  Đổi giọng →
-                </button>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <select id="kf-sr-voice-select" style="flex:1;padding:6px;border-radius:10px;border:1px solid var(--sr-border-strong);background:#fff;font-weight:600;"></select>
-                <button id="kf-sr-btn-test-voice" type="button" class="kf-sr-btn-soft">🔊 Nghe thử</button>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-                <label style="font-weight:600;">
-                  Tốc độ đọc:
-                  <select id="kf-sr-tts-rate" style="padding:4px 8px;border-radius:8px;border:1px solid var(--sr-border-strong);background:#fff;font-weight:600;">
-                    <option value="0.85">0.85x</option>
-                    <option value="1" selected>1.0x</option>
-                    <option value="1.15">1.15x</option>
-                  </select>
-                </label>
-                <label style="display:flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;">
-                  <input id="kf-sr-auto-tts" type="checkbox" checked />
-                  <span>Tự đọc khi cứu đúng</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div class="sr-settings-footer">
-            <button id="kf-sr-btn-restart" type="button" class="kf-sr-btn-soft">Chơi lại</button>
-            <button id="kf-sr-btn-save-settings" type="button" class="kf-sr-btn-primary">Lưu cài đặt</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. Ngăn Chẩn đoán thu gọn -->
-      <details class="kf-sr-shell" style="margin-top:8px;padding:6px 12px;font-size:11px;">
-        <summary style="cursor:pointer;font-weight:700;color:var(--sr-text-muted);">
-          🔧 Chẩn đoán kỹ thuật & Thẻ bỏ qua an toàn (Thu gọn)
-        </summary>
-        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--sr-border-soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--sr-text-muted);">
-          <span id="kf-sr-diag-cache">Giọng sẽ được tải trước khi chơi</span>
-          <span>Đã lọc bỏ an toàn: <strong id="kf-sr-diag-skipped">${deckPrep.skipped.length}</strong> thẻ (không khớp ranh giới từ trong example)</span>
-          <span id="kf-sr-diag-pace">Nhịp cuối phiên: Tiêu chuẩn (850ms)</span>
-        </div>
-      </details>
+      <span id="kf-sr-diag-cache" hidden></span>
     `;
 
     const nativeShell=stageContainer.querySelector('.cb-shell, .td-study-board');
     const gameHost=nativeShell?.parentElement||stageContainer;
     if(nativeShell){nativeShell.classList.add('kf-sr-native-hidden');gameHost.insertBefore(wrapper,nativeShell);}else gameHost.prepend(wrapper);
-    const controller=new AbortController();
-    wrapper.querySelector('#kf-sr-btn-fullscreen').addEventListener('click',()=>{const full=wrapper.classList.toggle('sr-is-fullscreen');wrapper.querySelector('#kf-sr-btn-fullscreen').textContent=full?'↙ Thu nhỏ':'⛶ Phóng to';if(full)setPaused(true,'Đã phóng to. Bấm Tiếp tục khi sẵn sàng.');});
+    const controller = new AbortController();
+    const fullscreenButton = wrapper.querySelector('#kf-sr-btn-fullscreen');
+    function setFullscreen(expanded) {
+      wrapper.classList.toggle('sr-is-fullscreen', expanded);
+      if (expanded) document.body.append(wrapper);
+      else if (nativeShell) gameHost.insertBefore(wrapper, nativeShell);
+      else gameHost.prepend(wrapper);
+      fullscreenButton.textContent = expanded ? 'Thu nhỏ' : 'Phóng to';
+      fullscreenButton.setAttribute('aria-pressed', String(expanded));
+      if (!state.paused && state.phase !== 'ended') setPaused(true);
+      else fullscreenButton.focus();
+    }
+    fullscreenButton.addEventListener('click', () => {
+      setFullscreen(!wrapper.classList.contains('sr-is-fullscreen'));
+    });
 
     // Tham chiếu phần tử
-    function updateCoverage(){const n=deckPrep.valid.filter(x=>x.clozeReady).length;wrapper.querySelector('#kf-sr-coverage').textContent=n+' câu điền cụm · '+deckPrep.valid.length+' câu nhớ toàn văn';}
-    updateCoverage();
+    const clozeCount = deckPrep.valid.filter(item => item.clozeReady).length;
+    wrapper.querySelector('#kf-sr-coverage').textContent = deckPrep.valid.length
+      ? `${clozeCount} câu điền cụm · ${deckPrep.valid.length} câu để luyện nhớ`
+      : 'Bộ từ này chưa có câu ví dụ để chơi.';
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const elStage = wrapper.querySelector('#kf-sr-stage');
     const elCard = wrapper.querySelector('#kf-sr-card');
     const elTopic = wrapper.querySelector('#kf-sr-topic');
@@ -948,13 +576,26 @@
     const elSettingsModal = wrapper.querySelector('#kf-sr-settings-modal');
     const elVoiceSelect = wrapper.querySelector('#kf-sr-voice-select');
     const elDiagCache = wrapper.querySelector('#kf-sr-diag-cache');
-    const elDiagPace = wrapper.querySelector('#kf-sr-diag-pace');
+    const elShell = wrapper.querySelector('.kf-sr-shell');
+    const elTimer = wrapper.querySelector('#kf-sr-timer');
+    const elTimeFill = wrapper.querySelector('#kf-sr-time-fill');
+    const elProgress = wrapper.querySelector('#kf-sr-progress');
+    const elStreak = wrapper.querySelector('#kf-sr-streak');
+    const elResume = wrapper.querySelector('#kf-sr-btn-resume');
+    const elPauseButton = wrapper.querySelector('#kf-sr-btn-pause');
+    const elStart = wrapper.querySelector('#kf-sr-btn-restart');
+    const elSave = wrapper.querySelector('#kf-sr-btn-save-settings');
+    const elCloseSettings = wrapper.querySelector('#kf-sr-btn-close-settings');
+    const elLivesSelect = wrapper.querySelector('#kf-sr-lives-select');
+    wrapper.querySelector('#kf-sr-auto-tts').checked = autoReadOnRescue;
+    wrapper.querySelector('#kf-sr-tts-rate').value = String(ttsRate);
 
     const state = {
       mounted: true,
       total:0,completed:new Set(),hadError:false, geometry:{stage:500,card:180},perf:{frames:0,gaps:0,max:0,total:0,reported:0},
       themeIdx: 0,
       difficulty: 'easy',
+      selectedDifficulty: 'easy',
       speedMultiplier: 1.0,
       initialLives: 3,
       infiniteLives: false,
@@ -1049,29 +690,36 @@
       wrapper.querySelector('#kf-sr-pause-speed').value = String(state.speedMultiplier);
       wrapper.querySelector('#kf-sr-pause-speed-lbl').textContent = `${state.speedMultiplier.toFixed(1)}x`;
 
-      elLives.textContent = state.infiniteLives ? '∞' : (state.lives > 0 ? '❤️'.repeat(state.lives) : '💔 0');
-      wrapper.querySelector('#kf-sr-inf-lbl').textContent = state.infiniteLives ? 'Bật' : 'Tắt';
+      wrapper.dataset.srPhase = state.phase;
+      elLives.textContent = state.infiniteLives ? '∞' : String(state.lives);
+      elStreak.textContent = String(state.streak);
       elRescued.textContent = String(state.rescuedCount);
-      elTotal.textContent = String(state.phase==='ready'?deckPrep.valid.filter(x=>state.difficulty==='hard'||x.clozeReady).length:state.total);
-      const remaining = state.queue.length + (state.currentItem && state.phase === 'falling' ? 1 : 0);
-      elQueue.textContent = state.phase==='ready'?'sẵn sàng':String(remaining);
-      elDiagPace.textContent = remaining <= 3 ? 'Nhịp cuối phiên: Nhanh (320ms)' : 'Nhịp cuối phiên: Tiêu chuẩn (850ms)';
+      const ready = state.phase === 'ready';
+      const total = ready ? (state.difficulty === 'hard' ? deckPrep.valid.length : clozeCount) : state.total;
+      elTotal.textContent = String(total);
+      elProgress.style.transform = `scaleX(${total ? state.rescuedCount / total : 0})`;
+      elQueue.textContent = ready ? '' : `Còn ${total - state.rescuedCount} câu`;
+      elTimer.classList.toggle('kf-sr-hidden', ready || state.phase === 'ended');
+      elPauseButton.disabled = ready || state.phase === 'ended';
+      elSave.hidden = ready || state.phase === 'ended' || state.selectedDifficulty !== state.difficulty;
+      elStart.disabled = !(state.selectedDifficulty === 'hard' ? deckPrep.valid.length : clozeCount);
+      elStart.textContent = ready ? 'Bắt đầu chơi →' : 'Chơi lại từ đầu →';
 
       wrapper.querySelectorAll('.kf-sr-diff-btn').forEach(btn => {
-        const active = btn.getAttribute('data-sr-diff') === state.difficulty;
+        const active = btn.dataset.srDiff === state.selectedDifficulty;
         btn.setAttribute('aria-pressed',String(active));
       });
 
       const hints = {
-        easy: 'Mức 1 (Dễ): Điền cụm từ còn thiếu.',
-        medium: 'Mức 2 (Vừa): Ẩn hoàn toàn cụm mục tiêu, tự nhớ và gõ lại.',
-        hard: 'Mức 3 (Khó): Xem nguyên câu ít giây rồi ẩn; gõ lại toàn bộ câu example.'
+        easy: 'Điền có gợi ý',
+        medium: 'Tự nhớ cụm',
+        hard: 'Nhớ cả câu'
       };
       elModeHint.textContent = hints[state.difficulty];
       elInput.placeholder =
         state.difficulty === 'hard'
-          ? 'Gõ lại toàn bộ câu example rồi nhấn Enter...'
-          : 'Gõ cụm từ còn thiếu rồi nhấn Enter...';
+          ? 'Gõ lại cả câu tiếng Anh…'
+          : 'Gõ cụm từ còn thiếu…';
     }
 
     function renderCardContent() {
@@ -1081,7 +729,7 @@
       elTopic.textContent = item.topic;
       elPos.textContent = item.partOfSpeech;
       elMeaning.textContent = `Nghĩa: ${item.definition}`;
-      elAllowance.textContent = `⏱ ${(state.fallDurationMs / 1000).toFixed(1)}s`;
+      updateClock();
 
       if (state.phase === 'rescued' || state.phase === 'missed-review') {
         elHardWrap.classList.add('kf-sr-hidden');
@@ -1121,10 +769,13 @@
       if (state.phase !== 'falling' || !state.currentItem || state.difficulty === 'hard') return;
       const preview = phraseInputPreview(elInput.value, state.currentItem.matchedText);
       const groups = elSentence.querySelectorAll('.sr-word-slots');
+      const firstLetter = state.difficulty === 'easy' ? stripMinorPunctuation(state.currentItem.matchedText)[0] : '';
       groups.forEach((group, i) => {
         Array.from(group.children).forEach((tile, j) => {
           const cell = preview.words[i]?.[j];
-          tile.textContent = cell?.character || '';
+          const hint = i === 0 && j === 0 ? firstLetter : '';
+          tile.textContent = cell?.character || hint || '';
+          tile.toggleAttribute('data-hint', !!hint && !cell?.character);
           tile.toggleAttribute('data-wrong', !!cell?.wrong);
           tile.toggleAttribute('data-filled', !!cell?.character);
         });
@@ -1137,13 +788,22 @@
       }
     }
 
+    function updateClock() {
+      const remaining = Math.max(0, state.fallDurationMs - state.fallElapsedMs);
+      const seconds = `${Math.ceil(remaining / 1000)} giây`;
+      if (elAllowance.textContent !== seconds) elAllowance.textContent = seconds;
+      elTimer.classList.toggle('is-urgent', remaining < 4500);
+      elTimeFill.style.transform = `scaleX(${remaining / Math.max(1, state.fallDurationMs)})`;
+    }
+
     function updateCardPos() {
       const sh = state.geometry.stage;
       const ch = state.geometry.card;
-      const maxY = Math.max(0, sh - ch - 90);
+      const maxY = Math.max(0, sh - ch - 65);
       const ratio = Math.min(1, Math.max(0, state.fallElapsedMs / Math.max(1, state.fallDurationMs)));
-      const y = 58 + ratio * maxY;
-      elCard.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`;
+      const y = 50 + (reducedMotion.matches ? 0 : ratio * maxY);
+      elCard.style.setProperty('--sr-fall', `${y.toFixed(1)}px`);
+      updateClock();
     }
 
     function clearTimer() {
@@ -1185,10 +845,12 @@
       elCard.style.visibility='visible';elInput.disabled = false;
       elInput.value = '';
       elInput.removeAttribute('aria-invalid');
-      elInputStatus.textContent='Nhập đúng phần còn thiếu · Enter để kiểm tra';
+      elInputStatus.textContent = state.difficulty === 'hard'
+        ? 'Gõ cả câu · Enter để kiểm tra'
+        : 'Gõ phần còn thiếu · Enter để kiểm tra';
       if (!state.paused) elInput.focus();
 
-      preloadUpcomingAudio([next, ...state.queue], elDiagCache);
+      preloadUpcomingAudio([next, ...state.queue.slice(0, 2)], elDiagCache);
       renderCardContent();
       updateCardPos();
       updateHud();
@@ -1208,8 +870,9 @@
       renderCardContent();
 
       elFeedbackBox.classList.remove('kf-sr-hidden');
-      elFeedbackText.style.color = '#15803d';
-      elFeedbackText.textContent=needsRepeat?"✓ Đã sửa đúng! Câu sẽ quay lại sau vài lượt để nhớ chắc hơn.":`✓ Chính xác! Đã cứu cụm "${state.currentItem.matchedText}".`;
+      elFeedbackText.textContent = needsRepeat
+        ? '✓ Đã sửa đúng. Câu này sẽ quay lại để luyện thêm.'
+        : '✓ Chính xác! Đã cứu câu.';
       elBtnNextMiss.textContent='Câu tiếp theo →';elBtnNextMiss.classList.remove('kf-sr-hidden');
 
       if (autoReadOnRescue) {
@@ -1240,17 +903,14 @@
       renderCardContent();
 
       elFeedbackBox.classList.remove('kf-sr-hidden');
-      elFeedbackText.style.color = '#be123c';
-      elFeedbackText.textContent = `⚠ Chạm đáy! Đáp án: "${state.currentItem.matchedText}" (quay lại sau ${requeueIdx + 1} lượt).`;
-      elBtnNextMiss.textContent='Đã nhớ · Tiếp tục →';elBtnNextMiss.classList.remove('kf-sr-hidden');
+      elFeedbackText.textContent = !state.infiniteLives && state.lives === 0
+        ? 'Hết giờ. Xem lại đáp án trước khi xem kết quả.'
+        : 'Hết giờ. Xem đáp án, câu này sẽ quay lại để luyện thêm.';
+      elBtnNextMiss.textContent = !state.infiniteLives && state.lives === 0 ? 'Xem kết quả →' : 'Câu tiếp theo →';
+      elBtnNextMiss.classList.remove('kf-sr-hidden');
       updateHud();
 
-      if (!state.infiniteLives && state.lives <= 0) {
-        clearTimer();
-        state.transitionTimerId = setTimeout(() => {
-          if (state.mounted&&!state.paused) finishSession(false);
-        }, 1300);
-      }
+      elBtnNextMiss.focus();
     }
 
     function finishSession(completed) {
@@ -1259,29 +919,31 @@
       state.phase = 'ended';
       elInput.disabled = true;
       elEndTitle.textContent = completed
-        ? '🎉 Hoàn thành xuất sắc phiên Cứu từ!'
-        : '💔 Hết mạng — Hãy thử lại nhé!';
+        ? 'Đã cứu hết các câu'
+        : 'Đã hết mạng';
       elEndRescued.textContent = `${state.rescuedCount}/${state.total}`;
       elEndMissed.textContent = String(state.missedCount);
       elEndStreak.textContent = String(state.bestStreak);
       elEndOverlay.classList.remove('kf-sr-hidden');
       updateHud();
+      wrapper.querySelector('#kf-sr-btn-play-again').focus();
     }
 
     function setPaused(flag, reason = '') {
       if (state.phase === 'ended') return;
       state.paused = Boolean(flag);
-      const pauseBtn = wrapper.querySelector('#kf-sr-btn-pause');
       if (state.paused) {
         clearTimer();
         cancelCurrentSpeech();
         elPauseReason.textContent =
           reason || 'Thời gian và chuyển động đã dừng. Bấm Tiếp tục chơi khi bạn sẵn sàng.';
         elPauseOverlay.classList.remove('kf-sr-hidden');
-        if (pauseBtn) pauseBtn.textContent = '▶ Tiếp tục';
+        wrapper.querySelector('#kf-sr-pause-title').textContent = 'Đang tạm dừng';
+        elPauseButton.textContent = 'Tiếp tục';
+        elResume.focus();
       } else {
         elPauseOverlay.classList.add('kf-sr-hidden');
-        if (pauseBtn) pauseBtn.textContent = '⏸ Tạm dừng';
+        elPauseButton.textContent = 'Tạm dừng';
         state.lastFrameTime = performance.now();
         if(!state.infiniteLives&&state.lives<=0){finishSession(false);return;}
         if (state.phase === 'rescued'&&!autoReadOnRescue) {
@@ -1308,6 +970,8 @@
     }
 
     function startSession() {
+      state.difficulty = state.selectedDifficulty;
+      applySettings();
       clearTimer();
       cancelCurrentSpeech();
       state.perf={frames:0,gaps:0,max:0,total:0,reported:0};state.completed.clear();state.hadError=false;state.rescuedCount = 0;
@@ -1323,14 +987,14 @@
       elPauseOverlay.classList.add('kf-sr-hidden');
       elEndOverlay.classList.add('kf-sr-hidden');
       elSettingsModal.classList.add('kf-sr-hidden');
-      const pauseBtn = wrapper.querySelector('#kf-sr-btn-pause');
-      if (pauseBtn) pauseBtn.textContent = '⏸ Tạm dừng';
+      elShell.inert = false;
+      elPauseButton.textContent = 'Tạm dừng';
       state.lastFrameTime = performance.now();
       spawnNextCard();
     }
 
     function tick(now) {
-      if (!state.mounted || !document.body.contains(wrapper)) {
+      if (!state.mounted || !wrapper.isConnected || !gameHost.isConnected) {
         closeGame();
         return;
       }
@@ -1390,9 +1054,6 @@
         elInput.setAttribute('aria-invalid', 'true');
         if(elInput.value.trim()){state.hadError=true;state.streak=0;}
         elInputStatus.textContent = `✕ ${verdict.reason} Giữ nguyên phần đã gõ để sửa tiếp.`;
-        elInput.classList.remove('kf-sr-shake');
-        void elInput.offsetWidth;
-        elInput.classList.add('kf-sr-shake');
       }
     });
 
@@ -1431,7 +1092,7 @@
     });
 
     wrapper.querySelector('#kf-sr-btn-pause').addEventListener('click', () => setPaused(!state.paused));
-    wrapper.querySelector('#kf-sr-btn-resume').addEventListener('click', () => setPaused(false));
+    elResume.addEventListener('click', () => state.phase === 'ready' ? openSettings() : setPaused(false));
     wrapper.querySelector('#kf-sr-btn-restart-overlay').addEventListener('click', startSession);
     wrapper.querySelector('#kf-sr-btn-restart').addEventListener('click', startSession);
     wrapper.querySelector('#kf-sr-btn-play-again').addEventListener('click', startSession);
@@ -1441,47 +1102,48 @@
     });
 
     // Cài đặt: mở tạm dừng ngay; đóng/lưu giữ nguyên tạm dừng cho đến khi bấm Tiếp tục
-    wrapper.querySelector('#kf-sr-btn-settings').addEventListener('click', () => {
-      setPaused(true, 'Đã tạm dừng khi mở Cài đặt. Bấm "▶ Tiếp tục chơi" khi bạn sẵn sàng.');
+    function openSettings() {
+      if (state.phase !== 'ready' && state.phase !== 'ended') setPaused(true);
+      state.selectedDifficulty = state.difficulty;
+      elLivesSelect.value = state.infiniteLives ? 'infinite' : String(state.initialLives);
+      elShell.inert = true;
       elSettingsModal.classList.remove('kf-sr-hidden');
-    });
-    wrapper.querySelector('#kf-sr-btn-close-settings').addEventListener('click', () => {
+      updateHud();
+      elSettingsModal.querySelector('[aria-pressed="true"]')?.focus();
+    }
+
+    function closeSettings() {
       elSettingsModal.classList.add('kf-sr-hidden');
-    });
-    wrapper.querySelector('#kf-sr-btn-save-settings').addEventListener('click', () => {
-      const lv = wrapper.querySelector('#kf-sr-lives-select').value;
-      if (lv === 'infinite') {
-        state.infiniteLives = true;
-      } else {
-        state.infiniteLives = false;
-        state.initialLives = Number(lv) || 3;
-        state.lives = state.initialLives;
+      elShell.inert = false;
+      state.selectedDifficulty = state.difficulty;
+      if (state.phase === 'ended') wrapper.querySelector('#kf-sr-btn-play-again').focus();
+      else elResume.focus();
+    }
+
+    function applySettings() {
+      const lives = elLivesSelect.value;
+      state.infiniteLives = lives === 'infinite';
+      if (!state.infiniteLives) {
+        const limit = Number(lives);
+        if (limit !== state.initialLives) state.lives = limit;
+        state.initialLives = limit;
       }
-      ttsRate=Number(wrapper.querySelector('#kf-sr-tts-rate').value)||1;cancelCurrentSpeech();
+      ttsRate = Number(wrapper.querySelector('#kf-sr-tts-rate').value) || 1;
       autoReadOnRescue = wrapper.querySelector('#kf-sr-auto-tts').checked;
-      elSettingsModal.classList.add('kf-sr-hidden');
-      preloadUpcomingAudio([state.currentItem, ...state.queue].filter(Boolean), elDiagCache);
+      cancelCurrentSpeech();
+    }
+
+    wrapper.querySelector('#kf-sr-btn-settings').addEventListener('click', openSettings);
+    elCloseSettings.addEventListener('click', closeSettings);
+    elSave.addEventListener('click', () => {
+      applySettings();
+      closeSettings();
       updateHud();
     });
 
     wrapper.querySelectorAll('.kf-sr-diff-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const d = btn.getAttribute('data-sr-diff');
-        if (!d || d === state.difficulty) return;
-        if(d!=='hard'&&state.currentItem&&!state.currentItem.clozeReady){elInputStatus.textContent='Câu này chỉ dùng được ở Nhớ cả câu. Bấm Bắt đầu / chơi lại để đổi mức.';return;}
-        state.difficulty = d;
-        if (state.currentItem && state.phase === 'falling') {
-          state.fallDurationMs = computeFallDurationMs(state.currentItem, state.difficulty, state.speedMultiplier);
-          if (state.difficulty === 'hard') {
-            state.hardPreviewTotalMs = computeHardPreviewDurationMs(state.currentItem);
-            state.hardPreviewRemainingMs = state.hardPreviewTotalMs;
-            elHardWrap.classList.remove('kf-sr-hidden');
-          } else {
-            state.hardPreviewRemainingMs = 0;
-            elHardWrap.classList.add('kf-sr-hidden');
-          }
-          renderCardContent();
-        }
+        state.selectedDifficulty = btn.dataset.srDiff;
         updateHud();
       });
     });
@@ -1493,19 +1155,12 @@
       if (state.currentItem) {
         state.fallDurationMs = computeFallDurationMs(state.currentItem, state.difficulty, state.speedMultiplier);
         state.fallElapsedMs = ratio * state.fallDurationMs;
-        elAllowance.textContent = `⏱ ${(state.fallDurationMs / 1000).toFixed(1)}s`;
+        updateClock();
       }
       updateHud();
     };
     wrapper.querySelector('#kf-sr-set-speed').addEventListener('input', onSpeedInput);
     wrapper.querySelector('#kf-sr-pause-speed').addEventListener('input', onSpeedInput);
-
-    wrapper.querySelector('#kf-sr-btn-infinite').addEventListener('click', () => {
-      state.infiniteLives = !state.infiniteLives;
-      wrapper.querySelector('#kf-sr-lives-select').value = state.infiniteLives ? 'infinite' : String(state.initialLives);
-      if (!state.infiniteLives && state.lives <= 0) state.lives = state.initialLives;
-      updateHud();
-    });
 
     // Tích hợp giọng đọc gốc của trang (#voice-dialog / KVoice) + speechSynthesis
     function syncVoicesList() {
@@ -1527,7 +1182,10 @@
       });
 
       elVoiceSelect.value = useSiteKVoice ? '__kvoice__' : (selectedVoiceURI || '__kvoice__');
-      if(!availableVoices.length){wrapper.querySelector('#kf-sr-btn-open-native-voice').parentElement.append(wrapper.querySelector('#kf-sr-btn-test-voice'));elVoiceSelect.parentElement.classList.add('kf-sr-hidden');}
+      const voicePreview = wrapper.querySelector('.sr-voice-preview');
+      const testVoice = wrapper.querySelector('#kf-sr-btn-test-voice');
+      (availableVoices.length ? voicePreview : wrapper.querySelector('.sr-voice-header')).append(testVoice);
+      voicePreview.classList.toggle('kf-sr-hidden', !availableVoices.length);
       wrapper.querySelector('#kf-sr-tts-rate').closest('label').classList.toggle('kf-sr-hidden',useSiteKVoice);
     }
     syncVoicesList();wrapper.querySelector('#kf-sr-tts-rate').disabled=useSiteKVoice;
@@ -1543,7 +1201,7 @@
         selectedVoiceURI = elVoiceSelect.value;
       }
       wrapper.querySelector('#kf-sr-tts-rate').disabled=useSiteKVoice;wrapper.querySelector('#kf-sr-tts-rate').closest('label').classList.toggle('kf-sr-hidden',useSiteKVoice);cancelCurrentSpeech();audioCache.clear();
-      preloadUpcomingAudio([state.currentItem, ...state.queue].filter(Boolean), elDiagCache);
+      preloadUpcomingAudio([state.currentItem, ...state.queue.slice(0, 3)].filter(Boolean), elDiagCache);
     });
 
     wrapper.querySelector('#kf-sr-btn-test-voice').addEventListener('click', () => {
@@ -1568,14 +1226,23 @@
     function closeGame(){if(!state.mounted)return;state.mounted=false;clearTimer();cancelAnimationFrame(state.rafId);cancelCurrentSpeech();controller.abort();resize.disconnect();window.speechSynthesis?.removeEventListener?.('voiceschanged',syncVoicesList);nativeShell?.classList.remove('kf-sr-native-hidden');wrapper.remove();if(activeGameClose===closeGame)activeGameClose=null;}
     activeGameClose=closeGame;
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mounted&&!state.paused&&state.phase!=='ended')setPaused(true,'Tạm dừng khi chuyển tab.');},{signal:controller.signal});
-    document.addEventListener('change',e=>{if(e.target.closest?.('#voice-dialog')){cancelCurrentSpeech();audioCache.clear();setTimeout(()=>{if(state.mounted)preloadUpcomingAudio([state.currentItem,...state.queue].filter(Boolean),elDiagCache);},0);}},{signal:controller.signal});
-    document.getElementById('voice-dialog')?.addEventListener('close',()=>{cancelCurrentSpeech();preloadUpcomingAudio([state.currentItem,...state.queue].filter(Boolean),elDiagCache);},{signal:controller.signal});
+    document.addEventListener('change',e=>{if(e.target.closest?.('#voice-dialog')){cancelCurrentSpeech();audioCache.clear();setTimeout(()=>{if(state.mounted)preloadUpcomingAudio([state.currentItem,...state.queue.slice(0, 3)].filter(Boolean),elDiagCache);},0);}},{signal:controller.signal});
+    document.getElementById('voice-dialog')?.addEventListener('close',()=>{cancelCurrentSpeech();preloadUpcomingAudio([state.currentItem,...state.queue.slice(0, 3)].filter(Boolean),elDiagCache);},{signal:controller.signal});
     window.addEventListener('pagehide',closeGame,{signal:controller.signal});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('#voice-dialog[open]')){if(!elSettingsModal.classList.contains('kf-sr-hidden'))elSettingsModal.classList.add('kf-sr-hidden');else if(!state.paused)setPaused(true);}},{signal:controller.signal});
-    wrapper.querySelector('#kf-sr-btn-resume').addEventListener('click',()=>{if(state.phase==='ready')startSession();});
-    wrapper.querySelector('#kf-sr-btn-restart').textContent='Bắt đầu chơi →';
-    elPauseOverlay.classList.remove('kf-sr-hidden');elPauseReason.textContent='Chọn mức khó rồi bấm Bắt đầu chơi.';wrapper.querySelector('#kf-sr-btn-resume').textContent='Bắt đầu chơi';
-    elSettingsModal.classList.remove('kf-sr-hidden');elCard.style.visibility='hidden';elInput.disabled=true;updateHud();
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || document.querySelector('#voice-dialog[open]')) return;
+      if (!elSettingsModal.classList.contains('kf-sr-hidden')) closeSettings();
+      else if (wrapper.classList.contains('sr-is-fullscreen')) setFullscreen(false);
+      else if (!state.paused && state.phase !== 'ended') setPaused(true);
+    }, {signal:controller.signal});
+    elPauseOverlay.classList.remove('kf-sr-hidden');
+    wrapper.querySelector('#kf-sr-pause-title').textContent = 'Sẵn sàng chơi?';
+    elPauseReason.textContent = 'Chọn mức độ và tốc độ để bắt đầu.';
+    elResume.textContent = 'Chọn cách chơi →';
+    elCard.style.visibility = 'hidden';
+    elInput.disabled = true;
+    updateHud();
+    openSettings();
     state.rafId = requestAnimationFrame(tick);
   }
 
@@ -1594,14 +1261,15 @@
     if (!isBlastPicker) return;
 
     nativeGrid.style.gridTemplateColumns='repeat(auto-fit,minmax(240px,1fr))';
-    const card=document.createElement('button');
-    card.type='button';card.id='kf-sr-mode-card';card.className='kf-sr-mode-launcher-card';
-    card.innerHTML=`<span class="cb-mode-visual sr-mode-visual" aria-hidden="true"><span class="sr-mini-sentence">A little effort<br>can <em>make a difference.</em></span><i>cứu câu</i></span><b>Cứu từ · Nhớ câu</b><small>Ghi nhớ trong ngữ cảnh</small><p>Điền cụm từ còn thiếu trong câu ví dụ. Thử thách hơn với chế độ nhớ cả câu.</p><span id="kf-sr-launch-btn" class="cb-mode-enter">Chọn chế độ →</span>`;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.id = 'kf-sr-mode-card';
+    card.className = 'kf-sr-mode-launcher-card';
+    card.innerHTML=`<span class="cb-mode-visual sr-mode-visual" aria-hidden="true"><span class="sr-mini-sentence">Small changes can<br><em>make a difference.</em></span></span><b>Cứu từ · Nhớ câu</b><small>Ghi nhớ trong ngữ cảnh</small><p>Điền cụm từ còn thiếu trong câu ví dụ. Thử thách hơn với chế độ nhớ cả câu.</p><span id="kf-sr-launch-btn" class="cb-mode-enter">Chọn chế độ →</span>`;
     nativeGrid.appendChild(card);
     card.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();mountSentenceRescueGame(stage).catch(err=>{console.error(err);card.querySelector('p').textContent='Chưa mở được game. Tải lại trang để thử lại.';});});
   }
 
-  injectStyles();
   const observer = new MutationObserver(() => {
     tryInjectModeCardIntoStage();
   });
