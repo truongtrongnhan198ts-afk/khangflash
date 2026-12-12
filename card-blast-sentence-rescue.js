@@ -2,7 +2,7 @@
   'use strict';
 
   if (typeof window === 'undefined' || location.pathname.startsWith('/admin')) return;
-  const MODULE_VERSION = '20261212-rescue-studio';
+  const MODULE_VERSION = '20261212-rescue-layout';
   let activeGameClose=null, mountSerial=0;
   if (window.KFCardBlastSentenceRescue?.version === MODULE_VERSION) return;
 
@@ -386,20 +386,24 @@
         <header class="kf-sr-header">
           <button id="kf-sr-btn-back" class="kf-sr-btn-soft" type="button">← Đổi cách chơi</button>
           <h2>Cứu từ <span>·</span> Nhớ câu</h2>
+        </header>
+        <aside class="sr-hud" aria-label="Tiến độ phiên chơi">
+          <div class="sr-mode-status"><strong id="kf-sr-mode-hint"></strong><span id="kf-sr-queue"></span></div>
+          <div class="sr-score">
+            <span>Câu đã cứu</span><strong><b id="kf-sr-rescued">0</b><span class="sr-total"> / <span id="kf-sr-total">0</span></span></strong>
+            <div class="sr-progress" aria-hidden="true"><i id="kf-sr-progress"></i></div>
+          </div>
+          <div class="sr-stats">
+            <div><span>Chuỗi đúng</span><strong id="kf-sr-streak">0</strong></div>
+            <div><span>Mạng còn</span><strong id="kf-sr-lives">3</strong></div>
+          </div>
           <div class="sr-actions">
             <button id="kf-sr-btn-pause" class="kf-sr-btn-soft" type="button">Tạm dừng</button>
             <button id="kf-sr-btn-theme" class="kf-sr-btn-soft" type="button">Màu <span id="kf-sr-theme-name">Mint</span></button>
             <button id="kf-sr-btn-fullscreen" class="kf-sr-btn-soft" type="button" aria-pressed="false">Phóng to</button>
             <button id="kf-sr-btn-settings" class="kf-sr-btn-soft" type="button">Cài đặt</button>
           </div>
-        </header>
-        <div class="sr-hud" aria-label="Tiến độ phiên chơi">
-          <div><span>Câu đã cứu</span><strong><b id="kf-sr-rescued">0</b><span class="sr-total"> / <span id="kf-sr-total">0</span></span></strong></div>
-          <div><span>Chuỗi đúng</span><strong id="kf-sr-streak">0</strong></div>
-          <div><span>Mạng còn</span><strong id="kf-sr-lives">3</strong></div>
-          <div class="sr-mode-status"><span id="kf-sr-mode-hint"></span><span id="kf-sr-queue"></span></div>
-          <div class="sr-progress" aria-hidden="true"><i id="kf-sr-progress"></i></div>
-        </div>
+        </aside>
         <section id="kf-sr-stage" class="kf-sr-stage" aria-label="Sân chơi">
           <div class="sr-timer kf-sr-hidden" id="kf-sr-timer">
             <span>Thời gian còn</span>
