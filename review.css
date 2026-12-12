@@ -4,3 +4,14 @@ body.theme-light .review-page{color:#1d2330}body.theme-light .review-back,body.t
 @media(max-width:600px){body[data-page="due"] .hub-main{padding:18px 14px 30px}.review-heading{align-items:flex-start;flex-direction:column;gap:20px;margin-top:23px}.review-heading h1{font-size:28px}.review-description{font-size:14px}.review-practice{font-size:14px;padding:14px 18px}.review-tabs{gap:8px}.review-tab{padding:10px 11px;font-size:13px;gap:6px;border-radius:14px}.review-tab svg{width:16px;height:16px}.review-tab span{margin-left:0;font-size:11px;padding:0 5px}.review-table-wrap{border-radius:20px}.review-table th,.review-table td{padding:16px 12px}.review-table th{font-size:10px}.review-table th:first-child{width:45%}.review-table th:last-child{width:72px}.review-table td{font-size:14px;line-height:22px}.review-word{gap:8px}.review-word strong{font-size:16px;line-height:22px}.review-word small{font-size:10px}.review-sound{width:30px;height:32px;border-radius:10px}.review-sound svg{width:17px;height:17px}.review-type{min-width:32px;padding:3px 5px;font-size:11px;line-height:18px}dialog.review-mode-dialog{margin:16px auto;max-height:calc(100dvh - 32px);border-radius:26px}.review-modal-header{padding:22px}.review-mode-grid{padding:16px;gap:12px}.review-mode{padding:16px 12px;min-height:167px;border-radius:21px}.review-mode strong{font-size:17px}.review-mode small{font-size:13px}.review-mode-badge{top:9px;right:8px;font-size:9px;padding:3px 6px}.review-mode-icon{width:46px;height:46px;margin-top:8px}}
 
 .review-duration{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:0 24px 20px}.review-duration label{font-weight:700}.review-duration select{padding:10px;border-radius:10px;max-width:100%;background:var(--card,#fff);color:var(--ink,#1b1d22)}.review-duration small{flex-basis:100%;color:var(--muted,#687080)}.review-session-note{font-size:13px;line-height:1.6;color:var(--muted,#687080);margin:16px 0}
+
+.review-table th:first-child { width: 52%; }
+.review-word small:empty { display: none; }
+.review-example { display: block; margin-top: 4px; color: #aeb9ca; font-size: 13px; line-height: 1.5; }
+.review-example > span:first-child { font-weight: 700; }
+body.theme-light .review-example { color: #4d5c6e; }
+@media (max-width: 600px) {
+  .review-table th:first-child { width: 49%; }
+  .review-table th, .review-table td { padding: 12px 8px; }
+  .review-example { font-size: 12px; }
+}
