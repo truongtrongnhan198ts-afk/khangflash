@@ -13,6 +13,7 @@ const decks=[
 const el=id=>document.getElementById('speaking-'+id);
 let clip=null, grading=null, attempt=null;
 let feedbackSession=null;
+let savedAttempts=[];
 const audioLimit=3*1024*1024;
 const fileTypes={wav:'audio/wav',mp3:'audio/mpeg',webm:'audio/webm'};
 const extensions={'audio/wav':'wav','audio/mpeg':'mp3','audio/webm':'webm','audio/mp4':'m4a','audio/ogg':'ogg'};
@@ -44,6 +45,8 @@ async function refreshHistory(){
  try{
   const entries=await historyRequest('readonly',store=>store.getAll());
   entries.sort((a,b)=>b.createdAt-a.createdAt);
+  savedAttempts=entries;
+  updateTopicProgress();
   el('history-status').textContent=entries.length?'':'Chưa có bản thu đã lưu.';
   el('history').replaceChildren(...entries.map(entry=>{
    const item=node('li','');
@@ -51,12 +54,7 @@ async function refreshHistory(){
    const open=node('button','Mở bản thu');open.type='button';
    open.onclick=()=>{
     if(busy())return;
-    const previousDeck=decks.find(d=>d[0]===entry.part&&d[1]===entry.topic&&d[entry.index+2]===entry.question);
-    if(!previousDeck){el('history-status').textContent='Không tìm thấy câu hỏi của bản thu.';return;}
-    deck=previousDeck;index=entry.index;question();
-    showClip(entry);
-    if(entry.result)renderResult(entry.result);
-    el('practice').hidden=false;el('practice').focus();el('practice').scrollIntoView({block:'start'});
+    if(!savedQuestion(entry))el('history-status').textContent='Không tìm thấy câu hỏi của bản thu.';
    };
    const backup=node('button','Xuất audio và kết quả');backup.type='button';
    backup.onclick=()=>exportAttempt(entry).catch(()=>{el('history-status').textContent='Chưa xuất được bản thu.';});
@@ -105,16 +103,17 @@ function list(){
   const card=node('article','');card.className='speaking-deck';
   const button=node('button','Luyện chủ đề');button.type='button';
   button.setAttribute('aria-label','Luyện chủ đề '+d[1]);
-  button.onclick=()=>{if(busy())return;deck=d;index=0;question();el('practice').hidden=false;el('practice').focus();el('practice').scrollIntoView({block:'start'});};
+  button.onclick=()=>{if(!busy())openQuestion(d,0);};
   card.append(node('small','PART '+d[0]),node('h3',d[1]),node('p',d[0]===2?'1 phút chuẩn bị · 2 phút nói':'3 câu hỏi luyện nói'),button);
   return card;
  }));
 }
 function busy(){return requesting||!!recorder;}
 function buttons(){
- el('record').disabled=busy()||!canRecord;
- el('file').disabled=busy();
+ el('record').disabled=busy()||!!grading||!canRecord;
+ el('file').disabled=busy()||!!grading;
  el('stop').disabled=recorder?.state!=='recording';
+ el('hear-question').disabled=busy()||!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function';
  el('prev').disabled=busy()||index===0;
  el('next').disabled=busy()||deck[0]===2||index===deck.length-3;
  el('grade').disabled=busy()||!clip||!!grading;
@@ -126,6 +125,8 @@ function clearClip(){
  el('grade').disabled=true;
  el('grade-status').textContent='';
  el('result').replaceChildren();
+ el('result').hidden=true;
+ el('result').setAttribute('aria-busy','false');
  if(recordingUrl)URL.revokeObjectURL(recordingUrl);
  recordingUrl=null;
  el('audio').removeAttribute('src');el('audio').hidden=true;
@@ -155,23 +156,156 @@ function begin(seconds,label){
   }
  },250);
 }
+const tips={
+ 1:'Trả lời trực tiếp, rồi thêm lý do hoặc ví dụ ngắn từ trải nghiệm của bạn.',
+ 2:'Dùng phút chuẩn bị để ghi vài từ khóa. Kể theo trình tự và giải thích vì sao trải nghiệm đó đáng nhớ.',
+ 3:'Nêu quan điểm, giải thích lý do rồi dùng một ví dụ hoặc xem xét một góc nhìn khác.'
+};
+function savedQuestion(entry){
+ const item=decks.find(item=>item[0]===entry.part&&item[1]===entry.topic&&item[entry.index+2]===entry.question);
+ if(!item)return false;
+ openQuestion(item,entry.index);
+ showClip(entry);
+ if(entry.result)renderResult(entry.result);
+ return true;
+}
+function updateTopicProgress(){
+ if(!deck)return;
+ const entries=savedAttempts.filter(entry=>entry.part===deck[0]&&entry.topic===deck[1]);
+ const recorded=new Set(entries.map(entry=>entry.index)).size;
+ const graded=new Set(entries.filter(entry=>entry.result).map(entry=>entry.index)).size;
+ el('topic-progress').textContent=recorded+'/'+questionCount(deck)+' câu đã thu · '+graded+' câu đã chấm';
+ el('topic-summary').disabled=!recorded;
+ if(el('session').hidden)return;
+ el('session-list').replaceChildren(...Array.from({length:questionCount(deck)},(_,number)=>{
+  const entry=entries.find(entry=>entry.index===number&&entry.result)||entries.find(entry=>entry.index===number);
+  const row=node('li','');
+  const result=entry?.result;
+  const label=result
+   ? Number.isFinite(result.overall_band)?'Band '+result.overall_band.toFixed(1):'Có nhận xét'
+   : entry?'Đã thu · Chưa chấm':'Chưa thu';
+  const question=node('strong',deck[number+2]);
+  question.lang='en';
+  row.append(question,node('span',label));
+  if(entry){
+   const open=node('button',result?'Mở kết quả':'Mở bản thu');
+   open.type='button';
+   open.onclick=()=>{if(!busy())savedQuestion(entry);};
+   row.append(open);
+  }
+  return row;
+ }));
+}
+function hearQuestion(){
+ if(!deck||busy()||!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function')return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(deck[index+2]);
+ utterance.lang='en-GB';
+ window.speechSynthesis.speak(utterance);
+}
+el('hear-question').disabled=!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function';
+el('autoplay').disabled=el('hear-question').disabled;
+el('hear-question').onclick=hearQuestion;
+el('topic-summary').onclick=()=>{
+ const session=el('session');
+ session.hidden=!session.hidden;
+ el('topic-summary').setAttribute('aria-expanded',String(!session.hidden));
+ if(!session.hidden){
+  updateTopicProgress();
+  el('session-title').focus();
+ }
+};
+
+const deckKey = item => item[0]+'-'+item[1].toLowerCase().replaceAll(' ','-');
+const questionCount = item => item[0]===2 ? 1 : item.length-2;
+function showView(item, number=0, updateURL=true, focus=true){
+ if(busy())return;
+ window.speechSynthesis?.cancel();
+ if(item){
+  deck=item;index=number;question();
+  if(updateURL&&el('autoplay').checked)hearQuestion();
+ }else if(deck){
+  clearClip();resetTimer();deck=null;
+ }
+ el('library').hidden=!!item;
+ el('practice').hidden=!item;
+ if(updateURL){
+  const url=new URL(location.href);
+  if(item){
+   url.searchParams.set('topic',deckKey(item));
+   url.searchParams.set('question',String(number+1));
+  }else{
+   url.searchParams.delete('topic');
+   url.searchParams.delete('question');
+  }
+  url.hash='';
+  if(url.href!==location.href)history.pushState(null,'',url);
+ }
+ if(focus){
+  const panel=item?el('practice'):document.getElementById('library-title');
+  if(!item)panel.tabIndex=-1;
+  panel.focus({preventScroll:true});
+  panel.scrollIntoView({block:'start'});
+ }
+}
+function openQuestion(item,number,focus=true){showView(item,number,true,focus);}
+function readView(){
+ const params=new URLSearchParams(location.search);
+ const item=decks.find(entry=>deckKey(entry)===params.get('topic'));
+ const number=Number(params.get('question'));
+ const position=item&&Number.isInteger(number)&&number>0&&number<=questionCount(item)?number-1:0;
+ // A result link changes only the fragment and must keep the current recording.
+ if(item===deck&&(!item||position===index))return;
+ showView(item,position,false,false);
+}
+for(const id of ['back','library-link']){
+ el(id).onclick=event=>{event.preventDefault();showView(null);};
+}
+window.addEventListener('popstate',readView);
+
 function question(){
  clearClip();resetTimer();
+ el('session').hidden=true;
+ el('topic-summary').setAttribute('aria-expanded','false');
  el('position').textContent='PART '+deck[0]+(deck[0]===2?' · CUE CARD':' · CÂU '+(index+1)+' / '+(deck.length-2));
  el('topic').textContent=deck[1];el('question').textContent=deck[index+2];
+ el('guide').textContent=tips[deck[0]];
+ updateTopicProgress();
  el('cues').replaceChildren(...(deck[0]===2?deck[3].map(c=>node('li',c)):[]));
+ const questionNav=el('question-nav');
+ const count=questionCount(deck);
+ questionNav.hidden=count===1;
+ questionNav.replaceChildren(...Array.from({length:count},(_,number)=>{
+  const button=node('button','Câu '+(number+1));
+  button.type='button';
+  if(number===index)button.setAttribute('aria-current','true');
+  button.onclick=()=>{if(number!==index&&!busy()){
+   openQuestion(deck,number,false);
+   questionNav.children[number].focus();
+  }};
+  return button;
+ }));
  el('status').textContent=canRecord?'':'Trình duyệt này chưa hỗ trợ thu âm trên trang.';
  buttons();
 }
 const canRecord=!!navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function';
 el('record').onclick=async()=>{
  if(busy()||!canRecord)return;
+ window.speechSynthesis?.cancel();
  requesting=true;buttons();let stream;
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:true});
   const capture=new MediaRecorder(stream),parts=[];
+  const startedAt=Date.now();
+  let recordingClock;
+  function updateRecordingTime(){
+   const seconds=Math.floor((Date.now()-startedAt)/1000);
+   el('record').textContent='Đang thu · '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+  }
   capture.ondataavailable=event=>{if(event.data.size)parts.push(event.data);};
   capture.onstop=()=>{
+   clearInterval(recordingClock);
+   el('record').textContent='Thu âm';
    stream.getTracks().forEach(track=>track.stop());recorder=null;
    if(parts.length){
     const type=capture.mimeType||parts[0].type;
@@ -180,6 +314,8 @@ el('record').onclick=async()=>{
    buttons();
   };
   capture.start();recorder=capture;
+  updateRecordingTime();
+  recordingClock=setInterval(updateRecordingTime,250);
   el('status').textContent='Đang thu âm. Bấm Dừng thu khi bạn trả lời xong.';
  }catch{
   stream?.getTracks().forEach(track=>track.stop());
@@ -202,12 +338,13 @@ el('timer').onclick=()=>{
  if(timerEnd||el('timer').textContent==='Đặt lại đồng hồ'){resetTimer();return;}
  begin(deck[0]===2?60:45,deck[0]===2?'Chuẩn bị':'Thời gian luyện');
 };
-el('prev').onclick=()=>{if(index&&!busy()){index--;question();}};
-el('next').onclick=()=>{if(deck[0]!==2&&index<deck.length-3&&!busy()){index++;question();}};
+el('prev').onclick=()=>{if(index&&!busy())openQuestion(deck,index-1);};
+el('next').onclick=()=>{if(deck[0]!==2&&index<deck.length-3&&!busy())openQuestion(deck,index+1);};
 el('part').onchange=list;el('search').oninput=list;
 window.addEventListener('pagehide',()=>{if(recorder?.state==='recording')recorder.stop();feedbackSession?.controller.abort();});
 list();
 refreshHistory();
+readView();
 
 function encodeAudio(blob){
  return new Promise((resolve,reject)=>{
@@ -293,7 +430,9 @@ el('grade').onclick=async()=>{
  const question=[entry.question,...Array.from(el('cues').children,item=>item.textContent)].join(' ');
  grading=request;buttons();clearFeedback();el('result').replaceChildren();
  el('grade').textContent='Chấm bản thu bằng AI';
- el('grade-status').textContent='Đang chấm bản thu…';
+ el('result').hidden=true;
+ el('result').setAttribute('aria-busy','true');
+ el('grade-status').textContent='Đang nghe bản thu và đối chiếu bốn tiêu chí…';
  try{
   const recording=await inspectRecording(selected,true);
   if(request.signal.aborted)return;
@@ -304,6 +443,9 @@ el('grade').onclick=async()=>{
    durationSec:recording?.durationSec,pauseCount:recording?.pauseCount,maxPauseMs:recording?.maxPauseMs},request.signal);
   if(grading!==request)return;
   renderResult(value);
+  const heading=document.getElementById('sp-results-title');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start'});
   entry.result=value;
   await saveAttempt(entry);
  }catch(error){
@@ -312,7 +454,7 @@ el('grade').onclick=async()=>{
    el('grade').textContent='Thử chấm lại';
   }
  }finally{
-  if(grading===request){grading=null;buttons();}
+  if(grading===request){grading=null;el('result').setAttribute('aria-busy','false');buttons();}
  }
 };
 
@@ -331,6 +473,7 @@ function clearFeedback(){
  feedbackSession?.controller.abort();
  feedbackSession=null;
  el('coach').hidden=true;
+ el('coach').open=false;
  el('chat-history').replaceChildren();
  el('chat-message').value='';
  el('chat-status').textContent='';
@@ -341,18 +484,31 @@ const correctionSeverity={major:'Ưu tiên sửa',moderate:'Nên sửa',minor:'D
 
 function correctionCard(correction,signal){
  const card=node('article','');
- const label=correctionSeverity[correction.severity];
- card.append(node('h4',[label,correction.spoken||'Câu cần luyện'].filter(Boolean).join(' · ')),node('p',correction.explanation_vi||correction.issue||''),
-  node('p','Câu gợi ý: '+correction.upgrade));
+ card.className='sp-correction';
+ const categories={grammar:'Ngữ pháp',vocabulary:'Từ vựng',pronunciation:'Phát âm',fluency:'Trôi chảy',coherence:'Mạch lạc'};
+ const labels=node('small',[correctionSeverity[correction.severity],categories[correction.category]].filter(Boolean).join(' · '));
+ const title=node('h4',correction.issue||'Câu cần luyện');
+ const comparison=node('div','');
+ comparison.className='sp-comparison';
+ comparison.append(englishExample('Bạn đã nói',correction.spoken),englishExample('Cách nói gợi ý',correction.upgrade));
+ card.append(labels,title,comparison);
+ if(correction.explanation_vi)card.append(node('p',correction.explanation_vi));
  const toggle=node('button','Nói lại câu này');toggle.type='button';
- const controls=node('div','');controls.hidden=true;
+ const controls=node('div','');controls.className='sp-retry-controls';controls.hidden=true;
  const status=node('p','');status.setAttribute('role','status');
  const input=node('input','');input.type='file';input.accept='.wav,.mp3,.webm';input.setAttribute('aria-label','Chọn audio luyện lại');
  const record=node('button','Thu âm câu này');record.type='button';record.disabled=!canRecord;
- const stop=node('button','Dừng và chấm');stop.type='button';stop.disabled=true;
+ const send=node('button','Chấm lại bằng AI');send.type='button';send.disabled=true;
+ let retryAudio=null;
+ function readyAudio(audio){
+  retryAudio=audio;send.disabled=!audio.size;
+  status.textContent=audio.size?'Bản thu đã sẵn sàng. Bấm Chấm lại bằng AI để gửi tới Gemini.':'Bản thu không có dữ liệu.';
+ }
+ send.onclick=()=>{if(retryAudio)submitAudio(retryAudio);};
+ const stop=node('button','Dừng thu câu này');stop.type='button';stop.disabled=true;
  let capture=null;
  async function submitAudio(audio){
-  input.disabled=true;record.disabled=true;
+  input.disabled=true;record.disabled=true;send.disabled=true;
   status.textContent='Đang chấm câu luyện lại…';
   try{
    if(!audio.size||audio.size>audioLimit)throw Error('Chọn bản thu có dữ liệu và không vượt 3 MB.');
@@ -365,18 +521,18 @@ function correctionCard(correction,signal){
    if(verdict.heard)status.append(node('br',''),node('span','Lần đầu: '+correction.spoken),node('br',''),node('span','Lần nói lại: '+verdict.heard));
    if(verdict.next_tip_vi)status.append(node('span',' '+verdict.next_tip_vi));
   }catch(error){if(!signal.aborted)status.textContent=error.message;}
-  finally{input.disabled=false;record.disabled=!canRecord;}
+  finally{input.disabled=false;record.disabled=!canRecord;send.disabled=!retryAudio?.size;}
  }
  input.onchange=()=>{
   const file=input.files[0];input.value='';
   if(!file)return;
   const format=fileTypes[file.name.split('.').pop().toLowerCase()];
   if(!format){status.textContent='Chọn file WAV, MP3 hoặc WebM.';return;}
-  submitAudio(file.slice(0,file.size,format));
+  readyAudio(file.slice(0,file.size,format));
  };
  record.onclick=async()=>{
   let stream;
-  input.disabled=true;record.disabled=true;
+  input.disabled=true;record.disabled=true;send.disabled=true;
   try{
    stream=await navigator.mediaDevices.getUserMedia({audio:true});
    const release=()=>stream.getTracks().forEach(track=>track.stop());
@@ -389,12 +545,18 @@ function correctionCard(correction,signal){
    capture.onstop=()=>{
     const type=capture.mimeType||chunks[0]?.type;
     release();signal.removeEventListener('abort',abort);capture=null;stop.disabled=true;
-    if(!signal.aborted)submitAudio(new Blob(chunks,{type}));
+    if(!signal.aborted){
+     readyAudio(new Blob(chunks,{type}));
+     input.disabled=false;record.disabled=!canRecord;
+    }
    };
    capture.start();stop.disabled=false;status.textContent='Đang thu câu luyện lại…';
   }catch{
    stream?.getTracks().forEach(track=>track.stop());
-   if(!signal.aborted){status.textContent='Chưa mở được mic. Bạn có thể chọn file audio.';record.disabled=false;input.disabled=false;}
+   if(!signal.aborted){
+    status.textContent='Chưa mở được mic. Bạn có thể chọn file audio.';
+    record.disabled=false;input.disabled=false;send.disabled=!retryAudio?.size;
+   }
   }
  };
  stop.onclick=()=>{if(capture?.state==='recording'){stop.disabled=true;capture.stop();}};
@@ -403,7 +565,7 @@ function correctionCard(correction,signal){
   controls.hidden=!controls.hidden;
   toggle.setAttribute('aria-expanded',String(!controls.hidden));
  };
- controls.append(record,stop,input,status);
+ controls.append(record,stop,input,send,status);
  card.append(toggle,controls);
  return card;
 }
@@ -469,6 +631,8 @@ function renderEvidence(id,evidence,signal){
 
 function annotatedTranscript(transcript, anchors){
  const paragraph=node('p','');
+ paragraph.className='sp-transcript-text';
+ paragraph.lang='en';
  const lower=transcript.toLowerCase();
  const ranges=anchors.map(({quote,target})=>{
   const start=lower.indexOf(quote.toLowerCase());
@@ -488,58 +652,130 @@ function annotatedTranscript(transcript, anchors){
  return paragraph;
 }
 
+function panel(id,title){
+ const section=node('section','');
+ section.id=id;
+ section.className='sp-panel';
+ const heading=node('h3',title);
+ heading.id=id+'-title';
+ section.setAttribute('aria-labelledby',heading.id);
+ section.append(heading);
+ return section;
+}
+
+function englishExample(label,text){
+ const block=node('div','');
+ const body=node('p',text||'');
+ body.lang='en';
+ block.append(node('h4',label),body);
+ return block;
+}
+
 function renderResult(value){
  clearFeedback();
  const question=[attempt.question,...Array.from(el('cues').children,item=>item.textContent)].join(' ');
  feedbackSession={question,evaluation:value,history:[],controller:new AbortController()};
  el('coach').hidden=false;
- const heading=Number.isFinite(value.overall_band)?'Band ước tính · '+value.overall_band.toFixed(1):'Nhận xét cho câu này';
- const result=[node('h3',heading)];
- if(value.assessment_note)result.push(node('p',value.assessment_note));
- if(value.relevance==='off_topic'&&Number.isFinite(value.overall_band)){
-  result.push(node('p','Quy tắc luyện tập KhangFlash: bài lạc đề có band tối đa 4.5.'));
- }
+
+ const summary=panel('sp-results','Kết quả câu trả lời');
+ summary.classList.add('sp-summary');
+ const heading=summary.firstElementChild;
+ heading.tabIndex=-1;
+ const hasBand=Number.isFinite(value.overall_band);
+ const band=node('div','');
+ band.className='sp-band';
+ band.append(node('span','Band luyện tập ước tính'),node('strong',hasBand?value.overall_band.toFixed(1):'Chưa đủ dữ liệu'));
+ summary.append(band);
  if(relevanceLabels[value.relevance]){
-  result.push(node('p',relevanceLabels[value.relevance]+(value.relevance_reason?' · '+value.relevance_reason:'')));
+  summary.append(node('p',relevanceLabels[value.relevance]+(value.relevance_reason?' · '+value.relevance_reason:'')));
  }
+ if(value.assessment_note)summary.append(node('p',value.assessment_note));
+ if(value.relevance==='off_topic'&&hasBand){
+  summary.append(node('p','Quy tắc luyện tập KhangFlash giới hạn bài lạc đề ở band 4.5.'));
+ }
+ const metrics=value.speech_metrics||{};
+ const metricValues=[
+  ['Số từ',metrics.word_count],
+  ['Từ/phút',metrics.words_per_minute ?? metrics.wpm],
+  ['Từ đệm',metrics.filler_count]
+ ].filter(([,count])=>Number.isFinite(count));
+ if(metricValues.length){
+  const row=node('dl','');
+  row.className='sp-metrics';
+  for(const [label,count] of metricValues){
+   const cell=node('div','');
+   cell.append(node('dt',label),node('dd',String(count)));
+   row.append(cell);
+  }
+  summary.append(row);
+ }
+
+ const breakdown=panel('sp-criteria','Nhận xét theo tiêu chí');
+ const scoreGrid=node('div','');
+ scoreGrid.className='sp-criteria-grid';
  const anchors=[];
+ for(const [id,label] of Object.entries(criteria)){
+  const score=value.scores?.[id];
+  if(!score)continue;
+  const card=node('article','');
+  card.className='sp-criterion';
+  card.id='sp-criterion-'+id;
+  const points=node('strong',Number.isFinite(score.band)?score.band.toFixed(1):'Chưa đủ căn cứ');
+  points.className='sp-score';
+  card.append(node('h4',label),points,node('p',score.feedback));
+  if(typeof score.evidence==='string'&&score.evidence){
+   const evidence=renderEvidence(id,score.evidence,feedbackSession.controller.signal);
+   evidence.className='sp-evidence';
+   card.append(evidence);
+   if(id==='lexical_resource'||id==='grammatical_range_accuracy'){
+    anchors.push({quote:score.evidence,target:card.id});
+   }
+  }
+  scoreGrid.append(card);
+ }
+ breakdown.append(scoreGrid);
+
+ const transcript=panel('sp-transcript','Bản chép lời');
  if(value.relevance_evidence){
   const drift=node('p','Đoạn lệch trọng tâm: “'+value.relevance_evidence+'”');
   drift.id='speaking-relevance-evidence';
-  anchors.push({quote:value.relevance_evidence,target:drift.id});
-  result.push(drift);
+  anchors.unshift({quote:value.relevance_evidence,target:drift.id});
+  summary.append(drift);
  }
- if(value.refocus_opener)result.push(node('h4','Quay lại đề gốc'),node('p',value.refocus_opener));
  const corrections=Array.isArray(value.corrections)?value.corrections.filter(item=>item?.upgrade):[];
- if(corrections.length){
-  const cards=corrections.map((item,index)=>{
-   const card=correctionCard(item,feedbackSession.controller.signal);
-   card.id='speaking-correction-'+index;
-   if(item.spoken)anchors.push({quote:item.spoken,target:card.id});
-   return card;
-  });
-  result.push(node('h3','Sửa lỗi và luyện lại'),...cards);
+ const review=corrections.length?panel('sp-review','Ưu tiên sửa và luyện lại'):null;
+ for(const [number,item] of corrections.entries()){
+  const card=correctionCard(item,feedbackSession.controller.signal);
+  card.id='speaking-correction-'+number;
+  if(item.spoken)anchors.unshift({quote:item.spoken,target:card.id});
+  review.append(card);
  }
- for(const [id,label] of Object.entries(criteria)){
-  const score=value.scores[id];
-  const band=Number.isFinite(score.band)?score.band:'Chưa đủ căn cứ';
-  result.push(node('h4',label+' · '+band),node('p',score.feedback));
-  if(typeof score.evidence==='string'&&score.evidence)result.push(renderEvidence(id,score.evidence,feedbackSession.controller.signal));
+ transcript.append(annotatedTranscript(value.transcript||'',anchors));
+
+ const models=[
+  ['Quay lại đúng trọng tâm',value.refocus_opener],
+  ['Sửa tối thiểu',value.minimal_rewrite],
+  ['Diễn đạt tự nhiên hơn',value.paraphrase,value.paraphrase_note_vi],
+  ['Câu mẫu phát triển ý',value.model_answer],
+  ['Câu hỏi luyện tiếp',value.examiner_followup]
+ ].filter(([,text])=>typeof text==='string'&&text.trim());
+ const examples=models.length?panel('sp-models','Luyện nói lại'):null;
+ for(const [label,text,detail] of models){
+  const example=englishExample(label,text);
+  if(detail)example.append(node('p',detail));
+  examples.append(example);
  }
- result.push(node('h4','Bản chép lời'),annotatedTranscript(value.transcript||'',anchors));
- if(value.minimal_rewrite){
-  const minimal=node('p',value.minimal_rewrite);minimal.lang='en';
-  result.push(node('h4','Sửa tối thiểu'),minimal);
+
+ const sections=[breakdown,transcript,review,examples].filter(Boolean);
+ const navigation=node('nav','');
+ navigation.className='sp-result-nav';
+ navigation.setAttribute('aria-label','Nội dung kết quả');
+ for(const section of sections){
+  const link=node('a',section.firstElementChild.textContent);
+  link.href='#'+section.id;
+  navigation.append(link);
  }
- if(typeof value.paraphrase==='string'&&value.paraphrase){
-  const paraphrase=node('p',value.paraphrase);paraphrase.lang='en';
-  result.push(node('h4','Diễn đạt nâng cao · mục tiêu 8.5–9.0'),paraphrase);
-  if(value.paraphrase_note_vi)result.push(node('p',value.paraphrase_note_vi));
- }
- if(value.examiner_followup){
-  const followup=node('p',value.examiner_followup);followup.lang='en';
-  result.push(node('h4','Câu hỏi luyện tiếp'),followup);
- }
- if(value.model_answer)result.push(node('h4','Câu mẫu phát triển ý'),node('p',value.model_answer));
- el('result').replaceChildren(...result);el('grade-status').textContent='Đã chấm xong.';
+ el('result').replaceChildren(summary,navigation,...sections);
+ el('result').hidden=false;
+ el('grade-status').textContent='Đã chấm xong.';
 }

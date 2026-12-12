@@ -6,71 +6,100 @@
   <title>IELTS Speaking · KhangFlash</title>
   <link rel="stylesheet" href="/hub.css">
   <link rel="stylesheet" href="/tid-layout.css?v=335-compact-login">
-  <link rel="stylesheet" href="/ielts-speaking.css?v=20261129-feedback">
   <link rel="stylesheet" href="/workspace-style.css?v=20261212-bright-fast">
-  <script defer src="/shell.js?v=20261212-bright-fast"></script><script defer src="/speaking-menu.js?v=20261126-ai-repair1"></script>
-  <script defer src="/ielts-speaking.js?v=20261129-feedback"></script>
+  <link rel="stylesheet" href="/ielts-speaking.css?v=speaking-studio1">
+  <script defer src="/shell.js?v=20261212-bright-fast"></script>
+  <script defer src="/ielts-speaking.js?v=speaking-studio1"></script>
 </head>
 <body class="tid-dash dark" data-page="ielts-speaking">
   <aside id="sidebar" class="sidebar"></aside>
   <main class="hub-main speaking-main">
     <div class="speaking-layout">
       <header class="speaking-hero">
-        <p class="speaking-kicker">KHANGFLASH / LUYỆN NÓI</p>
         <h1>IELTS Speaking</h1>
-        <p>Chọn đề, luyện theo thời gian và nghe lại câu trả lời của bạn.</p>
-        <a href="#speaking-library">Chọn đề luyện <span aria-hidden="true">↓</span></a>
+        <p>Luyện từng câu, nghe lại bản thu và sửa lỗi theo bốn tiêu chí IELTS.</p>
+        <nav aria-label="IELTS Speaking"><a id="speaking-library-link" href="#speaking-library">Thư viện đề</a><a href="#speaking-history-title">Bản thu của bạn</a></nav>
       </header>
       <section id="speaking-library" aria-labelledby="library-title">
-        <h2 id="library-title">Thư viện đề luyện</h2>
-        <div class="speaking-filters">
-          <label for="speaking-part">Phần thi</label>
-          <select id="speaking-part"><option value="all">Tất cả</option><option value="1">Part 1 · Câu hỏi cá nhân</option><option value="2">Part 2 · Nói theo cue card</option><option value="3">Part 3 · Thảo luận</option></select>
-          <label for="speaking-search">Tìm chủ đề</label>
-          <input id="speaking-search" type="search" placeholder="Ví dụ: technology">
+        <div class="sp-library-header">
+          <div><h2 id="library-title">Thư viện đề luyện</h2><p id="speaking-count" aria-live="polite"></p></div>
+          <div class="speaking-filters">
+            <label for="speaking-part">Phần thi
+              <select id="speaking-part"><option value="all">Tất cả</option><option value="1">Part 1 · Câu hỏi cá nhân</option><option value="2">Part 2 · Cue card</option><option value="3">Part 3 · Thảo luận</option></select>
+            </label>
+            <label for="speaking-search">Tìm chủ đề
+              <input id="speaking-search" type="search" placeholder="Ví dụ: technology">
+            </label>
+          </div>
         </div>
-        <p id="speaking-count" aria-live="polite"></p>
         <div id="speaking-decks" class="speaking-decks"></div>
       </section>
-      <section id="speaking-practice" class="speaking-practice" tabindex="-1" hidden>
-        <a href="#speaking-library">← Về thư viện</a>
-        <p id="speaking-position" class="speaking-kicker"></p>
-        <h2 id="speaking-topic"></h2>
-        <p id="speaking-question" lang="en"></p>
-        <ul id="speaking-cues" lang="en"></ul>
-        <div class="speaking-tools">
-          <div><span id="speaking-clock-label">Thời gian</span><strong id="speaking-clock" role="timer" aria-labelledby="speaking-clock-label">00:00</strong></div>
-          <button id="speaking-timer" type="button">Bắt đầu tính giờ</button>
-          <button id="speaking-record" type="button">Thu âm</button>
-          <button id="speaking-stop" type="button" disabled>Dừng thu</button>
-        </div>
-        <label for="speaking-file">Chọn file audio (WAV, MP3, WebM · tối đa 3 MB)</label>
-        <input id="speaking-file" type="file" accept=".wav,.mp3,.webm,audio/wav,audio/mpeg,audio/webm">
-        <p id="speaking-status" role="status"></p>
-        <audio id="speaking-audio" controls hidden></audio>
-        <a id="speaking-download" hidden>Tải bản thu</a>
-        <div class="speaking-assessment">
-          <button id="speaking-grade" type="button" disabled>Chấm bản thu bằng AI</button>
-          <p>Chỉ khi bấm chấm, bản thu mới được gửi đến Gemini. Kết quả là band luyện tập ước tính.</p>
-          <p id="speaking-grade-status" role="status"></p>
-          <div id="speaking-result" aria-live="polite"></div>
-          <section id="speaking-coach" aria-labelledby="speaking-coach-title" hidden>
-            <h3 id="speaking-coach-title">Hỏi đáp trực tiếp với Giám Khảo AI</h3>
-            <div id="speaking-chat-history" role="log" aria-live="polite"></div>
-            <form id="speaking-chat-form">
-              <label for="speaking-chat-message">Câu hỏi về bài nói của bạn</label>
-              <textarea id="speaking-chat-message" rows="3" maxlength="1000" required></textarea>
-              <button id="speaking-chat-send" type="submit">Gửi câu hỏi</button>
-            </form>
-            <p id="speaking-chat-status" role="status"></p>
+      <section id="speaking-practice" class="sp-studio" tabindex="-1" hidden>
+        <header class="sp-studio-header">
+          <a id="speaking-back" href="#speaking-library">← Về thư viện</a>
+          <div class="speaking-step">
+            <p id="speaking-topic-progress" aria-live="polite"></p>
+            <button id="speaking-topic-summary" aria-controls="speaking-session" aria-expanded="false" type="button" disabled>Tổng kết chủ đề</button>
+            <button id="speaking-prev" type="button">← Câu trước</button>
+            <button id="speaking-next" type="button">Câu tiếp →</button>
+          </div>
+        </header>
+        <div class="sp-workbench">
+          <article class="sp-question">
+            <p id="speaking-position" class="speaking-kicker"></p>
+            <h2 id="speaking-topic"></h2>
+            <p id="speaking-question" lang="en"></p>
+            <ul id="speaking-cues" lang="en"></ul>
+            <div class="sp-question-audio">
+              <button id="speaking-hear-question" type="button">Nghe câu hỏi</button>
+              <label><input id="speaking-autoplay" type="checkbox"> Tự phát câu hỏi</label>
+            </div>
+            <details class="sp-guide"><summary>Hướng dẫn trả lời</summary><p id="speaking-guide"></p></details>
+            <nav id="speaking-question-nav" aria-label="Chọn câu trong chủ đề" hidden></nav>
+          </article>
+          <section class="sp-recorder" aria-labelledby="speaking-record-title">
+            <h3 id="speaking-record-title">Bản thu câu trả lời</h3>
+            <p class="sp-record-mode">Giám khảo Gemini · nghe bản thu</p>
+            <div class="sp-clock-box">
+              <div><span id="speaking-clock-label">Thời gian</span><strong id="speaking-clock" role="timer" aria-labelledby="speaking-clock-label">00:00</strong></div>
+              <button id="speaking-timer" type="button">Bắt đầu tính giờ</button>
+            </div>
+            <div class="sp-record-buttons">
+              <button id="speaking-record" class="sp-primary" type="button">Thu âm</button>
+              <button id="speaking-stop" type="button" disabled>Dừng thu</button>
+            </div>
+            <details class="sp-import">
+              <summary>Dùng file âm thanh</summary>
+              <label for="speaking-file">WAV, MP3 hoặc WebM · tối đa 3 MB</label>
+              <input id="speaking-file" type="file" accept=".wav,.mp3,.webm,audio/wav,audio/mpeg,audio/webm">
+            </details>
+            <p id="speaking-status" role="status"></p>
+            <div class="sp-audio-line">
+              <audio id="speaking-audio" controls preload="metadata" hidden></audio>
+              <a id="speaking-download" hidden>Tải bản thu</a>
+            </div>
+            <button id="speaking-grade" class="sp-primary" type="button" disabled>Chấm bản thu bằng AI</button>
+            <p class="sp-muted">Khi bạn bấm chấm, bản thu được gửi đến Gemini để nhận xét.</p>
+            <p id="speaking-grade-status" role="status"></p>
           </section>
         </div>
-        <div class="speaking-step">
-          <button id="speaking-prev" type="button">← Câu trước</button>
-          <button id="speaking-next" type="button">Câu tiếp →</button>
-        </div>
+        <section id="speaking-session" class="sp-panel" aria-labelledby="speaking-session-title" hidden>
+          <h3 id="speaking-session-title" tabindex="-1">Tổng kết chủ đề</h3>
+          <ol id="speaking-session-list"></ol>
+        </section>
+        <div id="speaking-result" aria-busy="false" hidden></div>
+        <details id="speaking-coach" class="sp-panel" hidden>
+          <summary>Hỏi giám khảo AI về kết quả</summary>
+          <div id="speaking-chat-history" role="log" aria-live="polite"></div>
+          <form id="speaking-chat-form">
+            <label for="speaking-chat-message">Câu hỏi về bài nói của bạn</label>
+            <textarea id="speaking-chat-message" rows="3" maxlength="1000" required></textarea>
+            <button id="speaking-chat-send" type="submit">Gửi câu hỏi</button>
+          </form>
+          <p id="speaking-chat-status" role="status"></p>
+        </details>
       </section>
-      <section class="speaking-practice" aria-labelledby="speaking-history-title">
+      <section class="sp-history sp-panel" aria-labelledby="speaking-history-title">
         <h2 id="speaking-history-title">Bản thu trên thiết bị</h2>
         <p id="speaking-history-status" role="status"></p>
         <ul id="speaking-history"></ul>
