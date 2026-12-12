@@ -28,3 +28,25 @@ const dailyPlanReady = ['schedule','dashboard'].includes(document.body.dataset.p
     .then(() => window.__KF_DAILY_PLAN_READY__)
   : Promise.resolve();
 dailyPlanReady.then(() => Promise.all([fetch('data.json').then(r=>r.json()),KStore.load(),window.TDUi?.ready,fetch('plan.json').then(r=>r.json()).then(async p=>{if(window.KPlan)await KPlan.load();window.studyPlan=window.KPlan?.effective(p)||p;})])).then(async([d,s])=>{library=d;stats=s;if(window.KPlan){try{window.studyPlan=await KPlan.ensureGoal(d,s);stats=KStore.get();}catch(err){console.error('90-day-plan',err);window.planUpdateError=err.message;}}selectedDay=s.today;render();KPractice.load().then(()=>{if(document.body.dataset.page==='history')PracticeHistory.mount();if(document.body.dataset.page==='schedule')AdaptiveStudy.load().then(()=>render()).catch(()=>{});}).catch(()=>{});let signature=JSON.stringify([s.today,s.settings,s.cards,s.activity,s.learningActivity,s.history]);KStore.onChange(next=>{if(!library)return;stats=next;const value=JSON.stringify([next.today,next.settings,next.cards,next.activity,next.learningActivity,next.history]);if(value===signature)return;signature=value;const key=d=>d.dataset.historyDate||d.dataset.completedDay||d.querySelector('summary')?.textContent.split('·')[0].trim();const opened=new Set([...document.querySelectorAll('#hub-content details[open]')].map(key));render();document.querySelectorAll('#hub-content details').forEach(d=>{if(opened.has(key(d)))d.setAttribute('open','');});});}).catch(error=>{const signIn='/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname+location.search+location.hash);document.getElementById('hub-content').innerHTML=error.status===401?`<div class="empty-hub"><h2>Kết nối lại tài khoản</h2><p>Trang chưa nhận được phiên đăng nhập trong trình duyệt này. Nếu bạn đã đăng nhập ChatGPT, hãy kết nối lại để tải tiến độ đã lưu.</p><a class="hub-button" href="${he(signIn)}" target="_top">Kết nối bằng ChatGPT</a> <button class="hub-button" onclick="location.reload()">Tôi đã đăng nhập · Thử lại</button></div>`:'<div class="empty-hub">Không tải được tiến độ. <button class="hub-button" onclick="location.reload()">Thử lại</button></div>';});
+
+
+if(['schedule','dashboard'].includes(document.body.dataset.page)){
+ let updatingProgress=false;
+ async function refreshCalendarProgress(){
+  if(document.hidden||!stats||updatingProgress||KStore.pending?.()||KPractice.hasPending?.())return;
+  updatingProgress=true;
+  try{await Promise.all([KStore.refresh(),KPractice.refresh()]);}
+  catch(error){console.warn('Chưa đồng bộ được tiến độ lịch học',error);}
+  finally{updatingProgress=false;}
+ }
+ document.addEventListener('visibilitychange',refreshCalendarProgress);
+ window.addEventListener('pageshow',event=>{if(event.persisted)void refreshCalendarProgress();});
+ window.addEventListener('storage',event=>{
+  if(['kf_vercel_study_v1','kf_vercel_practice_v1','kf_vercel_knowledge_v1'].includes(event.key))void refreshCalendarProgress();
+ });
+ setInterval(()=>{
+  const now=new Date();
+  const date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  if(stats&&date!==stats.today)void refreshCalendarProgress();
+ },30000);
+}
