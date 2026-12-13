@@ -1,6 +1,7 @@
 'use strict';
 window.KExampleExplain=(()=>{
  const cache=new Map(),pending=new Map(),revision='20261213-daily-translation-1000';let index,originalIndex;
+ const dailyPending=new Map();
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const placeholder=(sentence,fallback,cssClass='')=>sentence?`<div class="${esc(cssClass)}" data-example-explanation="${esc(sentence)}" data-example-fallback="${esc(JSON.stringify(fallback))}"></div>`:'';
  const paragraph=(label,text)=>text?`<p><strong>${label}</strong> ${esc(text)}</p>`:'';
@@ -126,12 +127,22 @@ window.KExampleExplain=(()=>{
   if(!pending.has(shard))pending.set(shard,readJSON(shard).catch(error=>{pending.delete(shard);throw error;}));
   return (await pending.get(shard))[id];
  }
+ async function dailyRow(id){
+  const group=Math.floor(parseInt(id[0],16)/4);
+  if(!dailyPending.has(group)){
+   dailyPending.set(group,readJSON('daily-'+group).catch(()=>{dailyPending.delete(group);return {};}));
+  }
+  return (await dailyPending.get(group))[id];
+ }
  async function lookup(sentence){
   if(cache.has(sentence))return cache.get(sentence);
-  const row=await rowById(await sentenceId(sentence));
-  if(!row)return;
-  if(row.en!==sentence)throw Error('Example mismatch');
-  cache.set(sentence,row);
+  const id=await sentenceId(sentence);
+  const base=await rowById(id);
+  if(base&&base.en!==sentence)throw Error('Example mismatch');
+  const addition=base?.translation?null:await dailyRow(id);
+  if(addition&&addition.en!==sentence)throw Error('Example mismatch');
+  const row=addition||base;
+  if(row)cache.set(sentence,row);
   return row;
  }
  async function lookupOriginal(sentence){
