@@ -1,6 +1,6 @@
 'use strict';
 window.KExampleExplain=(()=>{
- const cache=new Map(),pending=new Map(),revision='20261213-daily-translation-1000';let index,originalIndex;
+ const cache=new Map(),pending=new Map(),revision='20261213-daily-translation-1000r2';let index,originalIndex,dailyIndex;
  const dailyPending=new Map();
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const placeholder=(sentence,fallback,cssClass='')=>sentence?`<div class="${esc(cssClass)}" data-example-explanation="${esc(sentence)}" data-example-fallback="${esc(JSON.stringify(fallback))}"></div>`:'';
@@ -128,6 +128,8 @@ window.KExampleExplain=(()=>{
   return (await pending.get(shard))[id];
  }
  async function dailyRow(id){
+  dailyIndex??=readJSON('daily-example-index').then(ids=>new Set(ids)).catch(()=>{dailyIndex=undefined;return new Set();});
+  if(!(await dailyIndex).has(id))return;
   const group=Math.floor(parseInt(id[0],16)/4);
   if(!dailyPending.has(group)){
    dailyPending.set(group,readJSON('daily-'+group).catch(()=>{dailyPending.delete(group);return {};}));
@@ -137,11 +139,8 @@ window.KExampleExplain=(()=>{
  async function lookup(sentence){
   if(cache.has(sentence))return cache.get(sentence);
   const id=await sentenceId(sentence);
-  const base=await rowById(id);
-  if(base&&base.en!==sentence)throw Error('Example mismatch');
-  const addition=base?.translation?null:await dailyRow(id);
-  if(addition&&addition.en!==sentence)throw Error('Example mismatch');
-  const row=addition||base;
+  const row=await dailyRow(id)||await rowById(id);
+  if(row&&row.en!==sentence)throw Error('Example mismatch');
   if(row)cache.set(sentence,row);
   return row;
  }
