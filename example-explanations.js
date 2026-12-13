@@ -1,6 +1,6 @@
 'use strict';
 window.KExampleExplain=(()=>{
- const cache=new Map(),pending=new Map(),revision='20261213-daily-translation-2000';let index,originalIndex,dailyIndex;
+ const cache=new Map(),pending=new Map(),revision='20261213-daily-editorial-1000';let index,originalIndex,dailyIndex;
  const dailyPending=new Map();
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const placeholder=(sentence,fallback,cssClass='')=>sentence?`<div class="${esc(cssClass)}" data-example-explanation="${esc(sentence)}" data-example-fallback="${esc(JSON.stringify(fallback))}"></div>`:'';
@@ -110,7 +110,13 @@ window.KExampleExplain=(()=>{
    ? paragraph('Cần đối chiếu:',`Chưa xác định được vị trí của 「${x.term}」 trong ví dụ nên chưa thể phân tích cụm theo câu này.`):'';
   return translation+analysis+note+frame+unmatched;
  }
- function html(x,omitTranslation){return (omitTranslation?'':paragraph('Dịch nghĩa:',x.translation))+(x.chunks?.length?'<p><strong>Từ vựng & cụm từ:</strong></p><ul>'+x.chunks.map(c=>`<li><strong>${esc(c.phrase)}</strong>: ${esc(c.meaning)}</li>`).join('')+'</ul>':'')+paragraph('Hiểu câu:',x.note)+(x.structure?paragraph('Khung ứng dụng:',x.structure.frame)+'<p>'+esc(x.structure.why)+'</p><p><em>'+esc(x.structure.example)+'</em><br>'+esc(x.structure.translation)+'</p>':'');}
+ function practiceHTML(items){
+  if(!items?.length)return '';
+  return '<p><strong>Cụm hay đi cùng:</strong></p><ul>'+items.map(item=>
+   `<li><strong>${esc(item.phrase)}</strong>: ${esc(item.meaning)}<br><em lang="en">${esc(item.example)}</em><br>${esc(item.translation)}</li>`
+  ).join('')+'</ul>';
+ }
+ function html(x,omitTranslation){return (omitTranslation?'':paragraph('Dịch nghĩa:',x.translation))+(x.chunks?.length?'<p><strong>Từ vựng & cụm từ:</strong></p><ul>'+x.chunks.map(c=>`<li><strong>${esc(c.phrase)}</strong>: ${esc(c.meaning)}</li>`).join('')+'</ul>':'')+paragraph('Hiểu câu:',x.note)+paragraph('Dùng như thế nào?',x.usage)+practiceHTML(x.practice)+(x.structure?paragraph('Khung ứng dụng:',x.structure.frame)+'<p>'+esc(x.structure.why)+'</p><p><em>'+esc(x.structure.example)+'</em><br>'+esc(x.structure.translation)+'</p>':'');}
  async function sentenceId(sentence){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sentence));
   return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('').slice(0,24);
