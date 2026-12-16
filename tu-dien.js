@@ -228,8 +228,9 @@
     return detailShards.get(shardIdx);
   }
 
-  async function loadCollocShard(normalizedKey) {
-    const shard = fnv1a32(normalizedKey) % 32;
+  async function loadCollocShard(normalizedKey, cardId) {
+    const termShard = fnv1a32(normalizedKey) % 32;
+    const shard = window.KCardLanguageData?.shard(cardId, termShard) ?? termShard;
     if (!collocShards.has(shard)) {
       collocShards.set(
         shard,
@@ -245,7 +246,8 @@
           })
       );
     }
-    return collocShards.get(shard);
+    const rows = await collocShards.get(shard);
+    return {rows, sameShard: shard === termShard};
   }
 
   async function loadRelationShard(normalizedKey) {
@@ -727,12 +729,13 @@
     const body = document.getElementById('dict-colloc-body');
     if (!body) return;
     let items;
-    if (Array.isArray(activeSense.collocations) && activeSense.collocations.length) {
-      items = activeSense.collocations.map(parseCollocationItem).filter(Boolean);
+    const inline = window.KCardLanguageData?.collocations(activeSense.cardId) ?? activeSense.collocations;
+    if (Array.isArray(inline) && inline.length) {
+      items = inline.map(parseCollocationItem).filter(Boolean);
     } else {
-      const rows = await loadCollocShard(entry.key);
+      const {rows, sameShard} = await loadCollocShard(entry.key, activeSense.cardId);
       const byCard = rows?.['card:' + activeSense.cardId];
-      const byTerm = (entry.senses || []).length === 1 ? rows?.[entry.key] : null;
+      const byTerm = sameShard && (entry.senses || []).length === 1 ? rows?.[entry.key] : null;
       items = filterCollocations(byCard || byTerm || []);
     }
     if (seq !== lookupSeq || !body.isConnected) return;

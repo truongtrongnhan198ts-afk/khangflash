@@ -58,7 +58,7 @@ window.TDUi=(()=>{
  // Use the selected sense first; never borrow a structure from another variant.
  function usageText(card,variant){
   const candidates=[variant?.usagePattern,variant?.originalSource?.usagePattern,variant?.usage,variant?.originalSource?.usage,card?.usagePattern,card?.usage];
-  return candidates.find(value=>typeof value==='string'&&value.trim())?.trim()||'';
+  return candidates.find(value=>typeof value==='string'&&value.trim())?.trim()||window.KCardLanguageData?.usage(card?.id)||'';
  }
  const typeLabels={
   n:'Danh từ',noun:'Danh từ','noun phrase':'Cụm danh từ',v:'Động từ',verb:'Động từ','verb phrase':'Cụm động từ',
