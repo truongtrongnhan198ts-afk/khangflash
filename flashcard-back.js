@@ -129,28 +129,41 @@ window.KFlashcardBack = (() => {
     };
   }
 
+  function setFlipped(root, flipped) {
+    const panel = panels.get(root);
+    if (!panel) return false;
+    root.classList.toggle('kf-back-open', flipped);
+    for (const rating of panel.ratings) {
+      const {button, marker} = rating;
+      const interval = button.querySelector('[class~="text-[11px]"]');
+      if (flipped) {
+        if (interval) {
+          if (interval !== rating.interval || interval.textContent !== rating.backLabel) {
+            rating.interval = interval;
+            rating.label = interval.textContent;
+          }
+          const date = button.dataset.reviewDue?.split('-').reverse().slice(0, 2).join('/');
+          rating.backLabel = '(' + (date && Number(button.dataset.rating) >= 3
+            ? date : rating.label.replace(/\s*·\s*\d+$/, '')) + ')';
+          interval.textContent = rating.backLabel;
+        }
+        if (button.parentElement !== panel.ratingRow) panel.ratingRow.append(button);
+      } else {
+        if (interval && interval === rating.interval) interval.textContent = rating.label;
+        rating.interval = null;
+        if (marker.nextSibling !== button) marker.after(button);
+      }
+    }
+    return !flipped || panel.cardId != null;
+  }
+
   function render(root, card, options, usage, variant) {
     let panel = panels.get(root);
-    root.classList.toggle('kf-back-open', options.flipped);
-    if (!panel && !options.flipped) return;
     if (!panel) {
       panel = setup(root);
       panels.set(root, panel);
     }
-
-    for (const {button, marker} of panel.ratings) {
-      if (options.flipped) {
-        const interval = button.querySelector('[class~="text-[11px]"]');
-        if (interval) {
-          const label = interval.textContent.replace(/\s*·\s*\d+$/, '');
-          const date = button.dataset.reviewDue?.split('-').reverse().slice(0, 2).join('/');
-          interval.textContent = '(' + (date && Number(button.dataset.rating) >= 3 ? date : label) + ')';
-        }
-        panel.ratingRow.append(button);
-      }
-      else marker.after(button);
-    }
-    if (!options.flipped) return;
+    setFlipped(root, options.flipped);
     panel.exampleColumn.hidden = !options.example;
     const rich = !!variant?.secondExample;
     panel.speaker.dataset.exampleSentence = rich ? variant.example : '';
@@ -186,21 +199,29 @@ window.KFlashcardBack = (() => {
     panel.explanation.hidden = !analysis || analysis === usageHint;
     panel.explanationText.textContent = panel.explanation.hidden ? '' : analysis;
     const term = normalize(card.term);
+    const inline = variant?.collocations;
+    if (panel.cardId === card.id && panel.term === term && panel.inline === inline) return;
+    panel.cardId = card.id;
+    panel.term = term;
+    panel.inline = inline;
     panel.collocations.hidden = true;
     panel.list.replaceChildren();
     const request = {};
     panel.request = request;
 
     const draw = phrases => {
-      if (panel.request !== request || !root.classList.contains('kf-back-open')) return;
+      if (panel.request !== request) return;
       if (!Array.isArray(phrases) || !phrases.length) return;
       const nodes = phrases.map(renderCollocationNode).filter(Boolean);
       if (!nodes.length) return;
       panel.list.replaceChildren(...nodes);
       panel.collocations.hidden = false;
     };
-    if (variant?.collocations?.length) draw(variant.collocations);
-    else load(term).then(rows => draw(rows?.['card:' + card.id] ?? rows?.[term]));
+    if (inline?.length) draw(inline);
+    else load(term).then(rows => {
+      if (!rows && panel.request === request) panel.cardId = null;
+      draw(rows?.['card:' + card.id] ?? rows?.[term]);
+    });
   }
   // Fit the study frame without changing the layout of the practice games.
   let fittedRoot;
@@ -274,5 +295,5 @@ window.KFlashcardBack = (() => {
       measure();
     }
   }
-  return {render, fit, parseCollocationItem};
+  return {render, setFlipped, fit, parseCollocationItem};
 })();
