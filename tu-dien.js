@@ -170,11 +170,14 @@
           aliasToKey = new Map();
           for (let i = 0; i < rows.length; i++) {
             const row = rows[i];
-            const term = row[0] || '';
+            const originalTerm = row[0] || '';
+            const key = normalizeTerm(originalTerm);
+            const term = window.KExampleSourceEdits?.dictionaryTerm(key) || originalTerm;
             const def = row[1] || '';
             const pos = typeof row[2] === 'number' ? posTable[row[2]] || '' : row[2] || '';
-            const aliases = Array.isArray(row[3]) ? row[3] : null;
-            const key = normalizeTerm(term);
+            const aliases = term === originalTerm
+              ? (Array.isArray(row[3]) ? row[3] : null)
+              : [...new Set([...(row[3] || []), term])];
             const viNorm = normalizeVi(def);
             const aliasNorms = aliases ? aliases.map(normalizeTerm) : null;
             const rec = { term, def, pos, key, viNorm, aliases, aliasNorms };
@@ -856,7 +859,8 @@
       const shard = await loadDetailShard(shardIdx);
       if (seq !== lookupSeq) return;
 
-      const detail = shard[resolvedKey];
+      const originalDetail = shard[resolvedKey];
+      const detail = window.KExampleSourceEdits?.applyDictionary(resolvedKey, originalDetail) || originalDetail;
       if (!detail || !Array.isArray(detail.senses) || !detail.senses.length) {
         renderNotFound(displayQuery || meta.term);
         return;
