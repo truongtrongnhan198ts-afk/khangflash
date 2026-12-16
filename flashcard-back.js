@@ -38,10 +38,11 @@ window.KFlashcardBack = (() => {
     return li;
   }
 
-  function load(term) {
+  function load(term, cardId) {
     let hash = 2166136261;
     for (let i = 0; i < term.length; i++) hash = Math.imul(hash ^ term.charCodeAt(i), 16777619);
-    const shard = (hash >>> 0) % 32;
+    const termShard = (hash >>> 0) % 32;
+    const shard = window.KCardLanguageData?.shard(cardId, termShard) ?? termShard;
     if (!shards.has(shard)) {
       shards.set(shard, fetch('/flashcard-collocations/' + shard + '.json?v=3').then(response => {
         // GitHub web uploads may place the generated shards at the repository root.
@@ -54,7 +55,10 @@ window.KFlashcardBack = (() => {
         return null;
       }));
     }
-    return shards.get(shard);
+    return shards.get(shard).then(rows => {
+      if (!rows) return null;
+      return rows['card:' + cardId] ?? (shard === termShard ? rows[term] : undefined) ?? [];
+    });
   }
 
   function setup(root) {
@@ -198,7 +202,7 @@ window.KFlashcardBack = (() => {
     panel.explanation.hidden = !analysis || analysis === usageHint;
     panel.explanationText.textContent = panel.explanation.hidden ? '' : analysis;
     const term = normalize(card.term);
-    const inline = variant?.collocations;
+    const inline = window.KCardLanguageData?.collocations(card.id) ?? variant?.collocations;
     if (panel.cardId === card.id && panel.term === term && panel.inline === inline) return;
     panel.cardId = card.id;
     panel.term = term;
@@ -218,10 +222,10 @@ window.KFlashcardBack = (() => {
     };
     panel.pending = null;
     if (inline?.length) draw(inline);
-    else panel.pending = load(term).then(rows => {
+    else panel.pending = load(term, card.id).then(items => {
       if (panel.request !== request) return;
-      if (!rows) panel.cardId = null;
-      draw(rows?.['card:' + card.id] ?? rows?.[term]);
+      if (!items) panel.cardId = null;
+      draw(items);
     }).finally(() => {
       if (panel.request === request) panel.pending = null;
     });
