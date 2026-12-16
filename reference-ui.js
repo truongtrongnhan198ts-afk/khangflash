@@ -180,20 +180,63 @@ window.TDUi=(()=>{
   back.style.visibility=flipped?'visible':'hidden';
   back.style.pointerEvents=flipped?'auto':'none';
  }
+ const flipRequests=new WeakMap();
+ function setBackBusy(root,busy){
+  root.toggleAttribute('data-back-loading',busy);
+  let message=root.querySelector('[data-back-status]');
+  if(busy&&!message){
+   message=document.createElement('span');
+   message.dataset.backStatus='';
+   message.className='kf-back-status';
+   message.setAttribute('role','status');
+   root.querySelector('[data-td="front"]').append(message);
+   message.textContent='Đang chuẩn bị mặt sau…';
+  }
+  if(!busy)message?.remove();
+ }
+ function presentStudy(root,flipped){
+  const back=window.KFlashcardBack;
+  const loading=flipRequests.get(root);
+  if(loading)clearTimeout(loading.timer);
+  flipRequests.delete(root);
+  const show=()=>{
+   setBackBusy(root,false);
+   back?.setFlipped(root,flipped);
+   showStudyFace(root,flipped);
+   back?.fit(root);
+  };
+  if(!flipped){show();return;}
+  const explanation=root.querySelector('[data-example-explanation]');
+  const waits=[window.KExampleExplain?.prepare(explanation),back?.pending(root)].filter(Boolean);
+  if(!waits.length){show();return;}
+  back?.setFlipped(root,false);
+  showStudyFace(root,false);
+  setBackBusy(root,true);
+  const request={timer:null};
+  const finish=(timedOut=false)=>{
+   if(flipRequests.get(root)!==request)return;
+   flipRequests.delete(root);
+   clearTimeout(request.timer);
+   if(!root.isConnected)return;
+   if(timedOut){
+    window.KExampleExplain?.stopPreparing(explanation);
+    back?.stopPreparing(root);
+   }
+   show();
+  };
+  request.timer=setTimeout(()=>finish(true),2500);
+  flipRequests.set(root,request);
+  Promise.allSettled(waits).then(()=>finish());
+ }
  function flipStudy(mount,flipped){
   const root=mount?.querySelector('[data-study-mounted]');
-  if(!root||!window.KFlashcardBack?.setFlipped(root,flipped))return false;
-  showStudyFace(root,flipped);
-  if(flipped){
-   const failed=root.querySelector('[data-example-explanation][data-loaded="error"]');
-   if(failed){
-    delete failed.dataset.loaded;
-    window.KExampleExplain?.mount(root);
-   }
-  }
+  if(!root)return false;
+  const previous=root.querySelector('[data-example-explanation]');
+  if(flipped&&['error','timeout'].includes(previous?.dataset.loaded))delete previous.dataset.loaded;
+  presentStudy(root,flipped);
   return true;
  }
- function study(card,variant,o,mount){if(variant.secondExample&&o.frontMeaning)o={...o,frontMeaning:false};const reuse=!!mount?.querySelector('[data-study-mounted]');const root=reuse?mount:fragment('study');put(root,'term',o.frontMeaning?variant.definition:card.term);put(root,'meaning',o.frontMeaning?card.term:variant.definition);put(root,'ipa',o.ipa?(card.ipa||variant.ipa||window.KIPA?.peek(card.term,o.voice)?.text||'Đang tra phiên âm…'):'');put(root,'example',o.example?(exampleSentence(card,variant)||'Thẻ này chưa có câu ví dụ trong tài liệu gốc.'):'');put(root,'number',String(o.index+1).padStart(2,'0'));put(root,'counter',`Thẻ ${o.index+1}/${o.total}`);put(root,'topic',`${o.topic} (${o.topicTotal??o.total})`);put(root,'remaining',`Còn ${Math.max(0,o.remaining??o.total)} từ nữa nè!`);put(root,'known-counter',o.known);put(root,'review-counter',o.review);put(root,'new-counter',Math.max(0,o.total-o.known-o.review));const saved=window.KStore?.get().cards.find(x=>x.card_id===card.id);const state=window.KStore?.get();const plans=saved?.ratingPlans||state?.newCardPlans;root.querySelectorAll('[data-rating]').forEach(b=>{const rate=Number(b.dataset.rating),plan=plans?.[rate];b.removeAttribute('data-review-due');b.removeAttribute('title');let small=[...b.querySelectorAll('span')].find(x=>x.classList.contains('text-[11px]'));if(!small){small=document.createElement('span');small.className='text-[11px]';b.append(small);}small.textContent=(plan?(plan.retained?'Giữ lịch '+plan.due.split('-').reverse().slice(0,2).join('/'):plan.days===1?'Ôn ngày mai':plan.days+' ngày'):'Đang tải lịch')+' · '+rate;if(plan){b.dataset.reviewDue=plan.due;b.title='Hẹn ôn '+plan.due.split('-').reverse().join('/')+'. '+({1:'Cần học lại.',2:'Cần gợi ý: giữ mức nhớ, ôn sớm hơn.',3:'Nhớ đúng: tăng mức nhớ.',4:'Dễ: tăng mức nhớ và giãn lịch.'})[rate];}});root.querySelectorAll('[data-rating]').forEach(b=>b.disabled=!!o.readOnly);if(o.mode==='learn'){root.querySelectorAll('[data-td="counter"]').forEach(counter=>{counter.parentElement.querySelectorAll('.td-card-navigation,.td-return-current').forEach(x=>x.remove());counter.removeAttribute('title');counter.insertAdjacentHTML('beforebegin',`<span class="td-card-navigation"><button type="button" data-action="prev" aria-label="Thẻ trước" title="Thẻ trước" ${o.canPrevious?'':'disabled'}>‹ Trước</button><button type="button" data-action="next" aria-label="Thẻ tiếp theo" title="Thẻ tiếp theo" ${o.canFollowing?'':'disabled'}>Sau ›</button></span>`);if(o.readOnly){root.querySelectorAll('[data-rating]').forEach(b=>b.disabled=true);counter.insertAdjacentHTML('afterend','<button type="button" class="td-return-current" data-action="return-current">Tiếp tục học</button>');counter.title='Xem lại · không thay đổi tiến độ';}});}renderFrontWordType(root,card,variant,o.frontMeaning);renderUsage(root,card,variant);showStudyFace(root,o.flipped);
+ function study(card,variant,o,mount){if(variant.secondExample&&o.frontMeaning)o={...o,frontMeaning:false};const reuse=!!mount?.querySelector('[data-study-mounted]');const root=reuse?mount:fragment('study');put(root,'term',o.frontMeaning?variant.definition:card.term);put(root,'meaning',o.frontMeaning?card.term:variant.definition);put(root,'ipa',o.ipa?(card.ipa||variant.ipa||window.KIPA?.peek(card.term,o.voice)?.text||'Đang tra phiên âm…'):'');put(root,'example',o.example?(exampleSentence(card,variant)||'Thẻ này chưa có câu ví dụ trong tài liệu gốc.'):'');put(root,'number',String(o.index+1).padStart(2,'0'));put(root,'counter',`Thẻ ${o.index+1}/${o.total}`);put(root,'topic',`${o.topic} (${o.topicTotal??o.total})`);put(root,'remaining',`Còn ${Math.max(0,o.remaining??o.total)} từ nữa nè!`);put(root,'known-counter',o.known);put(root,'review-counter',o.review);put(root,'new-counter',Math.max(0,o.total-o.known-o.review));const saved=window.KStore?.get().cards.find(x=>x.card_id===card.id);const state=window.KStore?.get();const plans=saved?.ratingPlans||state?.newCardPlans;root.querySelectorAll('[data-rating]').forEach(b=>{const rate=Number(b.dataset.rating),plan=plans?.[rate];b.removeAttribute('data-review-due');b.removeAttribute('title');let small=[...b.querySelectorAll('span')].find(x=>x.classList.contains('text-[11px]'));if(!small){small=document.createElement('span');small.className='text-[11px]';b.append(small);}small.textContent=(plan?(plan.retained?'Giữ lịch '+plan.due.split('-').reverse().slice(0,2).join('/'):plan.days===1?'Ôn ngày mai':plan.days+' ngày'):'Đang tải lịch')+' · '+rate;if(plan){b.dataset.reviewDue=plan.due;b.title='Hẹn ôn '+plan.due.split('-').reverse().join('/')+'. '+({1:'Cần học lại.',2:'Cần gợi ý: giữ mức nhớ, ôn sớm hơn.',3:'Nhớ đúng: tăng mức nhớ.',4:'Dễ: tăng mức nhớ và giãn lịch.'})[rate];}});root.querySelectorAll('[data-rating]').forEach(b=>b.disabled=!!o.readOnly);if(o.mode==='learn'){root.querySelectorAll('[data-td="counter"]').forEach(counter=>{counter.parentElement.querySelectorAll('.td-card-navigation,.td-return-current').forEach(x=>x.remove());counter.removeAttribute('title');counter.insertAdjacentHTML('beforebegin',`<span class="td-card-navigation"><button type="button" data-action="prev" aria-label="Thẻ trước" title="Thẻ trước" ${o.canPrevious?'':'disabled'}>‹ Trước</button><button type="button" data-action="next" aria-label="Thẻ tiếp theo" title="Thẻ tiếp theo" ${o.canFollowing?'':'disabled'}>Sau ›</button></span>`);if(o.readOnly){root.querySelectorAll('[data-rating]').forEach(b=>b.disabled=true);counter.insertAdjacentHTML('afterend','<button type="button" class="td-return-current" data-action="return-current">Tiếp tục học</button>');counter.title='Xem lại · không thay đổi tiến độ';}});}renderFrontWordType(root,card,variant,o.frontMeaning);renderUsage(root,card,variant);
  const term=root.querySelector('[data-td="term"]');const frontText=o.frontMeaning?variant.definition:card.term;term.style.removeProperty('font-size');term.style.setProperty('--term-max',frontText.length<=12?'64px':frontText.length<=28?'48px':frontText.length<=60?'36px':'28px');root.querySelector('[data-td="card-flip"]').classList.add('td-flip-card');
  for(const a of ['ipa','example','auto']){const b=root.querySelector('[data-td-action="'+a+'"]');if(b){const on=!!o[a];b.setAttribute('aria-pressed',String(on));b.style.background=on?'var(--fc-rail-on, #ffffff)':'rgba(255,255,255,.16)';b.style.color=on?'var(--fc-rail-on-ink, #2d6154)':'#ffffff';b.title=({ipa:'Hiện IPA từng từ',example:'Hiện câu ví dụ trên thẻ',auto:'Tự phát âm ngay và khi chuyển thẻ'})[a]+(on?' · đang bật':' · đang tắt');}}const ipa=root.querySelector('[data-td="ipa"]');ipa.hidden=!o.ipa;const ex=root.querySelector('[data-td="example"]');ex.hidden=!o.example;prepareStudyExample(root,ex,card,variant,o.example);
  root.querySelectorAll('[data-mode]').forEach(x=>{if(!modeStyles.has(x))modeStyles.set(x,{border:x.style.borderColor,background:x.style.background});const original=modeStyles.get(x);x.style.borderColor=original.border;x.style.background=original.background;const active=x.dataset.mode===(o.selectedMode||o.mode);x.setAttribute('aria-checked',String(active));x.setAttribute('aria-pressed',String(active));x.classList.toggle('bg-d-accent/15',active);x.classList.toggle('inset-ring-2',active);x.classList.toggle('inset-ring-d-accent',active);x.classList.toggle('td-mode-active',active);if(!active){x.style.borderColor='transparent';x.style.background='transparent';}});
@@ -203,9 +246,9 @@ window.TDUi=(()=>{
  window.KFlashcardBack?.render(target,card,o,usageText(card,variant),variant);
  if(mount){
   if(!reuse){target.setAttribute('data-study-mounted','');mount.replaceChildren(root);}
-  window.KFlashcardBack?.fit(target);
+  presentStudy(target,o.flipped);
   return;
- }return serialize(root);}
+ }showStudyFace(target,o.flipped);window.KFlashcardBack?.setFlipped(target,o.flipped);return serialize(root);}
  function modes(selected){const panel=fragment('study').querySelector('[data-mode]')?.closest('section');if(!panel)return '';panel.classList.add('memory-modes');panel.setAttribute('aria-label','Chọn chế độ luyện tập');for(const b of panel.querySelectorAll('[data-mode]')){const on=b.dataset.mode===selected;for(const cls of ['bg-d-accent/15','inset-ring-2','inset-ring-d-accent','td-mode-active'])b.classList.toggle(cls,on);b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-checked',String(on));if(!on){b.style.borderColor='transparent';b.style.background='transparent';}}return panel.outerHTML;}
  return{get ready(){return loadTemplates();},wordTypeLabel,frontWordType,frontUsage,renderFrontWordType,exampleSentence,dashboard,deck,deckProgress,study,flipStudy,modes,wordPOS,usageText,renderUsage,personal:()=>templates.personal,icons:()=>templates.icons,put};
 })();

@@ -154,7 +154,7 @@ window.KFlashcardBack = (() => {
         if (marker.nextSibling !== button) marker.after(button);
       }
     }
-    return !flipped || panel.cardId != null;
+    return true;
   }
 
   function render(root, card, options, usage, variant) {
@@ -163,7 +163,6 @@ window.KFlashcardBack = (() => {
       panel = setup(root);
       panels.set(root, panel);
     }
-    setFlipped(root, options.flipped);
     panel.exampleColumn.hidden = !options.example;
     const rich = !!variant?.secondExample;
     panel.speaker.dataset.exampleSentence = rich ? variant.example : '';
@@ -217,26 +216,43 @@ window.KFlashcardBack = (() => {
       panel.list.replaceChildren(...nodes);
       panel.collocations.hidden = false;
     };
+    panel.pending = null;
     if (inline?.length) draw(inline);
-    else load(term).then(rows => {
-      if (!rows && panel.request === request) panel.cardId = null;
+    else panel.pending = load(term).then(rows => {
+      if (panel.request !== request) return;
+      if (!rows) panel.cardId = null;
       draw(rows?.['card:' + card.id] ?? rows?.[term]);
+    }).finally(() => {
+      if (panel.request === request) panel.pending = null;
     });
   }
+  function pending(root) { return panels.get(root)?.pending; }
+
+  function stopPreparing(root) {
+    const panel = panels.get(root);
+    if (!panel?.pending) return;
+    panel.request = null;
+    panel.pending = null;
+    panel.cardId = null;
+  }
+
   // Fit the study frame without changing the layout of the practice games.
   let fittedRoot;
   let frameObserver;
   let frameRequest;
   let fittedSize;
   let clearTools;
+  let measureFrame;
 
   function fit(root) {
+    if (root === fittedRoot) { measureFrame?.(); return; }
     if (root !== fittedRoot) {
       frameObserver?.disconnect();
       clearTools?.();
       cancelAnimationFrame(frameRequest);
       fittedRoot = root;
       fittedSize = '';
+      measureFrame = null;
       root.classList.add('kf-fit-study');
       const frame = root.querySelector('.td-study-frame');
       const scroll = root.querySelector('.td-study-scroll');
@@ -287,6 +303,7 @@ window.KFlashcardBack = (() => {
         }
         fittedSize = readSize();
       };
+      measureFrame = measure;
       frameObserver = new ResizeObserver(() => {
         if (!frameRequest) frameRequest = requestAnimationFrame(measure);
       });
@@ -295,5 +312,5 @@ window.KFlashcardBack = (() => {
       measure();
     }
   }
-  return {render, setFlipped, fit, parseCollocationItem};
+  return {render, setFlipped, pending, stopPreparing, fit, parseCollocationItem};
 })();

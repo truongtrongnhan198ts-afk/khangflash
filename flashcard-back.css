@@ -345,3 +345,12 @@ html:has(.kf-fit-study) { overflow: clip; }
  .td-study-root [data-td="front"],
  .td-study-root [data-td="back"] { transition: none !important; }
 }
+
+.kf-back-status {
+ position: absolute;
+ inset: auto 16px 12px;
+ text-align: center;
+ font-size: .85rem;
+ color: var(--fc-face-ink, #1b1d22);
+ pointer-events: none;
+}
