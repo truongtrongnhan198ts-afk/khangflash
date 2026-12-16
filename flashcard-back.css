@@ -337,3 +337,20 @@ html:has(.kf-fit-study) { overflow: clip; }
 .kf-front-word-type[data-kf-countability="COUNTABLE"] { background: #eaf4ec; color: #235334; }
 .kf-front-word-type[data-kf-countability="UNCOUNTABLE"] { background: #fef6e4; color: #8a5200; }
 .kf-front-word-type[data-kf-countability="BOTH"] { background: #ebf2fe; color: #214c91; }
+
+/* The back is prepared while hidden, so the flip only needs a short transition. */
+.td-study-root [data-td="rotate"] { transition-duration: 180ms; }
+@media (prefers-reduced-motion: reduce) {
+ .td-study-root [data-td="rotate"],
+ .td-study-root [data-td="front"],
+ .td-study-root [data-td="back"] { transition: none !important; }
+}
+
+.kf-back-status {
+ position: absolute;
+ inset: auto 16px 12px;
+ text-align: center;
+ font-size: .85rem;
+ color: var(--fc-face-ink, #1b1d22);
+ pointer-events: none;
+}

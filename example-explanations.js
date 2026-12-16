@@ -157,15 +157,18 @@ window.KExampleExplain=(()=>{
   const row=await rowById(id);
   if(row?.translation&&row.chunks?.length&&row.note&&await sentenceId(row.en)===id)return row;
  }
- function mount(root=document){
-  root.querySelectorAll('[data-example-explanation]').forEach(el=>{
+ const rendering=new WeakMap();
+ function prepare(el){
+   if(!el)return;
+   const active=rendering.get(el);
+   if(active)return active;
    if(el.dataset.loaded)return;
    el.dataset.loaded='pending';
    const sentence=el.dataset.exampleExplanation;
    const fallback=JSON.parse(el.dataset.exampleFallback||'{}');
-   const present=()=>el.isConnected&&el.dataset.exampleExplanation===sentence;
+   const present=()=>el.isConnected&&rendering.get(el)===work&&el.dataset.loaded==='pending'&&el.dataset.exampleExplanation===sentence;
    el.innerHTML=sourceDetails(sentence,fallback);
-   (async()=>{
+   const work=(async()=>{
     const exact=await lookup(sentence);
     const original=exact?.translation||fallback.full||fallback.translation?null:await lookupOriginal(sentence);
     if(!present())return;
@@ -184,10 +187,19 @@ window.KExampleExplain=(()=>{
     el.hidden=false;
     el.dataset.loaded='error';
     el.insertAdjacentHTML('beforeend','<p>Chưa tải được phân tích chi tiết. Kiểm tra kết nối rồi mở lại thẻ.</p>');
-   });
-  });
+   }).finally(()=>{if(rendering.get(el)===work)rendering.delete(el);});
+   rendering.set(el,work);
+   return work;
  }
+ function stopPreparing(el){
+  if(el?.dataset.loaded!=='pending')return;
+  rendering.delete(el);
+  el.dataset.loaded='timeout';
+  el.hidden=false;
+  el.insertAdjacentHTML('beforeend','<p>Phân tích chi tiết chưa tải xong. Mở lại thẻ để thử lại.</p>');
+ }
+ function mount(root=document){root.querySelectorAll('[data-example-explanation]').forEach(prepare);}
  const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-example-explanation]')||n.querySelector?.('[data-example-explanation]')))))mount();});
  function start(){mount();observer.observe(document.body,{childList:true,subtree:true});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
- return{placeholder,html,mount,lookup,studyFromSentence};
+ return{placeholder,html,mount,prepare,stopPreparing,lookup,studyFromSentence};
 })();
