@@ -44,16 +44,26 @@ window.KFlashcardBack = (() => {
     const termShard = (hash >>> 0) % 32;
     const shard = window.KCardLanguageData?.shard(cardId, termShard) ?? termShard;
     if (!shards.has(shard)) {
-      shards.set(shard, fetch('/flashcard-collocations/' + shard + '.json?v=3').then(response => {
+      const controller = new AbortController();
+      const options = {signal: controller.signal};
+      let timer;
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          controller.abort();
+          reject(new Error('Collocations timed out'));
+        }, 8000);
+      });
+      const response = fetch('/flashcard-collocations/' + shard + '.json?v=3', options).then(result => {
         // GitHub web uploads may place the generated shards at the repository root.
-        return response.status === 404 ? fetch('/' + shard + '.json?v=3') : response;
-      }).then(response => {
-        if (!response.ok) throw new Error('Collocations unavailable');
-        return response.json();
-      }).catch(() => {
+        return result.status === 404 ? fetch('/' + shard + '.json?v=3', options) : result;
+      }).then(result => {
+        if (!result.ok) throw new Error('Collocations unavailable');
+        return result.json();
+      });
+      shards.set(shard, Promise.race([response, deadline]).catch(() => {
         shards.delete(shard);
         return null;
-      }));
+      }).finally(() => clearTimeout(timer)));
     }
     return shards.get(shard).then(rows => {
       if (!rows) return null;
@@ -203,33 +213,47 @@ window.KFlashcardBack = (() => {
     panel.explanationText.textContent = panel.explanation.hidden ? '' : analysis;
     const term = normalize(card.term);
     const inline = window.KCardLanguageData?.collocations(card.id) ?? variant?.collocations;
-    if (panel.cardId === card.id && panel.term === term && panel.inline === inline) return;
-    panel.cardId = card.id;
-    panel.term = term;
-    panel.inline = inline;
-    panel.collocations.hidden = true;
-    panel.list.replaceChildren();
-    const request = {};
-    panel.request = request;
+    if (panel.cardId !== card.id || panel.term !== term || panel.inline !== inline) {
+      stopPreparing(root);
+      panel.cardId = card.id;
+      panel.term = term;
+      panel.inline = inline;
+      panel.collocationsReady = false;
+      panel.collocations.hidden = true;
+      panel.list.replaceChildren();
+    }
+    prepareCollocations(root);
+  }
+
+  function prepareCollocations(root) {
+    const panel = panels.get(root);
+    if (!panel || panel.collocationsReady) return;
+    if (panel.pending) return panel.pending;
 
     const draw = phrases => {
-      if (panel.request !== request) return;
-      if (!Array.isArray(phrases) || !phrases.length) return;
       const nodes = phrases.map(renderCollocationNode).filter(Boolean);
       if (!nodes.length) return;
       panel.list.replaceChildren(...nodes);
       panel.collocations.hidden = false;
     };
-    panel.pending = null;
-    if (inline?.length) draw(inline);
-    else panel.pending = load(term, card.id).then(items => {
-      if (panel.request !== request) return;
-      if (!items) panel.cardId = null;
+    if (panel.inline?.length) {
+      draw(panel.inline);
+      panel.collocationsReady = true;
+      return;
+    }
+
+    const request = {};
+    panel.request = request;
+    panel.pending = load(panel.term, panel.cardId).then(items => {
+      if (panel.request !== request || !Array.isArray(items)) return;
       draw(items);
+      panel.collocationsReady = true;
     }).finally(() => {
       if (panel.request === request) panel.pending = null;
     });
+    return panel.pending;
   }
+
   function pending(root) { return panels.get(root)?.pending; }
 
   function stopPreparing(root) {
@@ -237,7 +261,6 @@ window.KFlashcardBack = (() => {
     if (!panel?.pending) return;
     panel.request = null;
     panel.pending = null;
-    panel.cardId = null;
   }
 
   // Fit the study frame without changing the layout of the practice games.
@@ -316,5 +339,5 @@ window.KFlashcardBack = (() => {
       measure();
     }
   }
-  return {render, setFlipped, pending, stopPreparing, fit, parseCollocationItem};
+  return {render, setFlipped, pending, prepareCollocations, stopPreparing, fit, parseCollocationItem};
 })();

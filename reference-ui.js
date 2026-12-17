@@ -207,7 +207,8 @@ window.TDUi=(()=>{
   };
   if(!flipped){show();return;}
   const explanation=root.querySelector('[data-example-explanation]');
-  const waits=[window.KExampleExplain?.prepare(explanation),back?.pending(root)].filter(Boolean);
+  const collocations=back?.prepareCollocations?.(root)??back?.pending?.(root);
+  const waits=[window.KExampleExplain?.prepare(explanation),collocations].filter(Boolean);
   if(!waits.length){show();return;}
   back?.setFlipped(root,false);
   showStudyFace(root,false);

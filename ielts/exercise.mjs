@@ -1,4 +1,5 @@
-import{questionContext}from'./question-context.mjs?v=328';
+import { answerLimitLabel } from './core.mjs?v=330';
+import{questionContext}from'./question-context.mjs?v=330';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const flag=(q,flags)=>`<button type="button" data-flag="${q.number}" class="flag ${flags.includes(q.number)?'active':''}" aria-label="Đánh dấu câu ${q.number}" aria-pressed="${flags.includes(q.number)}">⚑</button>`;
 function sourceText(container){
@@ -16,7 +17,7 @@ function sourceText(container){
  walk(container);
  return text.replace(/\u00a0/g,' ').replace(/[ \t]+\n/g,'\n').trim();
 }
-function entry(q,answers,flags,short=false){return`<span class="rl-inline-answer ${short?'rl-short-answer':''}" id="rl-q-${q.number}"><label for="rl-a-${q.number}">${q.number}</label><input id="rl-a-${q.number}" data-answer="${q.number}" aria-label="Đáp án câu ${q.number}" maxlength="80" autocomplete="off" spellcheck="false" value="${esc(answers[q.number]||'')}" ${q.maxWords?`title="Tối đa ${q.maxWords} từ${q.allowNumber?' và/hoặc một số':''}"`:''}>${flag(q,flags)}</span>`;}
+function entry(q,answers,flags,short=false){return`<span class="rl-inline-answer ${short?'rl-short-answer':''}" id="rl-q-${q.number}"><label for="rl-a-${q.number}">${q.number}</label><input id="rl-a-${q.number}" data-answer="${q.number}" aria-label="Đáp án câu ${q.number}" maxlength="80" autocomplete="off" spellcheck="false" value="${esc(answers[q.number]||'')}" ${q.maxWords?`title="${answerLimitLabel(q)}"`:''}>${flag(q,flags)}</span>`;}
 function options(q,stem,choices,answers,flags){const actual=String(answers[q.number]||'').toUpperCase();return`<section id="rl-q-${q.number}" class="rl-exercise-question"><div class="rl-exercise-stem"><b class="rl-question-number">${q.number}</b><p>${esc(stem)}</p>${flag(q,flags)}</div><fieldset class="rl-choice-list"><legend class="rl-sr-only">Câu ${q.number}</legend>${choices.map(([letter,text],i)=>`<label><input type="radio" id="rl-a-${q.number}${i?'-'+letter.replace(/\s/g,''):''}" name="rl-answer-${q.number}" data-answer="${q.number}" value="${esc(letter)}" ${actual===letter.toUpperCase()?'checked':''}><span>${esc(letter)}${text?' · '+esc(text):''}</span></label>`).join('')}</fieldset></section>`;}
 // Keep statements and their shared instructions together. Only parse choices
 // actually printed in the source; never infer options from a scoring key.
@@ -40,7 +41,7 @@ function textQuestionGroup(container,qs,answers,flags){
  if(container.querySelector('table,img')||qs.some(q=>['tfng','ynng'].includes(q.type)))return null;
  const text=sourceText(container),matches=[...text.matchAll(/(?:^|\n)\s*\(?([1-9]|[1-3]\d|40)(?:[.)]|\s+)\s*/g)],byNumber=new Map(matches.map((m,i)=>[+m[1],{stem:text.slice(m.index+m[0].length,matches[i+1]?.index??text.length).trim(),index:m.index}]));
  if(!qs.every(q=>byNumber.has(q.number)&&byNumber.get(q.number).stem&&!/^[.…_]/.test(byNumber.get(q.number).stem)))return null;
- const first=Math.min(...qs.map(q=>byNumber.get(q.number).index));return`<div class="rl-exercise-instructions">${esc(text.slice(0,first).trim())}</div>${qs.map(q=>`<section id="rl-q-${q.number}" class="rl-exercise-question"><div class="rl-exercise-stem"><b class="rl-question-number">${q.number}</b><p class="rl-full-stem">${esc(byNumber.get(q.number).stem)}</p>${flag(q,flags)}</div><div class="rl-text-response"><label class="rl-sr-only" for="rl-a-${q.number}">Đáp án câu ${q.number}</label><input id="rl-a-${q.number}" data-answer="${q.number}" aria-label="Đáp án câu ${q.number}" value="${esc(answers[q.number]||'')}" maxlength="80" autocomplete="off" spellcheck="false">${q.maxWords?`<small>Tối đa ${q.maxWords} từ${q.allowNumber?' và/hoặc một số':''}</small>`:''}</div></section>`).join('')}`;
+ const first=Math.min(...qs.map(q=>byNumber.get(q.number).index));return`<div class="rl-exercise-instructions">${esc(text.slice(0,first).trim())}</div>${qs.map(q=>`<section id="rl-q-${q.number}" class="rl-exercise-question"><div class="rl-exercise-stem"><b class="rl-question-number">${q.number}</b><p class="rl-full-stem">${esc(byNumber.get(q.number).stem)}</p>${flag(q,flags)}</div><div class="rl-text-response"><label class="rl-sr-only" for="rl-a-${q.number}">Đáp án câu ${q.number}</label><input id="rl-a-${q.number}" data-answer="${q.number}" aria-label="Đáp án câu ${q.number}" value="${esc(answers[q.number]||'')}" maxlength="80" autocomplete="off" spellcheck="false">${q.maxWords?`<small>${answerLimitLabel(q)}</small>`:''}</div></section>`).join('')}`;
 }
 
 function inlineGroup(container,qs,answers,flags){
