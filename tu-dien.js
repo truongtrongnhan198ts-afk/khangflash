@@ -173,7 +173,7 @@
             const originalTerm = row[0] || '';
             const key = normalizeTerm(originalTerm);
             const term = window.KExampleSourceEdits?.dictionaryTerm(key) || originalTerm;
-            const def = row[1] || '';
+            const def = window.KVocabularyMeanings?.dictionarySearch(key, row[1] || '') ?? (row[1] || '');
             const pos = typeof row[2] === 'number' ? posTable[row[2]] || '' : row[2] || '';
             const aliases = term === originalTerm
               ? (Array.isArray(row[3]) ? row[3] : null)
@@ -863,7 +863,8 @@
       if (seq !== lookupSeq) return;
 
       const originalDetail = shard[resolvedKey];
-      const detail = window.KExampleSourceEdits?.applyDictionary(resolvedKey, originalDetail) || originalDetail;
+      const alignedDetail = window.KExampleSourceEdits?.applyDictionary(resolvedKey, originalDetail) || originalDetail;
+      const detail = window.KVocabularyMeanings?.dictionaryEntry(alignedDetail) || alignedDetail;
       if (!detail || !Array.isArray(detail.senses) || !detail.senses.length) {
         renderNotFound(displayQuery || meta.term);
         return;
