@@ -16,7 +16,7 @@ function filterGameLibrary(data){
 function basePool(){const completed=window.KReviewSession?.completed(KStore.get())||new Set();return gd.cards.filter(c=>!completed.has(c.id)&&(!reviewGameIds||reviewGameIds.has(c.id))&&(topic==='all'||(source==='all'?c.topics.includes(topic):c.sourceTopics[source]?.includes(topic)))&&(source==='all'||c.variants.some(v=>v.source===source)));}
 function eligible(id){return basePool().filter(c=>id==='cloze'?c.label==='Điền giới từ':c.studyKind!=='grammar'&&(id==='builder'?c.term.split(/\s+/).length>=2&&c.term.split(/\s+/).length<=10&&!c.term.includes('['):id==='listen'||id==='blast'?c.term.length<=70&&!c.term.includes('['):true));}
 function savedCard(c){return KStore.get().cards.find(p=>p.card_id===c.id);}
-function dueCards(){const s=KStore.get();return s.cards.filter(p=>p.due<=s.today);}
+function dueCards(){return FullPlan.dueStudyCards(gd,KStore.get());}
 function progressLabel(c){const p=savedCard(c);return !p?'Chưa học':p.due<=KStore.get().today?'Đến hạn ôn':p.status==='review'?'Cần ôn':'Đã nhớ';}
 function matchesStudyGroup(c,group=studyFilter){const p=savedCard(c),due=!!p&&p.due<=KStore.get().today;return group==='all'||(group==='new'?!p:group==='studied'?!!p:group==='due'?due:group==='known'?p?.status==='known'&&!due:group==='needs-review'?!!p&&(p.status==='review'||due):p?.status==='review');}
 function selectedPool(id){return eligible(id).filter(c=>matchesStudyGroup(c));}
