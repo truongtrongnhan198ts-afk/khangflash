@@ -259,7 +259,7 @@
 }
 #kf-sr-root :is(.kf-sr-blank,.kf-sr-hl) { color: var(--sr-accent); background: var(--sr-light); border-radius: 5px; padding: 1px 4px; }
 #kf-sr-root .sr-phrase-slots { display: inline; margin-inline: .13em; }
-#kf-sr-root .sr-word-slots { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; flex-wrap: wrap; vertical-align: -.21em; }
+#kf-sr-root .sr-word-slots { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; flex-wrap: wrap; vertical-align: middle; }
 #kf-sr-root .sr-letter-slot {
   display: grid;
   place-items: center;
