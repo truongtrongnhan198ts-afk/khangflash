@@ -2,7 +2,7 @@
   'use strict';
 
   if (typeof window === 'undefined' || location.pathname.startsWith('/admin')) return;
-  const MODULE_VERSION = '20261222-rescue-redesign';
+  const MODULE_VERSION = '20261222-rescue-icon';
   let activeGameClose=null, mountSerial=0;
   if (window.KFCardBlastSentenceRescue?.version === MODULE_VERSION) return;
 
@@ -1272,7 +1272,7 @@
     card.type = 'button';
     card.id = 'kf-sr-mode-card';
     card.className = 'kf-sr-mode-launcher-card';
-    card.innerHTML=`<span class="cb-mode-visual sr-mode-visual" aria-hidden="true"><span class="sr-mini-sentence">Small changes can<br><em>make a difference.</em></span></span><b>Cứu từ · Nhớ câu</b><p>Điền cụm từ còn thiếu hoặc gõ lại cả câu từ trí nhớ.</p><span id="kf-sr-launch-btn" class="cb-mode-enter">Chọn chế độ →</span>`;
+    card.innerHTML=`<span class="cb-mode-visual sr-mode-visual" aria-hidden="true"><span class="sr-rescue-buoy"></span></span><b>Cứu từ · Nhớ câu</b><p>Điền cụm từ còn thiếu hoặc gõ lại cả câu từ trí nhớ.</p><span id="kf-sr-launch-btn" class="cb-mode-enter">Chọn chế độ →</span>`;
     nativeGrid.appendChild(card);
     card.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();mountSentenceRescueGame(stage).catch(err=>{console.error(err);card.querySelector('p').textContent='Chưa mở được game. Tải lại trang để thử lại.';});});
   }
