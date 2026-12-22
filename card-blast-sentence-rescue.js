@@ -2,7 +2,7 @@
   'use strict';
 
   if (typeof window === 'undefined' || location.pathname.startsWith('/admin')) return;
-  const MODULE_VERSION = '20261212-shared-word-type';
+  const MODULE_VERSION = '20261222-rescue-redesign';
   let activeGameClose=null, mountSerial=0;
   if (window.KFCardBlastSentenceRescue?.version === MODULE_VERSION) return;
 
@@ -384,8 +384,8 @@
     wrapper.innerHTML = `
       <div class="kf-sr-shell">
         <header class="kf-sr-header">
+          <h2><span class="sr-title-mark" aria-hidden="true"></span>Cứu từ <span class="sr-title-divider">·</span> Nhớ câu</h2>
           <button id="kf-sr-btn-back" class="kf-sr-btn-soft" type="button">← Đổi cách chơi</button>
-          <h2>Cứu từ <span>·</span> Nhớ câu</h2>
         </header>
         <aside class="sr-hud" aria-label="Tiến độ phiên chơi">
           <div class="sr-mode-status"><strong id="kf-sr-mode-hint"></strong><span id="kf-sr-queue"></span></div>
@@ -415,7 +415,7 @@
               <div><span id="kf-sr-topic"></span><span id="kf-sr-pos"></span></div>
               <button id="kf-sr-btn-speak" class="kf-sr-btn-soft" type="button">Nghe câu</button>
             </div>
-            <p id="kf-sr-meaning"></p>
+            <p class="sr-meaning"><span>Nghĩa</span><strong id="kf-sr-meaning"></strong></p>
             <div id="kf-sr-hard-wrap" class="sr-countdown kf-sr-hidden">
               <div><span>Đọc và ghi nhớ câu</span><span id="kf-sr-hard-time"></span></div>
               <div class="sr-track"><i id="kf-sr-hard-fill"></i></div>
@@ -433,7 +433,7 @@
           <div class="kf-sr-floor" aria-hidden="true"></div>
           <div id="kf-sr-pause-overlay" class="kf-sr-overlay kf-sr-hidden">
             <section class="sr-overlay-panel" aria-labelledby="kf-sr-pause-title">
-              <span class="sr-panel-mark" aria-hidden="true">II</span>
+              <span class="sr-panel-mark" aria-hidden="true">Ⅱ</span>
               <h3 id="kf-sr-pause-title">Đang tạm dừng</h3>
               <p id="kf-sr-pause-reason"></p>
               <label class="sr-pause-speed">Tốc độ rơi <input id="kf-sr-pause-speed" type="range" min="0.5" max="1.8" step="0.1" value="1" /><b id="kf-sr-pause-speed-lbl">1.0x</b></label>
@@ -735,7 +735,7 @@
       elTopic.hidden=label===item.partOfSpeech;
       elPos.textContent=item.partOfSpeech;
       elPos.hidden=!item.partOfSpeech;
-      elMeaning.textContent = `Nghĩa: ${item.definition}`;
+      elMeaning.textContent = item.definition;
       updateClock();
 
       if (state.phase === 'rescued' || state.phase === 'missed-review') {
@@ -1272,7 +1272,7 @@
     card.type = 'button';
     card.id = 'kf-sr-mode-card';
     card.className = 'kf-sr-mode-launcher-card';
-    card.innerHTML=`<span class="cb-mode-visual sr-mode-visual" aria-hidden="true"><span class="sr-mini-sentence">Small changes can<br><em>make a difference.</em></span></span><b>Cứu từ · Nhớ câu</b><small>Ghi nhớ trong ngữ cảnh</small><p>Điền cụm từ còn thiếu trong câu ví dụ. Thử thách hơn với chế độ nhớ cả câu.</p><span id="kf-sr-launch-btn" class="cb-mode-enter">Chọn chế độ →</span>`;
+    card.innerHTML=`<span class="cb-mode-visual sr-mode-visual" aria-hidden="true"><span class="sr-mini-sentence">Small changes can<br><em>make a difference.</em></span></span><b>Cứu từ · Nhớ câu</b><p>Điền cụm từ còn thiếu hoặc gõ lại cả câu từ trí nhớ.</p><span id="kf-sr-launch-btn" class="cb-mode-enter">Chọn chế độ →</span>`;
     nativeGrid.appendChild(card);
     card.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();mountSentenceRescueGame(stage).catch(err=>{console.error(err);card.querySelector('p').textContent='Chưa mở được game. Tải lại trang để thử lại.';});});
   }
