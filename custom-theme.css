@@ -74,15 +74,17 @@
   border-radius: 24px !important;
   box-shadow: 0 16px 42px #00000026;
 }
-#td-study-root .cb-shell .cb-board:not(.bb-board) {
+#td-study-root .cb-shell .cb-board.cb-is-setup:not(.bb-board) {
   min-height: 560px !important;
   height: clamp(560px, 76svh, 760px) !important;
+}
+#td-study-root .cb-shell .cb-board:not(.bb-board) {
   border-radius: 22px !important;
   color: #eef7ff !important;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-hud {
-  height: auto !important; min-height: 78px !important;
-  padding: 16px 22px !important; gap: 26px !important;
+  height: auto !important; min-height: var(--cb-hud-min-height, 78px) !important;
+  padding: var(--cb-hud-padding, 16px 22px) !important; gap: var(--cb-hud-gap, 26px) !important;
   background: #101f31 !important; border-color: #25394f !important;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-stat {
@@ -111,7 +113,6 @@
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-level-progress { height: 3px !important; background: #1b3044 !important; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-level-progress i { background: #5cddc4 !important; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-arena {
-  min-height: 300px !important;
   background: radial-gradient(ellipse at 50% 5%, #17364b 0%, #0b1729 65%) !important;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-stars { opacity: .28; }
@@ -134,18 +135,18 @@
   background: #11273b !important; color: #bdeede !important; border-color: #42687f !important;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar {
-  padding: 14px 24px 16px !important; background: #101f31 !important;
+  padding: var(--cb-input-padding, 14px 24px 16px) !important; background: #101f31 !important;
   border-top: 1px solid #2b465c !important; z-index: 4 !important;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar label {
   color: #9db6cc !important; font-size: 10px !important;
-  letter-spacing: .12em !important; margin-bottom: 8px !important;
+  letter-spacing: .12em !important; margin-bottom: var(--cb-input-label-gap, 8px) !important;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) #cb-answer {
-  width: min(680px, 100%) !important; height: 56px !important;
+  width: min(680px, 100%) !important; height: var(--cb-answer-height, 56px) !important;
   background: #0b1829 !important; border: 1px solid #4d768b !important;
   border-radius: 13px !important; color: #f1fbff !important; padding: 0 18px !important;
-  font-size: 18px !important; font-weight: 650 !important; box-shadow: none !important;
+  font-size: var(--cb-answer-font-size, 18px) !important; font-weight: 650 !important; box-shadow: none !important;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) #cb-answer::placeholder { color: #8ba5ba !important; font-weight: 500; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) #cb-answer:focus { border-color: #64e2c7 !important; box-shadow: 0 0 0 3px #64e2c71a !important; }
@@ -153,16 +154,16 @@
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-overlay { background: #091426f2 !important; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-primary {
   background: #61dec5 !important; color: #092c2a !important; border: 0 !important;
-  border-radius: 12px !important; padding: 13px 26px !important; font-weight: 800;
+  border-radius: 12px !important; padding: var(--cb-primary-padding, 13px 26px) !important; font-weight: 800;
 }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-overlay button[aria-pressed="true"] { background: #1b514d !important; border-color: #61dec5 !important; color: #e7fff8 !important; }
 #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-overlay button[aria-pressed="false"] { background: #14283e !important; border-color: #34506a !important; color: #a9c3d7 !important; }
 @media (max-width: 700px) {
-  #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-hud { padding: 12px !important; gap: 12px !important; flex-wrap: wrap; }
+  #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-hud { padding: var(--cb-hud-padding, 12px) !important; gap: var(--cb-hud-gap, 12px) !important; flex-wrap: wrap; }
   #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-stat b { font-size: 20px !important; }
   #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-setting { display: none; }
   #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-hud-tools { gap: 6px; }
-  #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar { padding-inline: 14px !important; }
+  #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-input-bar { padding-inline: var(--cb-input-padding-inline, 14px) !important; }
   #td-study-root .cb-shell .cb-board:not(.bb-board) .cb-word > b { font-size: 14px !important; padding: 9px 12px !important; }
 }
 
